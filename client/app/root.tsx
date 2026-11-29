@@ -1,5 +1,6 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -29,13 +30,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           Skip to content
         </a>
-        <div className="flex min-h-dvh flex-col">
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-        </div>
+        {children}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -43,8 +38,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Header and footer live here, not in Layout: the header depends on the
+// URL, and Layout is also what the SPA fallback page is prerendered with
+// (as "/"), so keeping it URL-independent avoids hydration mismatches.
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
+
 export default function App() {
-  return <Outlet />;
+  return (
+    <Shell>
+      <Outlet />
+    </Shell>
+  );
+}
+
+// Shown by the SPA fallback (admin, unknown URLs) until the route loads.
+export function HydrateFallback() {
+  return <div className="min-h-dvh" />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
@@ -61,14 +80,21 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-8">
-      <h1 className="font-display text-5xl sm:text-7xl">{message}</h1>
-      {details && <p className="mt-6 text-muted">{details}</p>}
-      {stack && (
-        <pre className="mt-6 w-full overflow-x-auto text-sm">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </section>
+    <Shell>
+      <section className="mx-auto max-w-6xl px-4 py-24 sm:px-8">
+        <h1 className="font-display text-5xl sm:text-7xl">{message}</h1>
+        {details && <p className="mt-6 text-muted">{details}</p>}
+        <p className="mt-6">
+          <Link to="/" className="text-accent underline underline-offset-4">
+            Back to the home page
+          </Link>
+        </p>
+        {stack && (
+          <pre className="mt-6 w-full overflow-x-auto text-sm">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </section>
+    </Shell>
   );
 }
