@@ -6,3 +6,6 @@
 /.react-router/
 /build/
 /.impeccable/
+
+# Vercel CLI
+/.vercel/
