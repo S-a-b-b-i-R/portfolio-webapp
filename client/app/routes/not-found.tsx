@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 export function meta() {
   return [
-    { title: "Page not found · Sabbirr Ahmed" },
+    { title: "Page not found · Sabbir Ahmed" },
     { name: "robots", content: "noindex" },
   ];
 }

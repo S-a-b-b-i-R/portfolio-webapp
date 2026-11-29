@@ -11,7 +11,7 @@ export function SiteHeader() {
   return (
     <header className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-4 py-6 sm:px-8">
       <Link to="/" className="font-display text-2xl leading-none">
-        Sabbirr Ahmed
+        Sabbir Ahmed
       </Link>
       <nav aria-label="Main">
         <ul className="flex gap-5 text-sm sm:gap-7">
