@@ -46,6 +46,30 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Motion uses GSAP with `useGSAP` (not installed yet). Animate transform/opacity only, respect `prefers-reduced-motion`, no scroll hijacking.
 - Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
 
+## Build slices
+
+Small slices, one PR each. Update the status here when a slice merges.
+
+| # | Slice | Status |
+|---|---|---|
+| 1 | Foundation: layout, theme tokens, fonts, lint/format | Done |
+| 2 | PlantFlow case study (Markdown, media, sourced metrics) | Done |
+| 3 | Home page: hero, availability, resume, selected work | Done |
+| – | Vercel deploy, SPA-fallback fixes, Lighthouse fixes (PR #4) | Done |
+| 4 | Express + TS API, Project model, seed (PR #5) | Done |
+| 5 | Pages built from the API, `/projects`, Render API, `/api` rewrite (PRs #6, #7) | Done |
+| 6 | Admin auth: hashed password, cookie session, CSRF, rate-limited login | Next |
+| 7 | Admin projects CRUD with Cloudinary uploads, draft/publish | To do |
+| 8 | Publish triggers the Vercel deploy hook (debounced) | To do |
+| 9 | Blog: model, admin CRUD, public list and posts | To do |
+| 10 | About and Contact (Resend + MongoDB), Settings model | To do |
+| 11 | Proof (sourced Lighthouse figures), sitemap/RSS, GSAP motion pass, a11y audit | To do |
+
+Open items before or during slice 6:
+- Rotate the Atlas DB password (it was exposed in a chat); update Render env and `server/.env` together.
+- Measure the proxy hops (Vercel rewrite → Render) and set `TRUST_PROXY` before rate limiting relies on `req.ip`.
+- The 404 page for an unknown project slug has an empty `<title>`.
+
 ## Design rules (from the brief)
 
 Warm minimal: off-white background, dark ink, exactly one deep accent, large type. WCAG AA, fast on mobile, no blocking intro loader, no 3D/realtime features, no unsourced claims or skill bars. Pair A: accent `#A63D1F` (burnt clay) on paper `#F6F1E9`, Instrument Serif (display) + Hanken Grotesk (body), self-hosted via Fontsource.
