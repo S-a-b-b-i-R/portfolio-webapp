@@ -1,14 +1,13 @@
 import { data } from "react-router";
 
 import type { Route } from "./+types/project";
-import { getProject } from "~/content/projects";
 import { site } from "~/content/site";
+import { getProject } from "~/lib/api.server";
 import { renderMarkdown } from "~/lib/markdown.server";
 
-// Runs at build time only (prerendered). Reads local content until the API
-// exists; slice 5 switches this to fetch from BUILD_API_URL.
+// Runs at build time only: one prerendered page per published project.
 export async function loader({ params }: Route.LoaderArgs) {
-  const project = getProject(params.slug);
+  const project = await getProject(params.slug);
   if (!project) throw data(null, { status: 404 });
   const { body, media, ...rest } = project;
   return { project: rest, html: renderMarkdown(body, media) };
@@ -27,11 +26,14 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: `Project not found · ${site.name}` }];
   const { project } = loaderData;
+  const title =
+    project.seo?.title ?? `${project.title}, a case study · ${site.name}`;
+  const description = project.seo?.description ?? project.summary;
   return [
-    { title: `${project.title}, a case study · ${site.name}` },
-    { name: "description", content: project.summary },
+    { title },
+    { name: "description", content: description },
     { property: "og:title", content: `${project.title} · ${site.name}` },
-    { property: "og:description", content: project.summary },
+    { property: "og:description", content: description },
     { property: "og:type", content: "article" },
   ];
 }

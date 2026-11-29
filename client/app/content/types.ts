@@ -1,4 +1,5 @@
-// Mirrors the planned Mongoose Project model so slice 4 can seed it unchanged.
+// Mirrors the Mongoose Project model (server/src/models/project.ts). The local
+// files in content/projects are the seed source; the site reads the API.
 
 export type Media = {
   src: string;
@@ -10,6 +11,8 @@ export type Media = {
   srcSet?: string;
   /** Still frame shown before a video plays. */
   poster?: string;
+  /** Cloudinary public id, for images uploaded through the admin. */
+  publicId?: string;
 };
 
 export type Metric = {
@@ -41,3 +44,15 @@ export type Project = {
   /** Markdown. Images whose src ends in .mp4 render as videos. */
   body: string;
 };
+
+/** `GET /api/projects/:slug` (published only). */
+export type PublicProject = Project & {
+  publishedAt: string;
+  seo?: { title?: string; description?: string };
+};
+
+/** `GET /api/projects` items: card fields only, no body. */
+export type ProjectCard = Pick<
+  Project,
+  "slug" | "title" | "summary" | "status" | "stack" | "featured" | "thumbnail"
+> & { order: number; publishedAt: string };

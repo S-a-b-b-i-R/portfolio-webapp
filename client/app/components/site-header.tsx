@@ -2,9 +2,11 @@ import { Link, NavLink, useLocation } from "react-router";
 
 import { site } from "~/content/site";
 
-// Add each item when its page ships: Projects (slice 5), Blog (9),
-// About and Contact (10). Linking to pages that don't exist yet only 404s.
-const nav: { to: string; label: string }[] = [];
+// Add each item when its page ships: Blog (slice 9), About and Contact (10).
+// Linking to pages that don't exist yet only 404s.
+const nav: { to: string; label: string }[] = [
+  { to: "/projects", label: "Projects" },
+];
 
 export function SiteHeader() {
   // The home hero already shows the name at full size.

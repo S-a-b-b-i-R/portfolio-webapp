@@ -1,20 +1,11 @@
-import { Link } from "react-router";
-
 import type { Route } from "./+types/home";
-import { projects } from "~/content/projects";
+import { ProjectCard } from "~/components/project-card";
 import { site } from "~/content/site";
+import { listProjects } from "~/lib/api.server";
 
-// Build time only: pick the card fields so no case-study body ships here.
+// Build time only: the list endpoint returns card fields, no case-study bodies.
 export async function loader() {
-  const featured = projects
-    .filter((p) => p.featured)
-    .map(({ slug, title, summary, stack, thumbnail }) => ({
-      slug,
-      title,
-      summary,
-      stack: stack.slice(0, 4),
-      thumbnail,
-    }));
+  const featured = (await listProjects()).filter((p) => p.featured);
   return { featured };
 }
 
@@ -100,49 +91,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </h2>
 
           <ul className="mt-8 space-y-16">
-            {featured.map((p) => (
-              <li
+            {featured.map((p, i) => (
+              <ProjectCard
                 key={p.slug}
-                className="group relative grid items-center gap-8 rounded-lg outline-offset-8 outline-accent has-[a:focus-visible]:outline-2 md:grid-cols-[3fr_2fr] md:gap-12"
-              >
-                <img
-                  src={p.thumbnail.src}
-                  srcSet={p.thumbnail.srcSet}
-                  sizes="(min-width: 768px) 60vw, 100vw"
-                  alt={p.thumbnail.alt}
-                  width={p.thumbnail.width}
-                  height={p.thumbnail.height}
-                  decoding="async"
-                  className="h-auto w-full rounded-lg border border-rule transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1"
-                />
-                <div>
-                  <p className="text-sm text-muted">Case study</p>
-                  <h3 className="mt-2 font-display text-5xl leading-none sm:text-6xl">
-                    <Link
-                      to={`/projects/${p.slug}`}
-                      aria-describedby={`${p.slug}-summary`}
-                      className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-                    >
-                      {p.title}
-                    </Link>
-                  </h3>
-                  <p
-                    id={`${p.slug}-summary`}
-                    className="mt-4 text-lg leading-snug"
-                  >
-                    {p.summary}
-                  </p>
-                  <p className="mt-4 text-sm text-muted">
-                    {p.stack.join(" · ")}
-                  </p>
-                  <p
-                    aria-hidden="true"
-                    className="mt-6 font-medium text-accent underline-offset-4 group-hover:underline"
-                  >
-                    Read the case study →
-                  </p>
-                </div>
-              </li>
+                project={p}
+                headingLevel="h3"
+                priority={i === 0}
+              />
             ))}
           </ul>
         </section>

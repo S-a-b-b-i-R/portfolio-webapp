@@ -28,14 +28,15 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `~/*` aliases `client/app/*`. Routes are registered in `app/routes.ts`.
 - Tailwind v4 has no config file; theme tokens live in `app/app.css` under `@theme`.
 - Use the theme tokens (`paper`, `ink`, `muted`, `accent`, `rule`, `font-display`, `font-sans`), never raw hex. Light theme only: no `dark:` variants.
-- Project content: metadata in `app/content/projects/<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
+- Public pages read content from the API at build time via `app/lib/api.server.ts` (`BUILD_API_URL`; defaults to `http://localhost:4000` locally, may be set in `client/.env`). Run the server for `npm run dev`/`build`, or point `BUILD_API_URL` at the deployed API.
+- `app/content/projects/` is only the seed source: metadata in `<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
-- New public routes must be added to `prerender` in `react-router.config.ts`.
+- New public routes must be added to the `prerender` function in `react-router.config.ts` (project slugs come from the API).
 
 ## Architecture decisions
 
 - Production: https://sabbir-ahmed-dev.vercel.app (Vercel project `sabbir-ahmed`).
-- Hosting: `build/client` on Vercel (project root `client/`, config in `client/vercel.json`, Node 24), Express on a separate API host. Unmatched paths rewrite to `__spa-fallback.html`; the `/api/*` rewrite is added once the API host exists. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
+- Hosting: `build/client` on Vercel (project root `client/`, config in `client/vercel.json`, Node 24), Express on Render (free plan, `render.yaml`, https://portfolio-api-8hxc.onrender.com; sleeps when idle, so build-time fetches retry). Unmatched paths rewrite to `__spa-fallback.html`. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
 - Public pages are **prerendered** at build time from `BUILD_API_URL`; the build must fail if the API is unreachable. New/edited posts and case studies appear after a rebuild, which the API triggers via `DEPLOY_HOOK_URL` (debounced) on publish.
 - Content is Markdown, rendered to HTML at build time (no Markdown parser in public bundles). Images live on Cloudinary (signed uploads; store `publicId`, `alt`, `width`, `height`).
 - Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.
