@@ -1,7 +1,9 @@
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-6xl border-t border-rule px-4 py-8 text-sm text-muted sm:px-8">
-      <p>© {new Date().getFullYear()} Sabbir Ahmed</p>
+    <footer className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+      <p className="border-t border-rule py-8 text-sm text-muted">
+        © {new Date().getFullYear()} Sabbir Ahmed
+      </p>
     </footer>
   );
 }

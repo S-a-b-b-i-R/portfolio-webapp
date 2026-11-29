@@ -38,6 +38,13 @@ export const plantflow: Project = {
       href: "https://github.com/S-a-b-b-i-R/PlantFlow-Showcase",
     },
   ],
+  featured: true,
+  thumbnail: {
+    src: `${dir}/batching-poster.jpg`,
+    alt: "PlantFlow's batching console: the next pour to make, with each load's steps and times",
+    width: 960,
+    height: 570,
+  },
   cover: {
     src: `${dir}/hero.svg`,
     alt: "An order moves from order to approval, plan, batching, delivery and invoice",

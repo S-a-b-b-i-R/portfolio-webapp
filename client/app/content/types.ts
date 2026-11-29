@@ -26,7 +26,10 @@ export type Project = {
   status: string;
   stack: string[];
   links: { label: string; href: string }[];
+  featured: boolean;
   cover: Media & { alt: string };
+  /** Image for project cards (home, project list). */
+  thumbnail: Media & { alt: string };
   metrics: Metric[];
   /** Media referenced from `body` by `src`; supplies dimensions and posters. */
   media: Media[];
