@@ -14,6 +14,16 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { project: rest, html: renderMarkdown(body, media) };
 }
 
+// Only prerendered slugs have data. Any other slug reaches the SPA fallback,
+// where fetching its data returns HTML instead; report that as a 404.
+export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  try {
+    return await serverLoader();
+  } catch {
+    throw data(null, { status: 404 });
+  }
+}
+
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: `Project not found · ${site.name}` }];
   const { project } = loaderData;

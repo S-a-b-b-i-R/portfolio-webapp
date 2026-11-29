@@ -4,7 +4,7 @@ import body from "./plantflow.md?raw";
 const dir = "/projects/plantflow";
 const clip = (name: string) => ({
   src: `${dir}/${name}.mp4`,
-  poster: `${dir}/${name}-poster.jpg`,
+  poster: `${dir}/${name}-poster.webp`,
   width: 960,
   height: 570,
 });
@@ -40,7 +40,8 @@ export const plantflow: Project = {
   ],
   featured: true,
   thumbnail: {
-    src: `${dir}/batching-card.jpg`,
+    src: `${dir}/batching-card-944.webp`,
+    srcSet: `${dir}/batching-card-480.webp 480w, ${dir}/batching-card-944.webp 944w`,
     alt: "PlantFlow's batching console: the next pour to make, with each load's steps and times",
     width: 944,
     height: 570,
