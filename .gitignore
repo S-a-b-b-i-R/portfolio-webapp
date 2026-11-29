@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+build/
+.react-router/
+.playwright-mcp/
+# Personal Claude Code files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Plugin caches
+.impeccable/

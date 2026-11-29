@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Personal portfolio (MERN) with a single-user admin panel. Product and design direction: @DESIGN-BRIEF.md
+
+Follow DESIGN-BRIEF.md for every product, design, and technical decision. If a request conflicts with it, say so before proceeding.
+
+## Layout and commands
+
+Two independent npm packages, no root package.json or workspaces — run commands inside `client/` or `server/`.
+
+- `client/` — React 19 + React Router v8 framework mode with `ssr: false` + `prerender` (static site, no Node server in prod), Vite, Tailwind v4, TypeScript (strict), ESM.
+  - `npm run dev` (port 5173), `npm run build` (static output in `build/client`), `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`.
+  - Verify client changes with `npm run lint && npm run typecheck`. Prettier sorts Tailwind classes.
+- `server/` — Express 5 + Mongoose. No source or scripts exist yet.
+  - Write server code as **ESM + TypeScript** (the current `"type": "commonjs"` / `main: index.js` in package.json is a placeholder to change). Mirror the client's ESLint/Prettier setup when server source is added.
+- No test framework is set up.
+- ESLint: prefix intentionally unused args/vars with `_`.
+
+## Client gotchas
+
+- `Route.*` types come from `./+types/<route>`, generated into `.react-router/` (gitignored). Run `npm run typecheck` (does `react-router typegen`) after adding routes.
+- `verbatimModuleSyntax` is on: type-only imports must use `import type`.
+- `~/*` aliases `client/app/*`. Routes are registered in `app/routes.ts`.
+- Tailwind v4 has no config file; theme tokens live in `app/app.css` under `@theme`.
+- Use the theme tokens (`paper`, `ink`, `muted`, `accent`, `rule`, `font-display`, `font-sans`), never raw hex. Light theme only: no `dark:` variants.
+- Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
+- New public routes must be added to `prerender` in `react-router.config.ts`.
+
+## Architecture decisions
+
+- Hosting: `build/client` on a static host, Express on a separate API host. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
+- Public pages are **prerendered** at build time from `BUILD_API_URL`; the build must fail if the API is unreachable. New/edited posts and case studies appear after a rebuild, which the API triggers via `DEPLOY_HOOK_URL` (debounced) on publish.
+- Content is Markdown, rendered to HTML at build time (no Markdown parser in public bundles). Images live on Cloudinary (signed uploads; store `publicId`, `alt`, `width`, `height`).
+- Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.
+- Case-study metrics require a `source`; no unsourced claims.
+- Admin is a single user: hashed password, httpOnly cookie session, CSRF protection, rate-limited login and contact endpoints, auth enforced server-side on every admin route. Drafts and password hashes must never reach public responses.
+- Keep Express routes thin; put logic in services.
+- Motion uses GSAP with `useGSAP` (not installed yet). Animate transform/opacity only, respect `prefers-reduced-motion`, no scroll hijacking.
+- Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
+
+## Design rules (from the brief)
+
+Warm minimal: off-white background, dark ink, exactly one deep accent, large type. WCAG AA, fast on mobile, no blocking intro loader, no 3D/realtime features, no unsourced claims or skill bars. Pair A: accent `#A63D1F` (burnt clay) on paper `#F6F1E9`, Instrument Serif (display) + Hanken Grotesk (body), self-hosted via Fontsource.
+
+## Git
+
+Conventional Commits (`feat:`, `fix:`, `chore:` …) on feature branches off `main`.
