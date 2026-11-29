@@ -6,5 +6,5 @@ export default {
   ssr: false,
   // Slice 1: static list. Becomes a function that adds project/blog slugs from
   // the API once the server exists.
-  prerender: ["/"],
+  prerender: ["/", "/projects/plantflow"],
 } satisfies Config;

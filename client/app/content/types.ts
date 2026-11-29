@@ -1,0 +1,35 @@
+// Mirrors the planned Mongoose Project model so slice 4 can seed it unchanged.
+
+export type Media = {
+  src: string;
+  /** Required for covers; body media take alt text from the Markdown. */
+  alt?: string;
+  width: number;
+  height: number;
+  /** Still frame shown before a video plays. */
+  poster?: string;
+};
+
+export type Metric = {
+  value: string;
+  label: string;
+  /** Required: every figure on the site must say where it comes from. */
+  source: string;
+};
+
+export type Project = {
+  slug: string;
+  title: string;
+  summary: string;
+  role: string;
+  period: string;
+  status: string;
+  stack: string[];
+  links: { label: string; href: string }[];
+  cover: Media & { alt: string };
+  metrics: Metric[];
+  /** Media referenced from `body` by `src`; supplies dimensions and posters. */
+  media: Media[];
+  /** Markdown. Images whose src ends in .mp4 render as videos. */
+  body: string;
+};

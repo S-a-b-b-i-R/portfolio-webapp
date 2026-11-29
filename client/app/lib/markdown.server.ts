@@ -1,0 +1,47 @@
+import { Marked, type Tokens } from "marked";
+
+import type { Media } from "~/content/types";
+
+// Runs only in build-time loaders (`.server` keeps it out of client bundles).
+// Content is authored by the site owner, so raw HTML is trusted.
+
+const escape = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+export function renderMarkdown(body: string, media: Media[] = []) {
+  const bySrc = new Map(media.map((m) => [m.src, m]));
+
+  const marked = new Marked({
+    renderer: {
+      // An image alone in a paragraph becomes a <figure>; don't wrap it in <p>.
+      paragraph(token: Tokens.Paragraph) {
+        const inner = this.parser.parseInline(token.tokens);
+        const lone =
+          token.tokens.length === 1 && token.tokens[0].type === "image";
+        return lone ? `${inner}\n` : `<p>${inner}</p>\n`;
+      },
+      image({ href, title, text }: Tokens.Image) {
+        const m = bySrc.get(href);
+        const size = m ? ` width="${m.width}" height="${m.height}"` : "";
+        const alt = escape(text || m?.alt || "");
+        const caption = title
+          ? `<figcaption>${escape(title)}</figcaption>`
+          : "";
+
+        if (href.endsWith(".mp4")) {
+          const poster = m?.poster ? ` poster="${escape(m.poster)}"` : "";
+          return `<figure><video controls playsinline preload="none" aria-label="${alt}"${poster}${size}><source src="${escape(href)}" type="video/mp4"></video>${caption}</figure>`;
+        }
+        // Wide diagrams scroll sideways on small screens instead of shrinking
+        // their labels to an unreadable size.
+        return `<figure><div class="figure-scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens"><img src="${escape(href)}" alt="${alt}"${size} loading="lazy" decoding="async"></div>${caption}</figure>`;
+      },
+    },
+  });
+
+  return marked.parse(body, { async: false });
+}

@@ -1,7 +1,7 @@
 # Portfolio design brief 
 
 ## Goal
-Sabbirr Ahmed's personal portfolio, to demonstrate his skills and projects. MERN stack with an admin panel.
+Sabbir Ahmed's personal portfolio, to demonstrate his skills and projects. MERN stack with an admin panel.
 
 ## Scope
 - Public: home, projects, project case study, blog, about, contact

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 150 1200 180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="PlantFlow: an order moves from order to approval, plan, batching, delivery and invoice">
+<title>PlantFlow: an order moves from order to approval, plan, batching, delivery and invoice</title>
+<rect y="150" width="1200" height="180" rx="14" fill="#f2f3f0" stroke="#c6cbc5" />
+
+<line x1="110" y1="246" x2="1090" y2="246" stroke="#d5d9d4" stroke-width="6" stroke-linecap="round" />
+<line x1="110" y1="246" x2="1090" y2="246" stroke="#2f7d5c" stroke-width="6" stroke-linecap="round" />
+<circle cx="110" cy="246" r="11" fill="#2f7d5c" stroke="#1b2a31" stroke-width="3" />
+<text x="110" y="288" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Order</text>
+<text x="110" y="312" text-anchor="middle" font-size="15" fill="#556268">lines, VAT, charges</text>
+<circle cx="306" cy="246" r="11" fill="#2f7d5c" stroke="#1b2a31" stroke-width="3" />
+<text x="306" y="288" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Approve</text>
+<text x="306" y="312" text-anchor="middle" font-size="15" fill="#556268">floor price checked</text>
+<circle cx="502" cy="246" r="11" fill="#2f7d5c" stroke="#1b2a31" stroke-width="3" />
+<text x="502" y="288" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Plan</text>
+<text x="502" y="312" text-anchor="middle" font-size="15" fill="#556268">pours, pumps, crews</text>
+<circle cx="698" cy="246" r="11" fill="#2f7d5c" stroke="#1b2a31" stroke-width="3" />
+<text x="698" y="288" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Batch</text>
+<text x="698" y="312" text-anchor="middle" font-size="15" fill="#556268">one tap per step</text>
+<circle cx="894" cy="246" r="11" fill="#2f7d5c" stroke="#1b2a31" stroke-width="3" />
+<text x="894" y="288" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Deliver</text>
+<text x="894" y="312" text-anchor="middle" font-size="15" fill="#556268">poured minus returned</text>
+<circle cx="1090" cy="246" r="11" fill="#2f7d5c" stroke="#1b2a31" stroke-width="3" />
+<text x="1090" y="288" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Invoice</text>
+<text x="1090" y="312" text-anchor="middle" font-size="15" fill="#556268">PDF, Mushak 6.3</text>
+<g transform="translate(1090 224)">
+  <rect x="-52" y="-12" width="92" height="7" rx="2" fill="#1b2a31" />
+  <g transform="rotate(-10 -16 -30)">
+    <ellipse cx="-16" cy="-30" rx="31" ry="17" fill="#f4c20d" stroke="#1b2a31" stroke-width="2.5" />
+    <line x1="-44" y1="-30" x2="12" y2="-30" stroke="#1b2a31" stroke-width="3" stroke-dasharray="7 7" stroke-dashoffset="-27.97">
+      </line>
+  </g>
+  <path d="M18 -12 V-42 H33 L42 -27 V-12 Z" fill="#1b2a31" />
+  <path d="M22 -38 H31 L37 -28 H22 Z" fill="#f2f3f0" />
+  <circle cx="-38" cy="-4" r="7.5" fill="#1b2a31" /><circle cx="-38" cy="-4" r="2.5" fill="#f2f3f0" />
+  <circle cx="-18" cy="-4" r="7.5" fill="#1b2a31" /><circle cx="-18" cy="-4" r="2.5" fill="#f2f3f0" />
+  <circle cx="30" cy="-4" r="7.5" fill="#1b2a31" /><circle cx="30" cy="-4" r="2.5" fill="#f2f3f0" />
+</g>
+</svg>

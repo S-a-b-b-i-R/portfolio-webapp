@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Three requests: one served, one refused by permissions, one refused by company isolation">
+<title>Three requests: one served, one refused by permissions, one refused by company isolation</title>
+<rect width="1200" height="400" rx="14" fill="#f2f3f0" stroke="#c6cbc5" />
+<text x="40" y="54" font-size="25" font-weight="800" fill="#1b2a31">Every request passes the same guards</text>
+<text x="40" y="84" font-size="16" fill="#556268">Access is decided by the API in one place, never by the screen and never per controller.</text>
+<rect x="40" y="150" width="200" height="84" rx="10" fill="#f2f3f0" stroke="#c6cbc5" stroke-width="3" />
+<text x="140.0" y="186" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">React app</text>
+<text x="140.0" y="212" text-anchor="middle" font-size="14" fill="#556268">Google sign-in</text>
+<path d="M244 192.0 H264 m-8 -6 l8 6 l-8 6" fill="none" stroke="#556268" stroke-width="2" />
+<rect x="270" y="150" width="200" height="84" rx="10" fill="#f2f3f0" stroke="#c6cbc5" stroke-width="3" />
+<text x="370.0" y="186" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">.NET 10 API</text>
+<text x="370.0" y="212" text-anchor="middle" font-size="14" fill="#556268">checks the Firebase token</text>
+<path d="M474 192.0 H494 m-8 -6 l8 6 l-8 6" fill="none" stroke="#556268" stroke-width="2" />
+<rect x="500" y="150" width="200" height="84" rx="10" fill="#f2f3f0" stroke="#c6cbc5" stroke-width="3" />
+<text x="600.0" y="186" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Permissions</text>
+<text x="600.0" y="212" text-anchor="middle" font-size="14" fill="#556268">deny beats grant</text>
+<path d="M704 192.0 H724 m-8 -6 l8 6 l-8 6" fill="none" stroke="#556268" stroke-width="2" />
+<rect x="730" y="150" width="200" height="84" rx="10" fill="#f2f3f0" stroke="#c6cbc5" stroke-width="3" />
+<text x="830.0" y="186" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">Company filter</text>
+<text x="830.0" y="212" text-anchor="middle" font-size="14" fill="#556268">one rule, every query</text>
+<path d="M934 192.0 H954 m-8 -6 l8 6 l-8 6" fill="none" stroke="#556268" stroke-width="2" />
+<rect x="960" y="150" width="200" height="84" rx="10" fill="#f2f3f0" stroke="#c6cbc5" stroke-width="3" />
+<text x="1060.0" y="186" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31">SQL Server</text>
+<text x="1060.0" y="212" text-anchor="middle" font-size="14" fill="#556268">shared database</text>
+<circle cx="240" cy="192.0" r="10" fill="#2f7d5c" stroke="#1b2a31" stroke-width="2" opacity="1" />
+<g opacity="1"><rect x="88" y="104" width="104" height="30" rx="6" fill="#2f7d5c" /><text x="140" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">200 OK</text></g>
+<circle cx="488" cy="192.0" r="10" fill="#a8392b" stroke="#1b2a31" stroke-width="2" opacity="1" />
+<g opacity="1"><rect x="548.0" y="104" width="104" height="30" rx="6" fill="#a8392b" /><text x="600.0" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">403</text></g>
+<circle cx="718" cy="192.0" r="10" fill="#a8392b" stroke="#1b2a31" stroke-width="2" opacity="1" />
+<g opacity="1"><rect x="778.0" y="104" width="104" height="30" rx="6" fill="#a8392b" /><text x="830.0" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">404</text></g>
+<text x="40" y="342" font-size="15" fill="#556268">Each refusal is covered by an integration test against a real SQL Server.</text>
+</svg>
