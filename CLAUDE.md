@@ -47,3 +47,4 @@ Warm minimal: off-white background, dark ink, exactly one deep accent, large typ
 ## Git
 
 Conventional Commits (`feat:`, `fix:`, `chore:` …) on feature branches off `main`.
+Commits and PRs carry only the owner's identity (`S-a-b-b-i-R`): no `Co-Authored-By` trailers or AI attribution lines.
