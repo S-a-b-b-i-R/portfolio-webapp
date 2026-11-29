@@ -19,6 +19,9 @@ export type Metric = {
   source: string;
 };
 
+/** A project without its Markdown body (bodies live in `<slug>.md`). */
+export type ProjectMeta = Omit<Project, "body">;
+
 export type Project = {
   slug: string;
   title: string;

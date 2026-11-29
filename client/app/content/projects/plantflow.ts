@@ -1,5 +1,4 @@
-import type { Project } from "../types";
-import body from "./plantflow.md?raw";
+import type { ProjectMeta } from "../types";
 
 const dir = "/projects/plantflow";
 const clip = (name: string) => ({
@@ -11,7 +10,8 @@ const clip = (name: string) => ({
 
 // Figures counted in the private PlantFlow repository on 29 Nov 2026
 // (fact sheet produced from the repo; method noted in each source).
-export const plantflow: Project = {
+// Body: ./plantflow.md
+export const plantflow: ProjectMeta = {
   slug: "plantflow",
   title: "PlantFlow",
   summary:
@@ -86,5 +86,4 @@ export const plantflow: Project = {
     { src: `${dir}/load-cycle.svg`, width: 1200, height: 410 },
     { src: `${dir}/guards.svg`, width: 1200, height: 400 },
   ],
-  body,
 };
