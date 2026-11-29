@@ -28,7 +28,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `~/*` aliases `client/app/*`. Routes are registered in `app/routes.ts`.
 - Tailwind v4 has no config file; theme tokens live in `app/app.css` under `@theme`.
 - Use the theme tokens (`paper`, `ink`, `muted`, `accent`, `rule`, `font-display`, `font-sans`), never raw hex. Light theme only: no `dark:` variants.
-- Project content: metadata in `app/content/projects/<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` upserts them into MongoDB.
+- Project content: metadata in `app/content/projects/<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
 - New public routes must be added to `prerender` in `react-router.config.ts`.
 
