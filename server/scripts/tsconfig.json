@@ -1,0 +1,10 @@
+{
+  // Scripts run through tsx and may import client content, which uses
+  // extensionless (bundler-style) imports.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [".", "../src"]
+}

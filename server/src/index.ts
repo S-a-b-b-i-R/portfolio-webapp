@@ -1,0 +1,28 @@
+import { createApp } from "./app.ts";
+import { config } from "./config.ts";
+import { connectDb, disconnectDb } from "./db.ts";
+
+await connectDb();
+
+const server = createApp().listen(config.port, (err) => {
+  if (err) {
+    console.error(err);
+    process.exit(1);
+  }
+  console.log(`API listening on http://localhost:${config.port}`);
+});
+
+let shuttingDown = false;
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    setTimeout(() => server.closeAllConnections(), 10_000).unref();
+    server.close(() => {
+      disconnectDb().then(
+        () => process.exit(0),
+        () => process.exit(1),
+      );
+    });
+  });
+}

@@ -13,8 +13,11 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `client/` — React 19 + React Router v8 framework mode with `ssr: false` + `prerender` (static site, no Node server in prod), Vite, Tailwind v4, TypeScript (strict), ESM.
   - `npm run dev` (port 5173), `npm run build` (static output in `build/client`), `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`.
   - Verify client changes with `npm run lint && npm run typecheck`. Prettier sorts Tailwind classes.
-- `server/` — Express 5 + Mongoose. No source or scripts exist yet.
-  - Write server code as **ESM + TypeScript** (the current `"type": "commonjs"` / `main: index.js` in package.json is a placeholder to change). Mirror the client's ESLint/Prettier setup when server source is added.
+- `server/` — Express 5 + Mongoose, **ESM + TypeScript**, run with `tsx` in dev.
+  - `npm run dev` (port 4000, reads `.env`), `npm run build` (→ `dist/`), `npm start`, `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`, `npm run seed`.
+  - Needs `MONGODB_URI` (Atlas) in `server/.env`; see `server/.env.example`. `/api/health` returns 503 until the DB is connected.
+  - Relative imports inside `src/` use explicit `.ts` extensions (NodeNext; rewritten to `.js` on build).
+  - `scripts/` has its own tsconfig with bundler resolution because `seed.ts` imports client content (extensionless imports). `npm run typecheck` checks both.
 - No test framework is set up.
 - ESLint: prefix intentionally unused args/vars with `_`.
 
@@ -25,18 +28,20 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `~/*` aliases `client/app/*`. Routes are registered in `app/routes.ts`.
 - Tailwind v4 has no config file; theme tokens live in `app/app.css` under `@theme`.
 - Use the theme tokens (`paper`, `ink`, `muted`, `accent`, `rule`, `font-display`, `font-sans`), never raw hex. Light theme only: no `dark:` variants.
+- Project content: metadata in `app/content/projects/<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
 - New public routes must be added to `prerender` in `react-router.config.ts`.
 
 ## Architecture decisions
 
+- Production: https://sabbir-ahmed-dev.vercel.app (Vercel project `sabbir-ahmed`).
 - Hosting: `build/client` on Vercel (project root `client/`, config in `client/vercel.json`, Node 24), Express on a separate API host. Unmatched paths rewrite to `__spa-fallback.html`; the `/api/*` rewrite is added once the API host exists. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
 - Public pages are **prerendered** at build time from `BUILD_API_URL`; the build must fail if the API is unreachable. New/edited posts and case studies appear after a rebuild, which the API triggers via `DEPLOY_HOOK_URL` (debounced) on publish.
 - Content is Markdown, rendered to HTML at build time (no Markdown parser in public bundles). Images live on Cloudinary (signed uploads; store `publicId`, `alt`, `width`, `height`).
 - Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.
 - Case-study metrics require a `source`; no unsourced claims.
 - Admin is a single user: hashed password, httpOnly cookie session, CSRF protection, rate-limited login and contact endpoints, auth enforced server-side on every admin route. Drafts and password hashes must never reach public responses.
-- Keep Express routes thin; put logic in services.
+- Keep Express routes thin; put logic in services. Public responses use explicit field allow-lists (`PUBLIC_*_FIELDS` in the model) and only `state: "published"` documents. `mongoose.set("sanitizeFilter", true)` is on.
 - Motion uses GSAP with `useGSAP` (not installed yet). Animate transform/opacity only, respect `prefers-reduced-motion`, no scroll hijacking.
 - Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
 
