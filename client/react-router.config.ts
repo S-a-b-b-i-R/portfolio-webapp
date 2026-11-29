@@ -1,10 +1,14 @@
 import type { Config } from "@react-router/dev/config";
 
+import { listProjects } from "./app/lib/api.server";
+
 export default {
   // Static site: public pages are prerendered at build time, everything else
   // (admin) runs client-side via the SPA fallback. See DESIGN-BRIEF.md.
   ssr: false,
-  // Slice 1: static list. Becomes a function that adds project/blog slugs from
-  // the API once the server exists.
-  prerender: ["/", "/projects/plantflow"],
+  // Every published project gets a page; the build fails if the API is down.
+  async prerender() {
+    const projects = await listProjects();
+    return ["/", "/projects", ...projects.map((p) => `/projects/${p.slug}`)];
+  },
 } satisfies Config;
