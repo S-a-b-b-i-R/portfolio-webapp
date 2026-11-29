@@ -1,7 +1,8 @@
-import { data, Link } from "react-router";
+import { data } from "react-router";
 
 import type { Route } from "./+types/project";
 import { getProject } from "~/content/projects";
+import { site } from "~/content/site";
 import { renderMarkdown } from "~/lib/markdown.server";
 
 // Runs at build time only (prerendered). Reads local content until the API
@@ -14,12 +15,12 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Project not found · Sabbir Ahmed" }];
+  if (!loaderData) return [{ title: `Project not found · ${site.name}` }];
   const { project } = loaderData;
   return [
-    { title: `${project.title}, a case study · Sabbir Ahmed` },
+    { title: `${project.title}, a case study · ${site.name}` },
     { name: "description", content: project.summary },
-    { property: "og:title", content: `${project.title} · Sabbir Ahmed` },
+    { property: "og:title", content: `${project.title} · ${site.name}` },
     { property: "og:description", content: project.summary },
     { property: "og:type", content: "article" },
   ];
@@ -119,12 +120,12 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
           the code.
         </p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
-          <Link
-            to="/contact"
+          <a
+            href={site.contact.href}
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch
-          </Link>
+          </a>
           {project.links.map((l) => (
             <a
               key={l.href}

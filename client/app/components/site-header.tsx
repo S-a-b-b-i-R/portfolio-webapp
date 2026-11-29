@@ -1,32 +1,43 @@
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 
-const nav = [
-  { to: "/projects", label: "Projects" },
-  { to: "/blog", label: "Blog" },
-  { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact" },
-];
+import { site } from "~/content/site";
+
+// Add each item when its page ships: Projects (slice 5), Blog (9),
+// About and Contact (10). Linking to pages that don't exist yet only 404s.
+const nav: { to: string; label: string }[] = [];
 
 export function SiteHeader() {
+  // The home hero already shows the name at full size.
+  const isHome = useLocation().pathname === "/";
+
   return (
-    <header className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-4 py-6 sm:px-8">
-      <Link to="/" className="font-display text-2xl leading-none">
-        Sabbir Ahmed
-      </Link>
-      <nav aria-label="Main">
-        <ul className="flex gap-5 text-sm sm:gap-7">
-          {nav.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                className="text-muted underline-offset-4 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline"
-              >
-                {item.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <header className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 sm:px-8">
+      {isHome ? (
+        <span />
+      ) : (
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center font-display text-2xl leading-none"
+        >
+          {site.name}
+        </Link>
+      )}
+      {nav.length > 0 && (
+        <nav aria-label="Main">
+          <ul className="flex gap-5 text-sm sm:gap-7">
+            {nav.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  className="inline-flex min-h-11 items-center text-muted underline-offset-4 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline sm:min-h-6"
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

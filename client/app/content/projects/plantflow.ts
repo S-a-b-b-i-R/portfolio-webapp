@@ -22,9 +22,9 @@ export const plantflow: Project = {
   stack: [
     ".NET 10",
     "ASP.NET Core",
-    "EF Core",
-    "SQL Server 2022",
     "React 19",
+    "SQL Server 2022",
+    "EF Core",
     "TypeScript",
     "Tailwind CSS 4",
     "TanStack Query",
@@ -40,9 +40,9 @@ export const plantflow: Project = {
   ],
   featured: true,
   thumbnail: {
-    src: `${dir}/batching-poster.jpg`,
+    src: `${dir}/batching-card.jpg`,
     alt: "PlantFlow's batching console: the next pour to make, with each load's steps and times",
-    width: 960,
+    width: 944,
     height: 570,
   },
   cover: {
