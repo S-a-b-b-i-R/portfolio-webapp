@@ -1,0 +1,23 @@
+# Render Blueprint for the API (free plan, no card required).
+# Free services sleep after 15 min idle; the first request then takes ~30-60 s.
+# Public pages are prerendered on Vercel, so only admin and contact feel it.
+services:
+  - type: web
+    name: portfolio-api
+    runtime: node
+    plan: free
+    # Closest Render region to the Atlas cluster (AWS Mumbai).
+    region: singapore
+    rootDir: server
+    # tsc and types are devDependencies; include them for the build.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MONGODB_URI
+        sync: false # secret: entered in the Render dashboard, never committed
+      # Proxy hops in front of the API; measured and set in slice 6
+      # before rate limiting depends on it.
+      - key: TRUST_PROXY
+        value: "0"
