@@ -30,7 +30,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 
 ## Architecture decisions
 
-- Hosting: `build/client` on a static host, Express on a separate API host. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
+- Hosting: `build/client` on Vercel (project root `client/`, config in `client/vercel.json`, Node 24), Express on a separate API host. Unmatched paths rewrite to `__spa-fallback.html`; the `/api/*` rewrite is added once the API host exists. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
 - Public pages are **prerendered** at build time from `BUILD_API_URL`; the build must fail if the API is unreachable. New/edited posts and case studies appear after a rebuild, which the API triggers via `DEPLOY_HOOK_URL` (debounced) on publish.
 - Content is Markdown, rendered to HTML at build time (no Markdown parser in public bundles). Images live on Cloudinary (signed uploads; store `publicId`, `alt`, `width`, `height`).
 - Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.

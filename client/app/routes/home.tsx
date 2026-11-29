@@ -8,11 +8,10 @@ import { site } from "~/content/site";
 export async function loader() {
   const featured = projects
     .filter((p) => p.featured)
-    .map(({ slug, title, summary, status, stack, thumbnail }) => ({
+    .map(({ slug, title, summary, stack, thumbnail }) => ({
       slug,
       title,
       summary,
-      status,
       stack: stack.slice(0, 4),
       thumbnail,
     }));
@@ -20,34 +19,37 @@ export async function loader() {
 }
 
 export function meta() {
-  const description = `${site.name}: ${site.role} ${site.availability.open ? site.availability.text : ""}`;
+  const title = `${site.name}, full-stack engineer`;
   return [
-    { title: `${site.name}, full-stack engineer` },
-    { name: "description", content: description.trim() },
-    { property: "og:title", content: site.name },
-    { property: "og:description", content: site.role },
+    { title },
+    { name: "description", content: site.description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: site.description },
     { property: "og:type", content: "website" },
   ];
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { featured } = loaderData;
-  const [first, last] = site.name.split(" ");
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-8 sm:pt-24 sm:pb-28">
-        <h1 className="font-display text-[clamp(4.5rem,24vw,14rem)] leading-[0.85] tracking-tight">
-          <span className="block">{first}</span>{" "}
-          <span className="block">{last}</span>
+      <section className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-8 sm:pt-12 sm:pb-20">
+        <h1 className="font-display text-[clamp(4.5rem,22vw,10rem)] leading-[0.85] tracking-tight">
+          {site.nameLines.map((line, i) => (
+            <span key={line} className="block">
+              {i > 0 && " "}
+              {line}
+            </span>
+          ))}
         </h1>
 
-        <p className="mt-10 max-w-2xl text-xl leading-snug sm:text-2xl">
+        <p className="mt-8 max-w-2xl text-xl leading-snug sm:mt-10 sm:text-2xl">
           {site.role}
         </p>
 
         {site.availability.open && (
-          <p className="mt-6 flex max-w-2xl items-baseline gap-3 text-muted">
+          <p className="mt-5 flex max-w-2xl items-baseline gap-3 text-muted">
             <span
               aria-hidden="true"
               className="relative top-[-0.1em] inline-block size-2 shrink-0 rounded-full bg-accent"
@@ -56,21 +58,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </p>
         )}
 
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <Link
-            to="/contact"
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-10 sm:gap-x-8">
+          <a
+            href={site.contact.href}
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch
-          </Link>
+          </a>
           <a
             href={site.resume.href}
-            className="inline-flex min-h-11 items-center rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
           >
             Resume
-            <span className="ml-2 text-sm font-normal opacity-70">
-              PDF, {site.resume.size}
-            </span>
+            <span className="text-xs font-normal opacity-70">PDF</span>
           </a>
           <ul className="flex gap-6">
             {site.profiles.map((p) => (
@@ -119,18 +119,26 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   <h3 className="mt-2 font-display text-5xl leading-none sm:text-6xl">
                     <Link
                       to={`/projects/${p.slug}`}
+                      aria-describedby={`${p.slug}-summary`}
                       className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
                     >
                       {p.title}
                     </Link>
                   </h3>
-                  <p className="mt-4 text-lg leading-snug">{p.summary}</p>
+                  <p
+                    id={`${p.slug}-summary`}
+                    className="mt-4 text-lg leading-snug"
+                  >
+                    {p.summary}
+                  </p>
                   <p className="mt-4 text-sm text-muted">
                     {p.stack.join(" · ")}
                   </p>
-                  <p className="mt-6 font-medium text-accent underline-offset-4 group-hover:underline">
-                    Read the case study
-                    <span aria-hidden="true"> →</span>
+                  <p
+                    aria-hidden="true"
+                    className="mt-6 font-medium text-accent underline-offset-4 group-hover:underline"
+                  >
+                    Read the case study →
                   </p>
                 </div>
               </li>

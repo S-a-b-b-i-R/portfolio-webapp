@@ -2,12 +2,18 @@
 // once the admin exists; until then, edit here.
 export const site = {
   name: "Sabbir Ahmed",
+  /** How the name breaks across lines in the home hero. */
+  nameLines: ["Sabbir", "Ahmed"],
   role: "Full-stack engineer in Dhaka, building with ASP.NET MVC, .NET Core Web API and the MERN stack.",
+  description:
+    "Full-stack engineer in Dhaka (ASP.NET, .NET Core, MERN). Open to full-time roles from January 2027, on-site or remote.",
   availability: {
     open: true,
     text: "Open to full-time roles from 1 January 2027, on-site in Dhaka or remote. Not relocating.",
   },
-  resume: { href: "/resume.pdf", size: "148 KB" },
+  // Points at email until the /contact page exists (slice 10).
+  contact: { href: "mailto:hiresabbirahmed@gmail.com" },
+  resume: { href: "/resume.pdf" },
   profiles: [
     { label: "GitHub", href: "https://github.com/S-a-b-b-i-R" },
     {
