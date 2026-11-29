@@ -8,10 +8,24 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import displayFont from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import bodyFont from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
+
 import type { Route } from "./+types/root";
 import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import "./app.css";
+
+// Preload the two faces every page uses so text paints in its final font
+// sooner (largest paint on text-led pages waits on them).
+export const links: Route.LinksFunction = () =>
+  [displayFont, bodyFont].map((href) => ({
+    rel: "preload",
+    href,
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  }));
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

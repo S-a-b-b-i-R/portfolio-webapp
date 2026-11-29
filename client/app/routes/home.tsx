@@ -107,10 +107,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               >
                 <img
                   src={p.thumbnail.src}
+                  srcSet={p.thumbnail.srcSet}
+                  sizes="(min-width: 768px) 60vw, 100vw"
                   alt={p.thumbnail.alt}
                   width={p.thumbnail.width}
                   height={p.thumbnail.height}
-                  loading="lazy"
                   decoding="async"
                   className="h-auto w-full rounded-lg border border-rule transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1"
                 />

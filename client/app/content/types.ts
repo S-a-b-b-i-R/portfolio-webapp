@@ -6,6 +6,8 @@ export type Media = {
   alt?: string;
   width: number;
   height: number;
+  /** Responsive candidates, e.g. "/a-480.webp 480w, /a-944.webp 944w". */
+  srcSet?: string;
   /** Still frame shown before a video plays. */
   poster?: string;
 };
