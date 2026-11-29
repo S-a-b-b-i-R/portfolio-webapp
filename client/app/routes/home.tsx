@@ -3,8 +3,7 @@ export function meta() {
     { title: "Sabbir Ahmed" },
     {
       name: "description",
-      content:
-        "Portfolio of Sabbir Ahmed: case studies, projects and writing.",
+      content: "Portfolio of Sabbir Ahmed: case studies, projects and writing.",
     },
   ];
 }

@@ -35,3 +35,64 @@ body {
   background: var(--color-accent);
   color: var(--color-paper);
 }
+
+/* Long-form reading (case studies, posts). Text keeps a ~68ch measure and
+   shares its left edge with the page header; figures extend to the right. */
+@layer components {
+  .prose-case {
+    display: grid;
+    grid-template-columns:
+      [wide-start content-start] minmax(0, 68ch)
+      [content-end] minmax(0, 1fr) [wide-end];
+    @apply text-[1.0625rem] leading-[1.7];
+  }
+  .prose-case > * {
+    grid-column: content;
+  }
+  .prose-case > * + * {
+    margin-top: 1.25rem;
+  }
+  .prose-case h2 {
+    @apply mt-24 font-display text-4xl leading-tight sm:text-5xl;
+  }
+  .prose-case h3 {
+    @apply mt-14 text-lg font-semibold;
+  }
+  .prose-case :is(h2, h3) + * {
+    margin-top: 0.75rem;
+  }
+  .prose-case a {
+    @apply text-accent underline underline-offset-4 hover:text-ink;
+  }
+  .prose-case code {
+    @apply rounded bg-rule/60 px-1 py-0.5 text-[0.9em];
+  }
+  .prose-case > figure {
+    grid-column: wide;
+    justify-self: start;
+    width: 100%;
+    max-width: 60rem;
+    @apply my-6;
+  }
+  .prose-case figure :is(img, video) {
+    @apply block h-auto w-full rounded-lg;
+  }
+  .prose-case figure video {
+    @apply border border-rule bg-rule/40;
+  }
+  .prose-case ul {
+    @apply list-disc space-y-2 pl-5;
+  }
+  .figure-scroll {
+    overflow-x: auto;
+  }
+  @media (width < 40rem) {
+    .prose-case .figure-scroll img {
+      width: 55rem;
+      max-width: none;
+    }
+  }
+  .prose-case figcaption {
+    @apply mt-3 text-sm text-muted;
+  }
+}
