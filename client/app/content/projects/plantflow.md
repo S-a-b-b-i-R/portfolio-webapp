@@ -6,7 +6,7 @@ PlantFlow runs that whole flow for companies with several plants, from the first
 
 ## Role
 
-I built PlantFlow alone: product scope, domain rules, data model, API, web app, tests and deployment. I worked with Claude Code as an AI pair programmer, under my direction. The domain model comes from public knowledge of how ready-mix plants work, and the demo data in the clips below is made up.
+I built PlantFlow alone: product scope, domain rules, data model, API, web app, tests and deployment. PlantFlow is my own product, built independently of my employer's systems and code. I worked with Claude Code as an AI pair programmer, under my direction. The domain model comes from public knowledge of how ready-mix plants work, and the demo data in the clips below is made up.
 
 ## A day in PlantFlow
 
