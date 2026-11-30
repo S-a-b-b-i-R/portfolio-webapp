@@ -13,6 +13,20 @@ import {
 } from "../lib/cloudinary.ts";
 
 import { EDITABLE_FIELDS, Project } from "../models/project.ts";
+import { requestDeploy } from "./deploy.ts";
+
+/**
+ * Schedules a site rebuild for a change to public pages. Returns when it's
+ * due (null: no hook configured). Never fails the save that caused it.
+ */
+async function rebuildSite() {
+  try {
+    return await requestDeploy();
+  } catch (err) {
+    console.warn("Could not schedule a site rebuild:", err);
+    return null;
+  }
+}
 
 /** A 400/404/409 with per-field messages the admin form can show. */
 export class InputError extends Error {
@@ -106,11 +120,15 @@ export async function updateProject(id: string, input: unknown) {
   if (!isValidObjectId(id)) throw notFound();
   const doc = await Project.findById(id);
   if (!doc) throw notFound();
+  const wasPublished = doc.state === "published";
   // Whole-document save (not findByIdAndUpdate) so validators that depend on
   // other fields, like "required when published", see the full document.
   doc.set(pickEditable(input));
   await saveOrThrow(doc);
-  return doc.toObject();
+  // Publish, unpublish, or an edit to a live page: the public site changes.
+  const affectsSite = wasPublished || doc.state === "published";
+  const rebuildAt = affectsSite ? await rebuildSite() : null;
+  return { project: doc.toObject(), rebuildAt };
 }
 
 type MediaLike = { src?: string | null; publicId?: string | null } | null;
@@ -137,7 +155,13 @@ export async function deleteProject(id: string) {
   const project = await Project.findById(id).lean();
   if (!project) throw notFound();
   await Project.deleteOne({ _id: id });
+  const rebuildAt = project.state === "published" ? await rebuildSite() : null;
 
+  await deleteUploads(project);
+  return { rebuildAt };
+}
+
+async function deleteUploads(project: Parameters<typeof uploadedAssets>[0]) {
   const assets = uploadedAssets(project);
   if (!assets.length || !cloudinaryConfigured()) return;
   const ids = assets.map((a) => a.publicId);

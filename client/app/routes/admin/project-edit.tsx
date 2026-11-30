@@ -23,6 +23,7 @@ import { apiRequest, ApiError } from "~/lib/admin-api";
 import { IMAGE_TYPES, uploadFile, VIDEO_TYPES } from "~/lib/uploads";
 import {
   formatDate,
+  formatTime,
   type AdminProject,
   type ProjectState,
 } from "~/lib/admin-types";
@@ -61,12 +62,16 @@ export async function clientAction({
     project?: Payload;
   };
   const url = `/admin/projects/${params.id}`;
+  let rebuildAt: string | null;
   try {
     if (intent === "delete") {
       await apiRequest(url, { method: "DELETE" });
       return redirect("/admin/projects");
     }
-    await apiRequest(url, { method: "PUT", body: project });
+    ({ rebuildAt } = await apiRequest<{ rebuildAt: string | null }>(url, {
+      method: "PUT",
+      body: project,
+    }));
   } catch (err) {
     if (!(err instanceof ApiError)) throw err;
     return {
@@ -76,12 +81,18 @@ export async function clientAction({
       fields: err.fields,
     };
   }
-  const message = {
+  const done = {
     save: "Saved.",
-    publish: "Published. It appears on the site after the next deploy.",
-    unpublish: "Unpublished. It leaves the site after the next deploy.",
+    publish: "Published.",
+    unpublish: "Unpublished.",
   }[intent];
-  return { ok: true as const, intent, message };
+  // A draft save doesn't touch the live site, so there's nothing to rebuild.
+  const live = !rebuildAt
+    ? intent === "save" && project?.state !== "published"
+      ? ""
+      : " The live site changes after the next deploy."
+    : ` The live site rebuilds at ${formatTime(rebuildAt)} and updates a few minutes later.`;
+  return { ok: true as const, intent, message: done + live };
 }
 
 // ---------------------------------------------------------------------------

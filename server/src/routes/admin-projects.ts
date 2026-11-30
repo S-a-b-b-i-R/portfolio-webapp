@@ -26,12 +26,11 @@ adminProjectsRouter.get("/:id", async (req, res) => {
 });
 
 adminProjectsRouter.put("/:id", async (req, res) => {
-  res.json({ project: await updateProject(req.params.id, req.body) });
+  res.json(await updateProject(req.params.id, req.body));
 });
 
 adminProjectsRouter.delete("/:id", async (req, res) => {
-  await deleteProject(req.params.id);
-  res.status(204).end();
+  res.json(await deleteProject(req.params.id));
 });
 
 // Signs one direct-to-Cloudinary upload for this project's folder.

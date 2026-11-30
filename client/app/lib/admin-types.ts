@@ -50,3 +50,18 @@ export const formatDate = (iso?: string) =>
         year: "numeric",
       })
     : "";
+
+export const formatTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+/** GET/POST /api/admin/deploy. */
+export type DeployStatus = {
+  configured: boolean;
+  pending: boolean;
+  dueAt: string | null;
+  lastTriggeredAt: string | null;
+  lastError: string | null;
+};

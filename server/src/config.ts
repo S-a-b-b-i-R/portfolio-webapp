@@ -10,6 +10,17 @@ function intEnv(name: string, fallback: number, min: number) {
 
 const isProduction = process.env.NODE_ENV === "production";
 
+function deployHookUrl() {
+  const raw = process.env.DEPLOY_HOOK_URL?.trim();
+  if (!raw) return "";
+  // HTTPS only, except a local test hook in development. Never log the URL.
+  const ok =
+    /^https:\/\//.test(raw) ||
+    (!isProduction && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(raw));
+  if (!ok) throw new Error("DEPLOY_HOOK_URL must be an https:// URL");
+  return raw;
+}
+
 export const config = {
   isProduction,
   port: intEnv("PORT", 4000, 1),
@@ -28,6 +39,10 @@ export const config = {
   // Secure cookies need HTTPS; local dev runs on plain http.
   secureCookies: isProduction,
   sessionTtlHours: intEnv("SESSION_TTL_HOURS", 24 * 7, 1),
+  // Vercel deploy hook: publishing rebuilds the prerendered site. Unset = no
+  // automatic rebuilds. Anyone with the URL can trigger builds; keep it secret.
+  deployHookUrl: deployHookUrl(),
+  deployDebounceSeconds: intEnv("DEPLOY_DEBOUNCE_SECONDS", 60, 0),
   // Image and video uploads (signed; the secret never leaves the server).
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() ?? "",

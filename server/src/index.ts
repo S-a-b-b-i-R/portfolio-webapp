@@ -1,8 +1,13 @@
 import { createApp } from "./app.ts";
 import { config } from "./config.ts";
 import { connectDb, disconnectDb } from "./db.ts";
+import { resumePendingDeploy } from "./services/deploy.ts";
 
 await connectDb();
+// A rebuild that was due when the API last stopped still happens.
+await resumePendingDeploy().catch((err) =>
+  console.warn("Could not resume a pending site rebuild:", err),
+);
 
 const server = createApp().listen(config.port, (err) => {
   if (err) {
