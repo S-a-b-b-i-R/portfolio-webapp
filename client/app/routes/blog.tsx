@@ -1,10 +1,9 @@
-import { Link } from "react-router";
-
 import type { Route } from "./+types/blog";
 import { DrawRule } from "~/components/motion/draw-rule";
+import { PostEntry } from "~/components/post-entry";
 import { site } from "~/content/site";
 import { listPosts } from "~/lib/api.server";
-import { formatDayMonth, formatDay, formatYear } from "~/lib/dates";
+import { formatYear } from "~/lib/dates";
 
 // Build time only.
 export async function loader() {
@@ -72,34 +71,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
                 {list.map((p, i) => (
                   <li key={p.slug}>
                     {i > 0 && <DrawRule />}
-                    <article className="grid gap-x-8 gap-y-2 py-8 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
-                      <p className="pt-1 meta text-muted">
-                        <time
-                          dateTime={p.publishedAt}
-                          title={formatDay(p.publishedAt)}
-                        >
-                          {formatDayMonth(p.publishedAt)}
-                        </time>
-                      </p>
-                      <div>
-                        <h3 className="font-display text-title">
-                          <Link
-                            to={`/blog/${p.slug}`}
-                            className="hover:text-accent"
-                          >
-                            {p.title}
-                          </Link>
-                        </h3>
-                        <p className="mt-3 max-w-2xl text-lg leading-snug">
-                          {p.summary}
-                        </p>
-                        <p className="mt-4 meta text-muted">
-                          {[`${p.readingMinutes} min read`, ...p.tags].join(
-                            " · ",
-                          )}
-                        </p>
-                      </div>
-                    </article>
+                    <PostEntry post={p} />
                   </li>
                 ))}
               </ol>

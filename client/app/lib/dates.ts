@@ -13,6 +13,15 @@ export const formatDay = (iso: string) =>
     year: "numeric",
   });
 
+/** "30 Nov 2026". */
+export const formatShortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    ...opts,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
 /** "30 Nov". */
 export const formatDayMonth = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
