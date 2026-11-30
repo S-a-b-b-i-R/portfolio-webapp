@@ -39,13 +39,19 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 sm:px-8">
           <div className="flex items-center gap-8">
             <p className="font-display text-2xl leading-none">Admin</p>
-            <nav aria-label="Admin">
-              <NavLink
-                to="/admin/projects"
-                className="inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline aria-[current=page]:underline"
-              >
-                Projects
-              </NavLink>
+            <nav aria-label="Admin" className="flex gap-6">
+              {[
+                { to: "/admin/projects", label: "Projects" },
+                { to: "/admin/posts", label: "Posts" },
+              ].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className="inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline aria-[current=page]:underline"
+                >
+                  {item.label}
+                </NavLink>
+              ))}
             </nav>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">

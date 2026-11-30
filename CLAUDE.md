@@ -35,7 +35,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `app/content/projects/` is only the seed source: metadata in `<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
 - Home intro: `lib/intro.ts` (`INTRO_SCRIPT` in `<head>` marks `<html data-intro>` on the first home visit per session, motion allowed; it releases itself after 2.5 s if the app never hydrates). Selected work (`components/home/selected-work.tsx`) pins and scrolls sideways only at `min-width: 64rem` with motion allowed; otherwise it is a vertical list.
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
-- New public routes must be added to the `prerender` function in `react-router.config.ts` (project slugs come from the API).
+- New public routes must be added to the `prerender` function in `react-router.config.ts` (project and post slugs come from the API). Every route with a `loader` needs at least one prerendered path, so an empty list prerenders the placeholder slug from `lib/prerender.ts` (`/blog/_empty`), whose loader redirects to the list.
 
 ## Architecture decisions
 
@@ -47,6 +47,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Case-study metrics require a `source`; no unsourced claims.
 - Admin is a single user: hashed password, httpOnly cookie session, CSRF protection, rate-limited login and contact endpoints, auth enforced server-side on every admin route. Drafts and password hashes must never reach public responses.
 - Rate-limit client IP (`clientIp()` in `middleware/rate-limit.ts`): `x-real-ip` if present, else `req.ip` with `TRUST_PROXY=0`. Measured 2026-11-30: the Vercel → Render hop count varies and client-sent `X-Forwarded-For` entries pass through, so hop counting is spoofable; Vercel does not forward `x-real-ip` to the Render rewrite and strips client-sent ones. Through Vercel all visitors therefore share one per-IP bucket (5 failures / 15 min). Calls straight to the Render host can fake headers; the global login limit caps that.
+- Indexes: `autoIndex` is off (with `bufferCommands` off it fails silently before the connection opens); `ensureIndexes()` in `db.ts` creates every registered model's indexes at startup. Declare indexes in the schema, never by hand.
 - Keep Express routes thin; put logic in services. Public responses use explicit field allow-lists (`PUBLIC_*_FIELDS` in the model) and only `state: "published"` documents. `mongoose.set("sanitizeFilter", true)` is on.
 - Motion uses GSAP with `useGSAP`, ScrollTrigger and SplitText. Animate transform/opacity only, respect `prefers-reduced-motion`. Native scroll always drives motion: pinned or horizontal sections are scrubbed by ScrollTrigger, and no smooth-scroll library takes over the wheel.
 - Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
@@ -71,8 +72,8 @@ After each slice, also update `C:\dev\PortfolioResearches.xlsx` (outside the rep
 | 8 | Publish triggers the Vercel deploy hook (debounced) (PR #13) | Done |
 | D1 | Design system: light/dark tokens + toggle (no flash), type scale, mono metadata layer, GSAP setup and motion utilities (PR #15) | Done |
 | D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work" (the paper-to-ink section), project folders (PR #16) | Done |
-| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline | In progress |
-| 9 | Blog: model, admin CRUD, public list and posts | To do |
+| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline (PR #17) | Done |
+| 9 | Blog: model, admin CRUD, public list and posts | In progress |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |
 

@@ -252,6 +252,31 @@ body {
   .prose-case ul {
     @apply list-disc space-y-2 pl-5;
   }
+  .prose-case ol {
+    @apply list-decimal space-y-2 pl-5;
+  }
+  .prose-case :is(ul, ol) ::marker {
+    @apply text-muted;
+  }
+  .prose-case strong {
+    @apply font-semibold;
+  }
+  .prose-case blockquote {
+    @apply border-l-2 border-accent pl-5 text-muted italic;
+  }
+  .prose-case hr {
+    @apply my-12 border-rule;
+  }
+  /* Code blocks run wider than the text and scroll instead of wrapping. */
+  .prose-case > pre {
+    grid-column: wide;
+    max-width: 60rem;
+    overflow-x: auto;
+    @apply my-4 rounded-lg border border-rule bg-rule/30 p-5 font-mono text-sm leading-relaxed;
+  }
+  .prose-case pre code {
+    @apply bg-transparent p-0 text-[1em];
+  }
   .figure-scroll {
     overflow-x: auto;
   }

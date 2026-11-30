@@ -24,6 +24,13 @@ export function renderMarkdown(body: string, media: Media[] = []) {
           token.tokens.length === 1 && token.tokens[0].type === "image";
         return lone ? `${inner}\n` : `<p>${inner}</p>\n`;
       },
+      // Code blocks scroll sideways on narrow screens, so they take keyboard
+      // focus (a scrollable region must be reachable without a mouse).
+      code({ text, lang }: Tokens.Code) {
+        const language = lang?.match(/^[\w-]+/)?.[0];
+        const cls = language ? ` class="language-${language}"` : "";
+        return `<pre tabindex="0"><code${cls}>${escape(text)}</code></pre>\n`;
+      },
       image({ href, title, text }: Tokens.Image) {
         const m = bySrc.get(href);
         const size = m ? ` width="${m.width}" height="${m.height}"` : "";
