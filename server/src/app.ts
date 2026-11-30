@@ -1,8 +1,12 @@
+import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 
 import { config } from "./config.ts";
 import { dbState } from "./db.ts";
+import { sameOriginOnly } from "./middleware/auth.ts";
+import { adminRouter } from "./routes/admin.ts";
+import { authRouter } from "./routes/auth.ts";
 import { projectsRouter } from "./routes/projects.ts";
 
 export function createApp() {
@@ -11,6 +15,7 @@ export function createApp() {
   app.set("trust proxy", config.trustProxy);
   app.use(helmet());
   app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
 
   app.get("/api/health", (_req, res) => {
     const db = dbState();
@@ -22,7 +27,16 @@ export function createApp() {
     if (dbState() === "up") return next();
     res.status(503).json({ error: "Service unavailable" });
   });
+  app.use("/api", sameOriginOnly);
   app.use("/api/projects", projectsRouter);
+
+  // Per-user responses: never cached by the browser or a proxy.
+  app.use(["/api/auth", "/api/admin"], (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  app.use("/api/auth", authRouter);
+  app.use("/api/admin", adminRouter);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });

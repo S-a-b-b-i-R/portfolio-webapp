@@ -17,7 +17,14 @@ services:
     envVars:
       - key: MONGODB_URI
         sync: false # secret: entered in the Render dashboard, never committed
-      # Proxy hops in front of the API; measured and set in slice 6
-      # before rate limiting depends on it.
+      # Proxy hops in front of the API (Vercel rewrite + Render's proxy).
+      # Measure from the "x-forwarded-for hops" line logged on sign-in, then
+      # set it here; until then every visitor shares one rate-limit bucket.
       - key: TRUST_PROXY
         value: "0"
+      # Secure (__Host-) session cookie.
+      - key: NODE_ENV
+        value: production
+      # Fallback origin check for browsers without Sec-Fetch-Site.
+      - key: APP_ORIGIN
+        value: https://sabbir-ahmed-dev.vercel.app
