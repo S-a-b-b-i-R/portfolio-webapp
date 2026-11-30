@@ -6,7 +6,14 @@ const ASSET_URL = /^(?:\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/;
 const EXTERNAL_URL = /^https:\/\//;
 
 const assetUrl = { type: String, match: ASSET_URL };
-const text = (maxlength: number, required = true) => ({
+
+// Drafts can be saved half-finished; publishing needs the full page.
+function whenPublished(this: { state?: string }) {
+  return this.state === "published";
+}
+type Required = boolean | typeof whenPublished;
+
+const text = (maxlength: number, required: Required = true) => ({
   type: String,
   required,
   trim: true,
@@ -54,11 +61,11 @@ const projectSchema = new Schema(
       match: SLUG,
     },
     title: text(80),
-    summary: text(160),
-    role: text(160),
-    period: text(80),
+    summary: text(160, whenPublished),
+    role: text(160, whenPublished),
+    period: text(80, whenPublished),
     /** Shown on the page, e.g. "Early sales". Not the publish state. */
-    status: text(120),
+    status: text(120, whenPublished),
     stack: { type: [text(40)], default: [], validate: maxItems(20) },
     links: {
       type: [
@@ -72,8 +79,8 @@ const projectSchema = new Schema(
     },
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
-    cover: { type: imageSchema, required: true },
-    thumbnail: { type: imageSchema, required: true },
+    cover: { type: imageSchema, required: whenPublished },
+    thumbnail: { type: imageSchema, required: whenPublished },
     metrics: {
       type: [
         {
@@ -88,7 +95,7 @@ const projectSchema = new Schema(
     },
     media: { type: [mediaSchema], validate: maxItems(30) },
     /** Markdown. */
-    body: { type: String, required: true, maxlength: 100_000 },
+    body: { type: String, required: whenPublished, maxlength: 100_000 },
     state: {
       type: String,
       enum: ["draft", "published"],
@@ -153,6 +160,27 @@ export type PublicProject = Pick<
   ProjectDoc,
   (typeof PUBLIC_DETAIL_FIELDS)[number]
 >;
+
+/** Fields the admin may set. Publish date and timestamps are server-owned. */
+export const EDITABLE_FIELDS = [
+  "slug",
+  "title",
+  "summary",
+  "role",
+  "period",
+  "status",
+  "stack",
+  "links",
+  "featured",
+  "order",
+  "cover",
+  "thumbnail",
+  "metrics",
+  "media",
+  "body",
+  "state",
+  "seo",
+] as const;
 
 export const projection = (fields: readonly string[]) =>
   ["-_id", ...fields].join(" ");
