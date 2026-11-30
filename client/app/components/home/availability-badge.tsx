@@ -1,0 +1,55 @@
+import { site } from "~/content/site";
+
+const RING = `${site.availability.short} · ${site.location.city} or remote · `;
+
+/**
+ * A slowly rotating ring of text around an arrow, linking to contact. The
+ * ring is decoration (its words are also the link's accessible name).
+ */
+export function AvailabilityBadge({ className = "" }: { className?: string }) {
+  // Circumference of r=80 in a 200-unit box (units sized so the ring text
+  // computes to 14px; the badge scales it); textLength stretches the
+  // spacing so the ring closes exactly.
+  const circumference = 2 * Math.PI * 80;
+
+  return (
+    <a
+      href={site.contact.href}
+      aria-label={`Get in touch. ${site.availability.short}, ${site.location.city} or remote.`}
+      className={`group relative grid aspect-square place-items-center overflow-hidden rounded-full text-ink ${className}`}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 200 200"
+        className="badge-spin absolute inset-0 size-full overflow-visible"
+      >
+        <defs>
+          <path
+            id="badge-ring"
+            d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"
+          />
+        </defs>
+        <text
+          className="fill-current font-mono text-[14px] tracking-[0.08em] uppercase"
+          textLength={circumference}
+          lengthAdjust="spacing"
+        >
+          <textPath href="#badge-ring">{RING}</textPath>
+        </text>
+      </svg>
+      <span className="grid size-[44%] place-items-center rounded-full bg-accent text-paper transition-transform duration-500 ease-out motion-safe:group-hover:scale-110">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-1/2 fill-none stroke-current stroke-[1.75] transition-transform duration-500 ease-out motion-safe:group-hover:rotate-45"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M7 17 17 7M8 7h9v9"
+          />
+        </svg>
+      </span>
+    </a>
+  );
+}

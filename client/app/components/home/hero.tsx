@@ -1,0 +1,170 @@
+import { useRef } from "react";
+
+import { AvailabilityBadge } from "~/components/home/availability-badge";
+import { LocalTime } from "~/components/local-time";
+import { site } from "~/content/site";
+import { finishIntro, introPending } from "~/lib/intro";
+import { gsap, SplitText, useGSAP } from "~/lib/motion";
+
+export function Hero() {
+  const root = useRef<HTMLElement>(null);
+
+  // The intro: the counter runs 000→100 while the name sets in letter by
+  // letter, then hands over to the badge. Only when the head script asked
+  // for it (first visit this session, motion allowed); otherwise the hero is
+  // simply there.
+  useGSAP(
+    () => {
+      if (!introPending()) return;
+      const q = gsap.utils.selector(root);
+      const [name] = q(".intro-name");
+      const [digits] = q(".intro-counter [data-digits]");
+      const split = SplitText.create(name!, { type: "chars" });
+      const count = { n: 0 };
+
+      gsap
+        .timeline({
+          onComplete: () => {
+            split.revert();
+            gsap.set(q(".intro-name, .intro-badge"), { clearProps: "all" });
+            finishIntro();
+          },
+        })
+        .set(name!, { visibility: "visible" })
+        .to(count, {
+          n: 100,
+          duration: 0.95,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            digits!.textContent = String(Math.round(count.n)).padStart(3, "0");
+          },
+        })
+        .from(
+          split.chars,
+          // No line masks: they'd clip the italic's overhang.
+          {
+            yPercent: 45,
+            autoAlpha: 0,
+            filter: "blur(10px)",
+            duration: 1.2,
+            stagger: 0.04,
+          },
+          0.08,
+        )
+        .to(
+          q(".intro-counter"),
+          { yPercent: -40, autoAlpha: 0, duration: 0.45 },
+          0.95,
+        )
+        .fromTo(
+          q(".intro-badge"),
+          { autoAlpha: 0, scale: 0.6, rotate: -60 },
+          { autoAlpha: 1, scale: 1, rotate: 0, duration: 1.1 },
+          1.0,
+        );
+    },
+    { scope: root },
+  );
+
+  const strip = [
+    { term: "Role", detail: site.title },
+    {
+      term: "Based in",
+      detail: `${site.location.city}, ${site.location.country}`,
+    },
+    {
+      term: "Local time",
+      detail: (
+        <>
+          <LocalTime /> <span className="text-muted">GMT+6</span>
+        </>
+      ),
+    },
+    {
+      term: "Status",
+      detail: site.availability.open ? (
+        <span className="inline-flex items-baseline gap-2">
+          <span
+            aria-hidden="true"
+            className="relative top-[-0.1em] inline-block size-1.5 shrink-0 rounded-full bg-accent"
+          />
+          {site.availability.short}
+        </span>
+      ) : (
+        "Not looking right now"
+      ),
+    },
+  ];
+
+  return (
+    <section ref={root} className="mx-auto max-w-6xl px-4 sm:px-8">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-rule py-4 md:grid-cols-4">
+        {strip.map((s) => (
+          <div key={s.term}>
+            <dt className="meta text-muted">{s.term}</dt>
+            <dd className="mt-1 text-sm">{s.detail}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="relative mt-10 sm:mt-14">
+        <h1 className="intro-name font-display text-hero">
+          <span className="block">{site.nameLines[0]}</span>
+          <span className="block pl-[0.55em] italic">{site.nameLines[1]}</span>
+        </h1>
+
+        {/* Counter and badge share one spot, top right of the name. */}
+        <div className="absolute top-0 right-0 grid w-24 sm:w-32 lg:w-40">
+          <p
+            aria-hidden="true"
+            className="intro-counter self-center text-right font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none text-muted [grid-area:1/1]"
+          >
+            <span data-digits className="tabular-nums">
+              000
+            </span>
+          </p>
+          {site.availability.open && (
+            <AvailabilityBadge className="intro-badge w-full [grid-area:1/1]" />
+          )}
+        </div>
+      </div>
+
+      <div className="mt-10 grid items-end gap-x-12 gap-y-8 pb-20 sm:mt-14 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="max-w-2xl">
+          <p className="text-lead">{site.role}</p>
+          {site.availability.open && (
+            <p className="mt-4 text-muted">{site.availability.text}</p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href={site.contact.href}
+            className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
+          >
+            Get in touch
+          </a>
+          <a
+            href={site.resume.href}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
+          >
+            Resume
+            <span className="meta opacity-70">PDF</span>
+          </a>
+          <ul className="flex gap-6">
+            {site.profiles.map((p) => (
+              <li key={p.href}>
+                <a
+                  href={p.href}
+                  className="inline-flex min-h-11 items-center underline hover:text-accent"
+                >
+                  {p.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

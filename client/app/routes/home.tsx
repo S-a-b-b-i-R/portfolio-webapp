@@ -1,13 +1,80 @@
 import type { Route } from "./+types/home";
-import { DrawRule } from "~/components/motion/draw-rule";
-import { ProjectCard } from "~/components/project-card";
+import { Hero } from "~/components/home/hero";
+import {
+  SelectedWork,
+  type WorkProject,
+} from "~/components/home/selected-work";
 import { site } from "~/content/site";
-import { listProjects } from "~/lib/api.server";
+import type { PublicProject } from "~/content/types";
+import { getProject, listProjects } from "~/lib/api.server";
 
-// Build time only: the list endpoint returns card fields, no case-study bodies.
+// Build time only. Featured projects are fetched in full: the home page shows
+// their figures and a demo clip, not just the card fields.
 export async function loader() {
   const featured = (await listProjects()).filter((p) => p.featured);
-  return { featured };
+  const projects = await Promise.all(
+    featured.map(async (card) => {
+      const p = await getProject(card.slug);
+      return p ? toWork(p) : null;
+    }),
+  );
+  return { projects: projects.filter((p) => p !== null) };
+}
+
+/** Alt text of each Markdown image/video in the body, by src. */
+function altBySrc(body: string) {
+  const alts = new Map<string, string>();
+  for (const [, alt, src] of body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)/g)) {
+    alts.set(src!, alt!);
+  }
+  return alts;
+}
+
+function toWork(p: PublicProject): WorkProject {
+  const alts = altBySrc(p.body);
+  const videos = p.media.filter((m) => m.src.endsWith(".mp4"));
+  const diagrams = p.media.length - videos.length;
+  const first = videos[0];
+
+  const sheets = [
+    p.thumbnail,
+    ...videos
+      .filter((v) => v.poster)
+      .slice(0, 2)
+      .map((v) => ({ src: v.poster!, width: v.width, height: v.height })),
+  ].map(({ src, srcSet, width, height }: WorkProject["sheets"][number]) => ({
+    src,
+    srcSet,
+    width,
+    height,
+  }));
+
+  const count = (n: number, one: string, many: string) =>
+    n > 0 ? `${n} ${n === 1 ? one : many}` : null;
+
+  return {
+    slug: p.slug,
+    title: p.title,
+    summary: p.summary,
+    period: p.period,
+    stack: p.stack,
+    sheets,
+    contents: [
+      "Case study",
+      count(videos.length, "demo", "demos"),
+      count(diagrams, "diagram", "diagrams"),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    metrics: p.metrics.map(({ value, label }) => ({ value, label })),
+    demo: first && {
+      src: first.src,
+      poster: first.poster,
+      width: first.width,
+      height: first.height,
+      label: alts.get(first.src) ?? `${p.title} demo`,
+    },
+  };
 }
 
 export function meta() {
@@ -22,85 +89,12 @@ export function meta() {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { featured } = loaderData;
+  const { projects } = loaderData;
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-8 sm:pt-12 sm:pb-20">
-        <h1 className="font-display text-[clamp(4.5rem,22vw,10rem)] leading-[0.85] tracking-tight">
-          {site.nameLines.map((line, i) => (
-            <span key={line} className="block">
-              {i > 0 && " "}
-              {line}
-            </span>
-          ))}
-        </h1>
-
-        <p className="mt-8 max-w-2xl text-xl leading-snug sm:mt-10 sm:text-2xl">
-          {site.role}
-        </p>
-
-        {site.availability.open && (
-          <p className="mt-5 flex max-w-2xl items-baseline gap-3 text-muted">
-            <span
-              aria-hidden="true"
-              className="relative top-[-0.1em] inline-block size-2 shrink-0 rounded-full bg-accent"
-            />
-            {site.availability.text}
-          </p>
-        )}
-
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-10 sm:gap-x-8">
-          <a
-            href={site.contact.href}
-            className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
-          >
-            Get in touch
-          </a>
-          <a
-            href={site.resume.href}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
-          >
-            Resume
-            <span className="text-xs font-normal opacity-70">PDF</span>
-          </a>
-          <ul className="flex gap-6">
-            {site.profiles.map((p) => (
-              <li key={p.href}>
-                <a
-                  href={p.href}
-                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent"
-                >
-                  {p.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {featured.length > 0 && (
-        <section
-          aria-labelledby="work-heading"
-          className="mx-auto max-w-6xl px-4 pb-24 sm:px-8"
-        >
-          <DrawRule />
-          <h2 id="work-heading" className="pt-6 text-sm text-muted">
-            Selected work
-          </h2>
-
-          <ul className="mt-8 space-y-16">
-            {featured.map((p, i) => (
-              <ProjectCard
-                key={p.slug}
-                project={p}
-                headingLevel="h3"
-                priority={i === 0}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
+      <Hero />
+      {projects.length > 0 && <SelectedWork projects={projects} />}
     </>
   );
 }

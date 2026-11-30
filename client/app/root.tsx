@@ -14,6 +14,7 @@ import bodyFont from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-l
 import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
 import { site } from "./content/site";
+import { INTRO_SCRIPT } from "./lib/intro";
 import { THEME_SCRIPT } from "./lib/theme";
 import "./app.css";
 
@@ -38,6 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="theme-color" content="#f6f1e9" />
         {/* Before any paint: pick the theme so no page flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <Meta />
         <Links />
       </head>
