@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Form, Link, redirect, useNavigation } from "react-router";
 
 import type { Route } from "./+types/projects";
+import { DeployStatusPanel } from "~/components/admin/deploy-status";
 import { Field } from "~/components/admin/fields";
 import { site } from "~/content/site";
 import { apiRequest, ApiError } from "~/lib/admin-api";
@@ -10,6 +11,7 @@ import {
   slugify,
   type AdminProject,
   type AdminProjectRow,
+  type DeployStatus,
 } from "~/lib/admin-types";
 
 export function meta() {
@@ -20,15 +22,21 @@ export function meta() {
 }
 
 export async function clientLoader() {
-  const { projects } = await apiRequest<{ projects: AdminProjectRow[] }>(
-    "/admin/projects",
-  );
-  return { projects };
+  const [{ projects }, { deploy }] = await Promise.all([
+    apiRequest<{ projects: AdminProjectRow[] }>("/admin/projects"),
+    apiRequest<{ deploy: DeployStatus }>("/admin/deploy"),
+  ]);
+  return { projects, deploy };
 }
 
 // Creates a draft from a title and slug, then opens it for editing.
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const form = await request.formData();
+  if (form.get("intent") === "deploy") {
+    // The loader revalidates afterwards and shows the outcome.
+    await apiRequest("/admin/deploy", { method: "POST" });
+    return null;
+  }
   try {
     const { project } = await apiRequest<{ project: AdminProject }>(
       "/admin/projects",
@@ -58,6 +66,7 @@ export default function Projects({
   return (
     <>
       <h1 className="font-display text-5xl">Projects</h1>
+      <DeployStatusPanel status={loaderData.deploy} />
 
       {projects.length === 0 ? (
         <p className="mt-6 text-muted">No projects yet.</p>

@@ -37,7 +37,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 
 - Production: https://sabbir-ahmed-dev.vercel.app (Vercel project `sabbir-ahmed`).
 - Hosting: `build/client` on Vercel (project root `client/`, config in `client/vercel.json`, Node 24), Express on Render (free plan, `render.yaml`, https://portfolio-api-8hxc.onrender.com; sleeps when idle, so build-time fetches retry). Unmatched paths rewrite to `__spa-fallback.html`. The static host forwards `/api/*` to the API (same-origin, so session cookies stay first-party) and serves `__spa-fallback.html` for `/admin/*`. In dev a Vite proxy does the `/api` forwarding.
-- Public pages are **prerendered** at build time from `BUILD_API_URL`; the build must fail if the API is unreachable. New/edited posts and case studies appear after a rebuild, which the API triggers via `DEPLOY_HOOK_URL` (debounced) on publish.
+- Public pages are **prerendered** at build time from `BUILD_API_URL`; the build must fail if the API is unreachable. New/edited posts and case studies appear after a rebuild, which the API triggers via `DEPLOY_HOOK_URL` (`services/deploy.ts`): any save that publishes, unpublishes, edits or deletes a published item calls `requestDeploy()`, which pushes one rebuild `DEPLOY_DEBOUNCE_SECONDS` (default 60) past the last change. The pending rebuild is stored in MongoDB (`DeployState`) and re-armed on startup; failures stay pending and show on the admin projects page with "Rebuild site now". Unset hook = no automatic rebuilds. Never log the hook URL.
 - Content is Markdown, rendered to HTML at build time (no Markdown parser in public bundles). Images live on Cloudinary: the API signs (`POST /api/admin/projects/:id/uploads`, `lib/cloudinary.ts`, no SDK), the browser uploads directly into `portfolio/projects/<id>`. Store `publicId`, `alt`, `width`, `height`; images get `f_auto/q_auto` URLs and a `srcSet` (transformations chained with `/`, never commas, because srcset is split on commas). Deleting a project deletes its uploaded files unless another project uses them; replaced or abandoned uploads stay in Cloudinary.
 - Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.
 - Case-study metrics require a `source`; no unsourced claims.
@@ -61,8 +61,8 @@ Small slices, one PR each. Update the status here when a slice merges.
 | 5 | Pages built from the API, `/projects`, Render API, `/api` rewrite (PRs #6, #7) | Done |
 | 6 | Admin auth: hashed password, cookie session, CSRF, rate-limited login (PR #9) | Done |
 | 7a | Admin projects CRUD, draft/publish (PR #11) | Done |
-| 7b | Cloudinary signed uploads in the project editor | In progress |
-| 8 | Publish triggers the Vercel deploy hook (debounced) | To do |
+| 7b | Cloudinary signed uploads in the project editor (PR #12) | Done |
+| 8 | Publish triggers the Vercel deploy hook (debounced) | In progress |
 | 9 | Blog: model, admin CRUD, public list and posts | To do |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
 | 11 | Proof (sourced Lighthouse figures), sitemap/RSS, GSAP motion pass, a11y audit | To do |

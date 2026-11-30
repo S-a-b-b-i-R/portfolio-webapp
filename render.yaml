@@ -23,6 +23,8 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: DEPLOY_HOOK_URL
+        sync: false # secret: anyone with it can trigger Vercel builds
       # Keep 0. The Vercel -> Render hop count varies and Vercel keeps
       # client-sent X-Forwarded-For entries, so any fixed count is either
       # spoofable or wrong. Rate limits use Vercel's x-real-ip instead.
