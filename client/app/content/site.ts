@@ -4,6 +4,8 @@ export const site = {
   name: "Sabbir Ahmed",
   /** How the name breaks across lines in the home hero. */
   nameLines: ["Sabbir", "Ahmed"],
+  /** Shown with live local time in the metadata layer. */
+  location: { city: "Dhaka", timeZone: "Asia/Dhaka" },
   role: "Full-stack engineer in Dhaka, building with ASP.NET MVC, .NET Core Web API and the MERN stack.",
   description:
     "Full-stack engineer in Dhaka (ASP.NET, .NET Core, MERN). Open to full-time roles from January 2027, on-site or remote.",

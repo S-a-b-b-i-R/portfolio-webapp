@@ -14,6 +14,7 @@ import bodyFont from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-l
 import type { Route } from "./+types/root";
 import { SiteShell } from "./components/site-shell";
 import { site } from "./content/site";
+import { THEME_SCRIPT } from "./lib/theme";
 import "./app.css";
 
 // Preload the two faces every page uses so text paints in its final font
@@ -29,11 +30,14 @@ export const links: Route.LinksFunction = () =>
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script sets data-theme on <html> before hydration.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#f6f1e9" />
+        {/* Before any paint: pick the theme so no page flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Meta />
         <Links />
       </head>
