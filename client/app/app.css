@@ -124,7 +124,8 @@ body {
 }
 
 /* The metadata layer: small mono data (dates, times, counts, IDs). Not a
-   label above headings; it states facts. */
+   label above headings; it states facts. Colour is set where it's used
+   (usually text-muted) so it never fights a colour utility. */
 @utility meta {
   font-family: var(--font-mono);
   font-size: var(--text-meta);
@@ -132,7 +133,6 @@ body {
   letter-spacing: var(--text-meta--letter-spacing);
   font-variant-numeric: tabular-nums slashed-zero;
   text-transform: uppercase;
-  color: var(--color-muted);
 }
 
 /* Theme toggle icons: decided by the theme attribute, not by React state, so
@@ -144,6 +144,58 @@ body {
 :root[data-theme="dark"] .theme-icon-moon,
 :root:not([data-theme="dark"]) .theme-icon-sun {
   display: none;
+}
+
+/* Home intro (lib/intro.ts): while <html data-intro> is set, only the name
+   and the badge are held back; the counter exists only then. */
+.intro-counter {
+  display: none;
+}
+:root[data-intro] .intro-counter {
+  display: block;
+}
+:root[data-intro] :is(.intro-name, .intro-badge) {
+  visibility: hidden;
+}
+
+/* Rotating badge: slow, and still under reduced motion. */
+@keyframes spin-slow {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.badge-spin {
+  animation: spin-slow 28s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-spin {
+    animation: none;
+  }
+}
+
+/* Selected work (home): a sideways track on wide screens with motion allowed.
+   Without JavaScript it scrolls natively; once GSAP pins it (data-pinned),
+   vertical scrolling drives it. Narrow screens and reduced motion get a
+   plain vertical list. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .hscroll-track {
+    flex-direction: row;
+    align-items: center;
+    max-width: none;
+    margin-inline: 0;
+    gap: 8vw;
+    padding-inline: 8vw;
+    min-height: 100dvh;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .hscroll-track > * {
+    flex: none;
+  }
+  [data-pinned] > .hscroll-track {
+    overflow: visible;
+    will-change: transform;
+  }
 }
 
 /* Theme switch cross-fade (View Transitions, where supported). */

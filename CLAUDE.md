@@ -33,6 +33,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Motion: import `gsap`, `ScrollTrigger`, `SplitText`, `useGSAP` from `~/lib/motion`, wrap animations in `gsap.matchMedia().add(MOTION_OK, …)`, and keep the rendered page complete without them (`components/motion/draw-rule.tsx` is the pattern).
 - Public pages read content from the API at build time via `app/lib/api.server.ts` (`BUILD_API_URL`; defaults to `http://localhost:4000` locally, may be set in `client/.env`). Run the server for `npm run dev`/`build`, or point `BUILD_API_URL` at the deployed API.
 - `app/content/projects/` is only the seed source: metadata in `<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
+- Home intro: `lib/intro.ts` (`INTRO_SCRIPT` in `<head>` marks `<html data-intro>` on the first home visit per session, motion allowed; it releases itself after 2.5 s if the app never hydrates). Selected work (`components/home/selected-work.tsx`) pins and scrolls sideways only at `min-width: 64rem` with motion allowed; otherwise it is a vertical list.
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
 - New public routes must be added to the `prerender` function in `react-router.config.ts` (project slugs come from the API).
 
@@ -66,9 +67,9 @@ Small slices, one PR each. Update the status here when a slice merges.
 | 7a | Admin projects CRUD, draft/publish (PR #11) | Done |
 | 7b | Cloudinary signed uploads in the project editor (PR #12) | Done |
 | 8 | Publish triggers the Vercel deploy hook (debounced) (PR #13) | Done |
-| D1 | Design system: light/dark tokens + toggle (no flash), type scale, mono metadata layer, GSAP setup and motion utilities | In progress |
-| D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work", project folders | To do |
-| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline, paper-to-ink section | To do |
+| D1 | Design system: light/dark tokens + toggle (no flash), type scale, mono metadata layer, GSAP setup and motion utilities (PR #15) | Done |
+| D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work" (the paper-to-ink section), project folders | In progress |
+| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline | To do |
 | 9 | Blog: model, admin CRUD, public list and posts | To do |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |

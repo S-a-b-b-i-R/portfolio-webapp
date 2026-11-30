@@ -6,7 +6,7 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto w-full max-w-6xl px-4 sm:px-8">
       <DrawRule />
-      <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 py-8 meta">
+      <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 py-8 meta text-muted">
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
