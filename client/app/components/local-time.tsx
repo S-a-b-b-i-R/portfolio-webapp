@@ -7,11 +7,12 @@ const format = (d: Date) =>
     timeZone: site.location.timeZone,
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
     hour12: false,
   }).format(d);
 
 /**
- * Live local time in the site's city, e.g. "21:40". Pages are prerendered, so
+ * Live local time in the site's city, e.g. "21:40:07". Pages are prerendered, so
  * the time only appears after hydration (a placeholder keeps the width).
  */
 export function LocalTime() {
@@ -20,14 +21,14 @@ export function LocalTime() {
   useEffect(() => {
     const tick = () => setNow(format(new Date()));
     tick();
-    // Align updates to the minute boundary, then once a minute.
+    // Align updates to the second boundary, then once a second.
     let interval: ReturnType<typeof setInterval> | undefined;
     const align = setTimeout(
       () => {
         tick();
-        interval = setInterval(tick, 60_000);
+        interval = setInterval(tick, 1000);
       },
-      60_000 - (Date.now() % 60_000),
+      1000 - (Date.now() % 1000),
     );
     return () => {
       clearTimeout(align);
@@ -37,7 +38,7 @@ export function LocalTime() {
 
   return (
     <time dateTime={now ?? undefined} className="tabular-nums">
-      {now ?? "--:--"}
+      {now ?? "--:--:--"}
     </time>
   );
 }
