@@ -11,13 +11,16 @@ import type { Route } from "./+types/project-edit";
 import {
   Field,
   fieldId,
+  MediaPreview,
   Rows,
   Section,
   textButton,
+  UploadButton,
 } from "~/components/admin/fields";
 import type { Media } from "~/content/types";
 import { site } from "~/content/site";
 import { apiRequest, ApiError } from "~/lib/admin-api";
+import { IMAGE_TYPES, uploadFile, VIDEO_TYPES } from "~/lib/uploads";
 import {
   formatDate,
   type AdminProject,
@@ -84,7 +87,10 @@ export async function clientAction({
 // ---------------------------------------------------------------------------
 // Form state: everything as strings while editing, converted on save.
 
-type ImageDraft = Record<"src" | "alt" | "width" | "height" | "srcSet", string>;
+type ImageDraft = Record<
+  "src" | "alt" | "width" | "height" | "srcSet" | "publicId",
+  string
+>;
 type MediaDraft = ImageDraft & { poster: string };
 type Draft = {
   slug: string;
@@ -112,6 +118,7 @@ const blankImage: ImageDraft = {
   width: "",
   height: "",
   srcSet: "",
+  publicId: "",
 };
 const blankMedia: MediaDraft = { ...blankImage, poster: "" };
 
@@ -124,6 +131,7 @@ function imageDraft(m?: Media): MediaDraft {
     height: String(m.height ?? ""),
     srcSet: m.srcSet ?? "",
     poster: m.poster ?? "",
+    publicId: m.publicId ?? "",
   };
 }
 
@@ -166,8 +174,13 @@ function toPayload(d: Draft, state: ProjectState) {
       Object.entries(o).filter(([, v]) => v !== "" && v !== undefined),
     );
   const media = (m: Partial<MediaDraft>) => {
-    if (Object.values(m).every((v) => !v?.trim())) return null;
+    const { publicId, ...fields } = m;
+    if (Object.values(fields).every((v) => !v?.trim())) return null;
+    // Keep the upload's id only while the URL still points at that upload
+    // (it's what deleting the project uses to remove the file).
+    const ownsSrc = !!publicId && !!m.src?.includes(`/${publicId}.`);
     return compact({
+      publicId: ownsSrc ? publicId : undefined,
       src: m.src?.trim(),
       alt: m.alt?.trim(),
       width: num(m.width ?? ""),
@@ -222,6 +235,7 @@ function describePath(path: string) {
     seo: "Search",
     srcSet: "srcset",
     href: "URL",
+    alt: "alt text",
     src: "image URL",
   };
   const parts = path.split(".");
@@ -342,16 +356,39 @@ function Editor({
   const published = project.state === "published";
   const errorPaths = Object.keys(errors);
 
+  const upload = (file: File, onProgress: (f: number) => void) =>
+    uploadFile(project._id, file, onProgress);
+  // After an upload the alt text is what's left to write.
+  const focusField = (path: string) =>
+    requestAnimationFrame(() =>
+      document.getElementById(fieldId(path))?.focus(),
+    );
+
   const imageFields = (key: "cover" | "thumbnail", hint: string) => (
     <div className="space-y-4">
       {errors[key] && (
         <p className="text-sm text-accent">Image: {errors[key]}</p>
       )}
       <p className="text-sm text-muted">{hint}</p>
+      <div className="flex flex-wrap items-end gap-4">
+        <MediaPreview src={draft[key].src} />
+        <UploadButton
+          label={draft[key].src ? "Replace image" : "Upload image"}
+          accept={IMAGE_TYPES}
+          upload={upload}
+          onUploaded={(m) => {
+            setDraft((d) => {
+              const { poster: _poster, ...image } = imageDraft(m);
+              return { ...d, [key]: { ...image, alt: d[key].alt } };
+            });
+            focusField(`${key}.alt`);
+          }}
+        />
+      </div>
       <Field
         path={`${key}.src`}
         label="Image URL"
-        hint="A site path like /projects/x/cover.webp, or a Cloudinary URL."
+        hint="Filled in by the upload. Or a site path like /projects/x/cover.webp."
         value={draft[key].src}
         onChange={setImage(key, "src")}
         error={errors[`${key}.src`]}
@@ -618,7 +655,7 @@ function Editor({
 
         <Section
           title="Body media"
-          description="Width, height and poster for images and videos used in the body, matched by URL. Prevents layout shift while they load."
+          description="Images and videos for the body. Upload one, then paste its Markdown into the body where it should appear. The size and poster stored here prevent layout shift while they load."
         >
           <Rows
             path="media"
@@ -627,6 +664,18 @@ function Editor({
             onChange={set("media")}
             blank={{ ...blankMedia }}
             errors={errors}
+            extra={(row, patch) => (
+              <div className="flex flex-wrap items-end gap-4">
+                <MediaPreview src={row.src} poster={row.poster} />
+                <UploadButton
+                  label={row.src ? "Replace file" : "Upload image or video"}
+                  accept={`${IMAGE_TYPES},${VIDEO_TYPES}`}
+                  upload={upload}
+                  onUploaded={(m) => patch({ ...imageDraft(m), alt: row.alt })}
+                />
+                {row.src && <CopyMarkdown src={row.src} alt={row.alt} />}
+              </div>
+            )}
             columns={[
               { key: "src", label: "URL (as written in the body)" },
               { key: "poster", label: "Poster (videos)" },
@@ -703,5 +752,23 @@ function Editor({
         </div>
       </form>
     </>
+  );
+}
+
+/** Copies the Markdown that places this file in the body. */
+function CopyMarkdown({ src, alt }: { src: string; alt: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className={textButton}
+      onClick={async () => {
+        await navigator.clipboard.writeText(`![${alt}](${src})`);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }}
+    >
+      <span aria-live="polite">{copied ? "Copied" : "Copy Markdown"}</span>
+    </button>
   );
 }

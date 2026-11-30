@@ -6,6 +6,7 @@ import {
   getProjectById,
   InputError,
   listAllProjects,
+  signProjectUpload,
   updateProject,
 } from "../services/admin-projects.ts";
 
@@ -31,6 +32,11 @@ adminProjectsRouter.put("/:id", async (req, res) => {
 adminProjectsRouter.delete("/:id", async (req, res) => {
   await deleteProject(req.params.id);
   res.status(204).end();
+});
+
+// Signs one direct-to-Cloudinary upload for this project's folder.
+adminProjectsRouter.post("/:id/uploads", async (req, res) => {
+  res.json({ upload: await signProjectUpload(req.params.id) });
 });
 
 const onInputError: ErrorRequestHandler = (err, _req, res, next) => {

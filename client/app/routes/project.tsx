@@ -75,6 +75,9 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
       <figure className="mt-14 hidden sm:block">
         <img
           src={project.cover.src}
+          srcSet={project.cover.srcSet}
+          // Shown from the sm breakpoint, up to the 72rem container less padding.
+          sizes="(min-width: 72rem) 68rem, calc(100vw - 4rem)"
           alt={project.cover.alt}
           width={project.cover.width}
           height={project.cover.height}

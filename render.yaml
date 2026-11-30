@@ -17,6 +17,12 @@ services:
     envVars:
       - key: MONGODB_URI
         sync: false # secret: entered in the Render dashboard, never committed
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
       # Keep 0. The Vercel -> Render hop count varies and Vercel keeps
       # client-sent X-Forwarded-For entries, so any fixed count is either
       # spoofable or wrong. Rate limits use Vercel's x-real-ip instead.
