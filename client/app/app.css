@@ -264,4 +264,43 @@ body {
   .prose-case figcaption {
     @apply mt-3 text-sm text-muted;
   }
+  /* Captioned figures are numbered: "FIG. 01". */
+  .prose-case {
+    counter-reset: fig;
+  }
+  .prose-case figure:has(figcaption) {
+    counter-increment: fig;
+  }
+  .prose-case figcaption::before {
+    content: "Fig. " counter(fig, decimal-leading-zero);
+    @apply mr-3 meta text-ink;
+  }
+
+  /* Section markers on the reading line (components/motion/reading-line). */
+  .reading-line .prose-case h2 {
+    position: relative;
+  }
+  .reading-line .prose-case h2::before {
+    content: "";
+    position: absolute;
+    top: 0.5em;
+    left: calc(-0.75rem - 3.5px);
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px var(--color-rule);
+    transition:
+      background-color 0.4s,
+      box-shadow 0.4s;
+  }
+  @media (width >= 40rem) {
+    .reading-line .prose-case h2::before {
+      left: calc(-1.25rem - 3.5px);
+    }
+  }
+  .reading-line .prose-case h2[data-passed]::before {
+    background: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
 }

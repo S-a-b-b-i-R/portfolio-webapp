@@ -55,6 +55,8 @@ Two independent npm packages, no root package.json or workspaces — run command
 
 Small slices, one PR each. Update the status here when a slice merges.
 
+After each slice, also update `C:\dev\PortfolioResearches.xlsx` (outside the repo; the owner's research on 22 portfolio sites): in the "Whats done" column (I), record per site what that slice shipped from it (slice and PR number) and what is still "Not yet". Touch only that column; check the file isn't open in Excel (`~$PortfolioResearches.xlsx`) before writing.
+
 | # | Slice | Status |
 |---|---|---|
 | 1 | Foundation: layout, theme tokens, fonts, lint/format | Done |
@@ -68,8 +70,8 @@ Small slices, one PR each. Update the status here when a slice merges.
 | 7b | Cloudinary signed uploads in the project editor (PR #12) | Done |
 | 8 | Publish triggers the Vercel deploy hook (debounced) (PR #13) | Done |
 | D1 | Design system: light/dark tokens + toggle (no flash), type scale, mono metadata layer, GSAP setup and motion utilities (PR #15) | Done |
-| D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work" (the paper-to-ink section), project folders | In progress |
-| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline | To do |
+| D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work" (the paper-to-ink section), project folders (PR #16) | Done |
+| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline | In progress |
 | 9 | Blog: model, admin CRUD, public list and posts | To do |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |

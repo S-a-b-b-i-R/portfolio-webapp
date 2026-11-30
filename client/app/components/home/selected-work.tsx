@@ -2,34 +2,17 @@ import { useRef } from "react";
 import { Link } from "react-router";
 
 import { AutoplayVideo } from "~/components/autoplay-video";
-import { ProjectFolder, type FolderSheet } from "~/components/project-folder";
+import { Arrow } from "~/components/arrow";
+import { Figures } from "~/components/figures";
+import { ProjectFolder } from "~/components/project-folder";
 import { site } from "~/content/site";
+import type { ProjectView } from "~/lib/project-view";
 import { gsap, ScrollTrigger, useGSAP } from "~/lib/motion";
-
-export type WorkProject = {
-  slug: string;
-  title: string;
-  summary: string;
-  period: string;
-  stack: string[];
-  sheets: FolderSheet[];
-  /** Printed on the folder, e.g. "4 demos · 2 diagrams". */
-  contents: string;
-  /** Sourced figures; each links to its source on the case study. */
-  metrics: { value: string; label: string }[];
-  demo?: {
-    src: string;
-    poster?: string;
-    width: number;
-    height: number;
-    label: string;
-  };
-};
 
 /** Wide, motion-allowed screens: vertical scroll drives the sideways track. */
 const PINNED = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
 
-export function SelectedWork({ projects }: { projects: WorkProject[] }) {
+export function SelectedWork({ projects }: { projects: ProjectView[] }) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -152,7 +135,7 @@ export function SelectedWork({ projects }: { projects: WorkProject[] }) {
   );
 }
 
-function ProjectPanels({ project: p }: { project: WorkProject }) {
+function ProjectPanels({ project: p }: { project: ProjectView }) {
   const url = `/projects/${p.slug}`;
 
   return (
@@ -200,25 +183,10 @@ function ProjectPanels({ project: p }: { project: WorkProject }) {
           aria-label={`${p.title} in numbers`}
           className="lg:w-[38rem]"
         >
-          <ol>
-            {p.metrics.map((m, i) => (
-              <li
-                key={m.label}
-                className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-baseline gap-x-6 border-t border-rule py-5 last:border-b sm:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)]"
-              >
-                <p className="font-display text-title">{m.value}</p>
-                <div>
-                  <p className="leading-snug">{m.label}</p>
-                  <a
-                    href={`${url}#source-${i + 1}`}
-                    className="mt-2 inline-flex min-h-6 items-center meta text-muted underline hover:text-accent"
-                  >
-                    Source {i + 1}
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Figures
+            figures={p.metrics}
+            sourceHref={(i) => `${url}#source-${i + 1}`}
+          />
         </section>
       )}
 
@@ -238,21 +206,5 @@ function ProjectPanels({ project: p }: { project: WorkProject }) {
         </figure>
       )}
     </>
-  );
-}
-
-function Arrow({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={`fill-none stroke-current stroke-[1.5] ${className}`}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M4 12h16m-6-6 6 6-6 6"
-      />
-    </svg>
   );
 }
