@@ -1,4 +1,5 @@
 import type { Route } from "./+types/home";
+import { DrawRule } from "~/components/motion/draw-rule";
 import { ProjectCard } from "~/components/project-card";
 import { site } from "~/content/site";
 import { listProjects } from "~/lib/api.server";
@@ -83,10 +84,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           aria-labelledby="work-heading"
           className="mx-auto max-w-6xl px-4 pb-24 sm:px-8"
         >
-          <h2
-            id="work-heading"
-            className="border-t border-rule pt-6 text-sm text-muted"
-          >
+          <DrawRule />
+          <h2 id="work-heading" className="pt-6 text-sm text-muted">
             Selected work
           </h2>
 

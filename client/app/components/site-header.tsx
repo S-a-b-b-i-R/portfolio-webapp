@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router";
 
+import { ThemeToggle } from "~/components/theme-toggle";
 import { site } from "~/content/site";
 
 // Add each item when its page ships: Blog (slice 9), About and Contact (10).
@@ -24,22 +25,25 @@ export function SiteHeader() {
           {site.name}
         </Link>
       )}
-      {nav.length > 0 && (
-        <nav aria-label="Main">
-          <ul className="flex gap-5 text-sm sm:gap-7">
-            {nav.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  className="inline-flex min-h-11 items-center text-muted underline-offset-4 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline sm:min-h-6"
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <div className="flex items-center gap-4 sm:gap-6">
+        {nav.length > 0 && (
+          <nav aria-label="Main">
+            <ul className="flex gap-5 text-sm sm:gap-7">
+              {nav.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    className="inline-flex min-h-11 items-center text-muted underline-offset-4 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline sm:min-h-6"
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <ThemeToggle />
+      </div>
     </header>
   );
 }
