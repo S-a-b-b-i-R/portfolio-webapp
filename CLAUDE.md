@@ -14,7 +14,7 @@ Two independent npm packages, no root package.json or workspaces — run command
   - `npm run dev` (port 5173), `npm run build` (static output in `build/client`), `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`.
   - Verify client changes with `npm run lint && npm run typecheck`. Prettier sorts Tailwind classes.
 - `server/` — Express 5 + Mongoose, **ESM + TypeScript**, run with `tsx` in dev.
-  - `npm run dev` (port 4000, reads `.env`), `npm run build` (→ `dist/`), `npm start`, `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`, `npm run seed`.
+  - `npm run dev` (port 4000, reads `.env`), `npm run build` (→ `dist/`), `npm start`, `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`, `npm run seed`, `npm run set-admin -- <email>` (creates or resets the single admin; prompts for the password, signs out all sessions).
   - Needs `MONGODB_URI` (Atlas) in `server/.env`; see `server/.env.example`. `/api/health` returns 503 until the DB is connected.
   - Relative imports inside `src/` use explicit `.ts` extensions (NodeNext; rewritten to `.js` on build).
   - `scripts/` has its own tsconfig with bundler resolution because `seed.ts` imports client content (extensionless imports). `npm run typecheck` checks both.
@@ -68,7 +68,6 @@ Small slices, one PR each. Update the status here when a slice merges.
 Open items before or during slice 6:
 - Rotate the Atlas DB password (it was exposed in a chat); update Render env and `server/.env` together.
 - Measure the proxy hops (Vercel rewrite → Render) and set `TRUST_PROXY` before rate limiting relies on `req.ip`.
-- The 404 page for an unknown project slug has an empty `<title>`.
 
 ## Design rules (from the brief)
 

@@ -12,8 +12,8 @@ import displayFont from "@fontsource/instrument-serif/files/instrument-serif-lat
 import bodyFont from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
 
 import type { Route } from "./+types/root";
-import { SiteFooter } from "./components/site-footer";
-import { SiteHeader } from "./components/site-header";
+import { SiteShell } from "./components/site-shell";
+import { site } from "./content/site";
 import "./app.css";
 
 // Preload the two faces every page uses so text paints in its final font
@@ -52,27 +52,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Header and footer live here, not in Layout: the header depends on the
-// URL, and Layout is also what the SPA fallback page is prerendered with
-// (as "/"), so keeping it URL-independent avoids hydration mismatches.
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main id="main" className="flex-1">
-        {children}
-      </main>
-      <SiteFooter />
-    </div>
-  );
+export default function App() {
+  return <Outlet />;
 }
 
-export default function App() {
-  return (
-    <Shell>
-      <Outlet />
-    </Shell>
-  );
+// Routes set their own titles. This one is used when a route errors before
+// its meta runs, e.g. a project slug that doesn't exist.
+export function meta({ error }: Route.MetaArgs) {
+  if (!error) return [{ title: site.name }];
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  return [
+    {
+      title: `${notFound ? "Page not found" : "Something went wrong"} · ${site.name}`,
+    },
+    { name: "robots", content: "noindex" },
+  ];
 }
 
 // Shown by the SPA fallback (admin, unknown URLs) until the route loads.
@@ -94,7 +88,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <Shell>
+    <SiteShell>
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-8">
         <h1 className="font-display text-5xl sm:text-7xl">{message}</h1>
         {details && <p className="mt-6 text-muted">{details}</p>}
@@ -109,6 +103,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           </pre>
         )}
       </section>
-    </Shell>
+    </SiteShell>
   );
 }

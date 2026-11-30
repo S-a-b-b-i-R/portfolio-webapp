@@ -9,16 +9,20 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts"
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "set-admin": "tsx --env-file-if-exists=.env scripts/set-admin.ts"
   },
   "type": "module",
   "dependencies": {
+    "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "mongoose": "^9.13.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
