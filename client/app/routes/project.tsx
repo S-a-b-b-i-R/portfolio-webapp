@@ -1,6 +1,8 @@
 import { data } from "react-router";
 
 import type { Route } from "./+types/project";
+import { Figures } from "~/components/figures";
+import { ReadingLine } from "~/components/motion/reading-line";
 import { site } from "~/content/site";
 import { getProject } from "~/lib/api.server";
 import { renderMarkdown } from "~/lib/markdown.server";
@@ -50,24 +52,19 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
   return (
     <article className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <header>
-        <p className="text-sm tracking-wide text-muted">Case study</p>
-        <h1 className="mt-3 font-display text-[clamp(4rem,16vw,10rem)] leading-[0.9] tracking-tight">
-          {project.title}
-        </h1>
-        <p className="mt-6 max-w-2xl text-xl leading-snug sm:text-2xl">
-          {project.summary}
-        </p>
+        <h1 className="font-display text-hero">{project.title}</h1>
+        <p className="mt-8 max-w-2xl text-lead">{project.summary}</p>
 
-        <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-rule pt-8 sm:mt-12 sm:grid-cols-3 sm:gap-x-10">
+        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:mt-14 lg:grid-cols-4">
           {facts.map((f) => (
             <div key={f.term}>
-              <dt className="text-sm text-muted">{f.term}</dt>
-              <dd className="mt-1">{f.detail}</dd>
+              <dt className="meta text-muted">{f.term}</dt>
+              <dd className="mt-1.5 text-sm">{f.detail}</dd>
             </div>
           ))}
-          <div className="col-span-2 sm:col-span-3">
-            <dt className="text-sm text-muted">Stack</dt>
-            <dd className="mt-1">{project.stack.join(" · ")}</dd>
+          <div className="col-span-2 lg:col-span-1">
+            <dt className="meta text-muted">Stack</dt>
+            <dd className="mt-1.5 text-sm">{project.stack.join(" · ")}</dd>
           </div>
         </dl>
       </header>
@@ -86,39 +83,25 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
         />
       </figure>
 
-      <section aria-labelledby="figures" className="mt-16">
-        <h2 id="figures" className="sr-only">
-          In numbers
-        </h2>
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:grid-cols-4">
-          {project.metrics.map((m, i) => (
-            <li
-              key={m.label}
-              id={`figure-${i + 1}`}
-              className="border-t border-ink pt-4"
-            >
-              <p className="font-display text-5xl leading-none sm:text-6xl">
-                {m.value}
-                <sup className="ml-0.5 align-super font-sans text-xs">
-                  <a
-                    href={`#source-${i + 1}`}
-                    className="inline-block min-h-6 min-w-6 text-center leading-6 text-muted hover:text-accent"
-                    aria-label={`Source ${i + 1}`}
-                  >
-                    {i + 1}
-                  </a>
-                </sup>
-              </p>
-              <p className="mt-3 text-muted">{m.label}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {project.metrics.length > 0 && (
+        <section aria-labelledby="figures" className="mt-16 max-w-3xl">
+          <h2 id="figures" className="sr-only">
+            In numbers
+          </h2>
+          <Figures
+            figures={project.metrics}
+            sourceHref={(i) => `#source-${i + 1}`}
+            ids
+          />
+        </section>
+      )}
 
-      <div
-        className="prose-case mt-8"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <ReadingLine>
+        <div
+          className="prose-case mt-8"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </ReadingLine>
 
       <aside
         aria-labelledby="cta-heading"
