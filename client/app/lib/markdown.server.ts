@@ -27,6 +27,10 @@ export function renderMarkdown(body: string, media: Media[] = []) {
       image({ href, title, text }: Tokens.Image) {
         const m = bySrc.get(href);
         const size = m ? ` width="${m.width}" height="${m.height}"` : "";
+        // Figures are at most 60rem wide; on phones they scroll at 55rem.
+        const srcset = m?.srcSet
+          ? ` srcset="${escape(m.srcSet)}" sizes="(min-width: 64rem) 60rem, 55rem"`
+          : "";
         const alt = escape(text || m?.alt || "");
         const caption = title
           ? `<figcaption>${escape(title)}</figcaption>`
@@ -38,7 +42,7 @@ export function renderMarkdown(body: string, media: Media[] = []) {
         }
         // Wide diagrams scroll sideways on small screens instead of shrinking
         // their labels to an unreadable size.
-        return `<figure><div class="figure-scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens"><img src="${escape(href)}" alt="${alt}"${size} loading="lazy" decoding="async"></div>${caption}</figure>`;
+        return `<figure><div class="figure-scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens"><img src="${escape(href)}"${srcset} alt="${alt}"${size} loading="lazy" decoding="async"></div>${caption}</figure>`;
       },
     },
   });

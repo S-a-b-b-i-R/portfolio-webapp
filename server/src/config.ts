@@ -28,6 +28,12 @@ export const config = {
   // Secure cookies need HTTPS; local dev runs on plain http.
   secureCookies: isProduction,
   sessionTtlHours: intEnv("SESSION_TTL_HOURS", 24 * 7, 1),
+  // Image and video uploads (signed; the secret never leaves the server).
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() ?? "",
+    apiKey: process.env.CLOUDINARY_API_KEY?.trim() ?? "",
+    apiSecret: process.env.CLOUDINARY_API_SECRET?.trim() ?? "",
+  },
 };
 
 export function requireMongoUri() {

@@ -7,9 +7,15 @@ const EXTERNAL_URL = /^https:\/\//;
 
 const assetUrl = { type: String, match: ASSET_URL };
 
-// Drafts can be saved half-finished; publishing needs the full page.
-function whenPublished(this: { state?: string }) {
-  return this.state === "published";
+// Drafts can be saved half-finished; publishing needs the full page. In an
+// image sub-document `this` is the image, so ask the owning project.
+function whenPublished(this: {
+  state?: string;
+  ownerDocument?: () => { state?: string };
+}) {
+  const project =
+    typeof this.ownerDocument === "function" ? this.ownerDocument() : this;
+  return project.state === "published";
 }
 type Required = boolean | typeof whenPublished;
 
@@ -45,7 +51,7 @@ const mediaFields = {
 };
 const mediaSchema = new Schema(mediaFields, { _id: false });
 const imageSchema = new Schema(
-  { ...mediaFields, alt: text(300) },
+  { ...mediaFields, alt: text(300, whenPublished) },
   { _id: false },
 );
 

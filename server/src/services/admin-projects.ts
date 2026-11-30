@@ -1,4 +1,16 @@
-import { isValidObjectId, mongo, Error as MongooseError } from "mongoose";
+import {
+  isValidObjectId,
+  mongo,
+  trusted,
+  Error as MongooseError,
+} from "mongoose";
+
+import {
+  cloudinaryConfigured,
+  deleteAssets,
+  resourceType,
+  signUpload,
+} from "../lib/cloudinary.ts";
 
 import { EDITABLE_FIELDS, Project } from "../models/project.ts";
 
@@ -101,8 +113,69 @@ export async function updateProject(id: string, input: unknown) {
   return doc.toObject();
 }
 
+type MediaLike = { src?: string | null; publicId?: string | null } | null;
+
+/** Uploaded (Cloudinary) assets a project references. */
+function uploadedAssets(p: {
+  cover?: MediaLike;
+  thumbnail?: MediaLike;
+  media?: MediaLike[];
+}) {
+  const seen = new Map<string, "image" | "video">();
+  for (const m of [p.cover, p.thumbnail, ...(p.media ?? [])]) {
+    if (m?.publicId && m.src) seen.set(m.publicId, resourceType(m.src));
+  }
+  return [...seen].map(([publicId, type]) => ({ publicId, type }));
+}
+
+/**
+ * Deletes the project, then (best effort) its uploaded files that no other
+ * project uses. A failed asset delete is logged, never blocks the delete.
+ */
 export async function deleteProject(id: string) {
   if (!isValidObjectId(id)) throw notFound();
-  const { deletedCount } = await Project.deleteOne({ _id: id });
-  if (!deletedCount) throw notFound();
+  const project = await Project.findById(id).lean();
+  if (!project) throw notFound();
+  await Project.deleteOne({ _id: id });
+
+  const assets = uploadedAssets(project);
+  if (!assets.length || !cloudinaryConfigured()) return;
+  const ids = assets.map((a) => a.publicId);
+  const inUse = trusted({ $in: ids });
+  const shared = await Project.find({
+    $or: [
+      { "cover.publicId": inUse },
+      { "thumbnail.publicId": inUse },
+      { "media.publicId": inUse },
+    ],
+  }).lean();
+  const keep = new Set(
+    shared.flatMap((p) => uploadedAssets(p)).map((a) => a.publicId),
+  );
+  try {
+    const failed = await deleteAssets(
+      assets.filter((a) => !keep.has(a.publicId)),
+    );
+    if (failed.length) {
+      console.warn(
+        `Cloudinary kept ${failed.length} asset(s) of a deleted project`,
+      );
+    }
+  } catch (err) {
+    console.warn("Cloudinary asset cleanup failed:", err);
+  }
+}
+
+/** Upload parameters for one file, filed under the project's folder. */
+export async function signProjectUpload(id: string) {
+  if (!cloudinaryConfigured()) {
+    throw new InputError(
+      400,
+      "Uploads aren't set up (Cloudinary keys missing)",
+    );
+  }
+  if (!isValidObjectId(id) || !(await Project.exists({ _id: id }))) {
+    throw notFound();
+  }
+  return signUpload(`portfolio/projects/${id}`);
 }
