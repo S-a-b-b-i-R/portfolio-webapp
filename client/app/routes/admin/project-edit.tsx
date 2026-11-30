@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Link,
-  redirect,
-  useBlocker,
-  useNavigation,
-  useSubmit,
-} from "react-router";
+import { Link, redirect, useNavigation, useSubmit } from "react-router";
 
 import type { Route } from "./+types/project-edit";
+import {
+  CopyMarkdown,
+  ResultSummary,
+  SaveBar,
+  savedMessage,
+  useLeaveGuard,
+  type Intent,
+  type SaveResult,
+} from "~/components/admin/editor";
 import {
   Field,
   fieldId,
@@ -23,7 +26,6 @@ import { apiRequest, ApiError } from "~/lib/admin-api";
 import { IMAGE_TYPES, uploadFile, VIDEO_TYPES } from "~/lib/uploads";
 import {
   formatDate,
-  formatTime,
   type AdminProject,
   type ProjectState,
 } from "~/lib/admin-types";
@@ -51,12 +53,10 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   }
 }
 
-type Intent = "save" | "publish" | "unpublish" | "delete";
-
 export async function clientAction({
   request,
   params,
-}: Route.ClientActionArgs) {
+}: Route.ClientActionArgs): Promise<SaveResult | Response> {
   const { intent, project } = (await request.json()) as {
     intent: Intent;
     project?: Payload;
@@ -74,25 +74,13 @@ export async function clientAction({
     }));
   } catch (err) {
     if (!(err instanceof ApiError)) throw err;
-    return {
-      ok: false as const,
-      intent,
-      error: err.message,
-      fields: err.fields,
-    };
+    return { ok: false, intent, error: err.message, fields: err.fields };
   }
-  const done = {
-    save: "Saved.",
-    publish: "Published.",
-    unpublish: "Unpublished.",
-  }[intent];
-  // A draft save doesn't touch the live site, so there's nothing to rebuild.
-  const live = !rebuildAt
-    ? intent === "save" && project?.state !== "published"
-      ? ""
-      : " The live site changes after the next deploy."
-    : ` The live site rebuilds at ${formatTime(rebuildAt)} and updates a few minutes later.`;
-  return { ok: true as const, intent, message: done + live };
+  return {
+    ok: true,
+    intent,
+    message: savedMessage(intent, rebuildAt, project?.state === "published"),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -237,34 +225,6 @@ function toPayload(d: Draft, state: ProjectState) {
   };
 }
 
-/** "metrics.0.source" -> "Metric 1, source". */
-function describePath(path: string) {
-  const names: Record<string, string> = {
-    links: "Link",
-    metrics: "Figure",
-    media: "Media",
-    seo: "Search",
-    srcSet: "srcset",
-    href: "URL",
-    alt: "alt text",
-    src: "image URL",
-  };
-  const parts = path.split(".");
-  const out: string[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    const part = parts[i]!;
-    const next = parts[i + 1];
-    if (next !== undefined && /^\d+$/.test(next)) {
-      out.push(`${names[part] ?? part} ${Number(next) + 1}`);
-      i++;
-    } else {
-      out.push(names[part] ?? part);
-    }
-  }
-  const text = out.join(", ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 // ---------------------------------------------------------------------------
 
 export default function ProjectEditRoute({
@@ -286,7 +246,7 @@ function Editor({
   result,
 }: {
   project: AdminProject;
-  result: Route.ComponentProps["actionData"];
+  result: SaveResult | undefined;
 }) {
   const [draft, setDraft] = useState(() => toDraft(project));
   const [saved, setSaved] = useState(() => JSON.stringify(toDraft(project)));
@@ -297,39 +257,15 @@ function Editor({
   const pendingIntent = (navigation.json as { intent?: Intent } | undefined)
     ?.intent;
   const errors = result && !result.ok ? result.fields : {};
-  const summaryRef = useRef<HTMLDivElement>(null);
 
   // A successful save makes the current form the saved state.
   const lastSubmitted = useRef<string | null>(null);
   useEffect(() => {
     if (!result) return;
     if (result.ok && lastSubmitted.current) setSaved(lastSubmitted.current);
-    // Move focus to the outcome so it's announced and visible.
-    summaryRef.current?.focus();
   }, [result]);
 
-  // Warn before leaving with unsaved edits (in-app links and the tab).
-  const leaving = useRef(false);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty &&
-      !leaving.current &&
-      currentLocation.pathname !== nextLocation.pathname,
-  );
-  useEffect(() => {
-    if (blocker.state !== "blocked") return;
-    if (window.confirm("You have unsaved changes. Leave without saving?")) {
-      blocker.proceed();
-    } else {
-      blocker.reset();
-    }
-  }, [blocker]);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  const allowLeave = useLeaveGuard(dirty);
 
   const set =
     <K extends keyof Draft>(key: K) =>
@@ -344,7 +280,7 @@ function Editor({
       if (!window.confirm(`Delete “${project.title}”? This can't be undone.`)) {
         return;
       }
-      leaving.current = true;
+      allowLeave();
       submit({ intent }, { method: "post", encType: "application/json" });
       return;
     }
@@ -365,10 +301,9 @@ function Editor({
   }
 
   const published = project.state === "published";
-  const errorPaths = Object.keys(errors);
 
   const upload = (file: File, onProgress: (f: number) => void) =>
-    uploadFile(project._id, file, onProgress);
+    uploadFile({ kind: "projects", id: project._id }, file, onProgress);
   // After an upload the alt text is what's left to write.
   const focusField = (path: string) =>
     requestAnimationFrame(() =>
@@ -458,46 +393,14 @@ function Editor({
         </p>
       </div>
 
-      <div ref={summaryRef} tabIndex={-1} className="mt-6 outline-none">
-        {result?.ok && (
-          <p role="status" className="rounded-md border border-rule px-4 py-3">
-            {result.message}
-          </p>
-        )}
-        {result && !result.ok && (
-          <div
-            role="alert"
-            className="rounded-md border border-accent px-4 py-3"
-          >
-            <p className="font-medium text-accent">
-              {result.intent === "publish"
-                ? "Not published yet. "
-                : "Not saved. "}
-              {result.error}
-              {errorPaths.length > 0 && ":"}
-            </p>
-            {errorPaths.length > 0 && (
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-                {errorPaths.map((path) => (
-                  <li key={path}>
-                    <a
-                      href={`#${fieldId(
-                        // A missing image has no field of its own.
-                        path === "cover" || path === "thumbnail"
-                          ? `${path}.src`
-                          : path,
-                      )}`}
-                      className="underline underline-offset-2 hover:text-accent"
-                    >
-                      {describePath(path)}: {errors[path]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
+      <ResultSummary
+        result={result}
+        names={{ links: "Link", metrics: "Figure" }}
+        // A missing image has no field of its own; point at its URL.
+        fieldFor={(path) =>
+          path === "cover" || path === "thumbnail" ? `${path}.src` : path
+        }
+      />
 
       <form
         className="mt-10 max-w-3xl space-y-12"
@@ -721,65 +624,16 @@ function Editor({
           />
         </Section>
 
-        <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule bg-paper px-4 py-4">
-          <button
-            type="submit"
-            disabled={busy}
-            className={
-              published
-                ? "inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink disabled:opacity-70"
-                : "inline-flex min-h-11 items-center rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper disabled:opacity-70"
-            }
-          >
-            {busy && pendingIntent === "save"
-              ? "Saving…"
-              : published
-                ? "Save"
-                : "Save draft"}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => send(published ? "unpublish" : "publish")}
-            className={
-              published
-                ? "inline-flex min-h-11 items-center rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper disabled:opacity-70"
-                : "inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink disabled:opacity-70"
-            }
-          >
-            {published ? "Unpublish" : "Save and publish"}
-          </button>
-          <span className="text-sm text-muted" aria-live="polite">
-            {dirty ? "Unsaved changes" : ""}
-          </span>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => send("delete")}
-            className={`${textButton} ml-auto`}
-          >
-            Delete project
-          </button>
-        </div>
+        <SaveBar
+          published={published}
+          busy={busy}
+          pending={pendingIntent}
+          dirty={dirty}
+          noun="project"
+          onToggle={() => send(published ? "unpublish" : "publish")}
+          onDelete={() => send("delete")}
+        />
       </form>
     </>
-  );
-}
-
-/** Copies the Markdown that places this file in the body. */
-function CopyMarkdown({ src, alt }: { src: string; alt: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className={textButton}
-      onClick={async () => {
-        await navigator.clipboard.writeText(`![${alt}](${src})`);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }}
-    >
-      <span aria-live="polite">{copied ? "Copied" : "Copy Markdown"}</span>
-    </button>
   );
 }

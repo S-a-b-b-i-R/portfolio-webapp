@@ -1,5 +1,5 @@
 // Direct-to-Cloudinary uploads from the admin. The API signs each upload
-// (POST /api/admin/projects/:id/uploads); the file goes straight from the
+// (POST /api/admin/{projects|posts}/:id/uploads); the file goes straight from the
 // browser to Cloudinary, never through our server.
 import type { Media } from "~/content/types";
 
@@ -27,14 +27,17 @@ export const IMAGE_TYPES =
   "image/jpeg,image/png,image/webp,image/avif,image/gif,image/svg+xml";
 export const VIDEO_TYPES = "video/mp4,video/quicktime,video/webm";
 
-/** Uploads one file into the project's folder, reporting progress 0-1. */
+/** Whose folder an upload goes into. */
+export type UploadOwner = { kind: "projects" | "posts"; id: string };
+
+/** Uploads one file into the owner's folder, reporting progress 0-1. */
 export async function uploadFile(
-  projectId: string,
+  owner: UploadOwner,
   file: File,
   onProgress: (fraction: number) => void,
 ): Promise<Media> {
   const { upload } = await apiRequest<{ upload: SignedUpload }>(
-    `/admin/projects/${projectId}/uploads`,
+    `/admin/${owner.kind}/${owner.id}/uploads`,
     { method: "POST" },
   );
 

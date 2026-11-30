@@ -1,14 +1,28 @@
 import type { Config } from "@react-router/dev/config";
 
-import { listProjects } from "./app/lib/api.server";
+import { listPosts, listProjects } from "./app/lib/api.server";
+import { detailPaths } from "./app/lib/prerender";
 
 export default {
   // Static site: public pages are prerendered at build time, everything else
   // (admin) runs client-side via the SPA fallback. See DESIGN-BRIEF.md.
   ssr: false,
-  // Every published project gets a page; the build fails if the API is down.
+  // Every published project and post gets a page; the build fails if the
+  // API is down. An empty list prerenders a placeholder (lib/prerender.ts).
   async prerender() {
-    const projects = await listProjects();
-    return ["/", "/projects", ...projects.map((p) => `/projects/${p.slug}`)];
+    const [projects, posts] = await Promise.all([listProjects(), listPosts()]);
+    return [
+      "/",
+      "/projects",
+      ...detailPaths(
+        "/projects",
+        projects.map((p) => p.slug),
+      ),
+      "/blog",
+      ...detailPaths(
+        "/blog",
+        posts.map((p) => p.slug),
+      ),
+    ];
   },
 } satisfies Config;

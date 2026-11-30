@@ -1,6 +1,6 @@
 import { redirect } from "react-router";
 
-// Projects is the only section so far; blog and messages join it later.
+// No overview page yet: start on projects (posts are one link away).
 export function clientLoader() {
   return redirect("/admin/projects");
 }

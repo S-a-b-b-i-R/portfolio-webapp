@@ -3,10 +3,11 @@ import { Link, NavLink, useLocation } from "react-router";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { site } from "~/content/site";
 
-// Add each item when its page ships: Blog (slice 9), About and Contact (10).
+// Add each item when its page ships: About and Contact (slice 10).
 // Linking to pages that don't exist yet only 404s.
 const nav: { to: string; label: string }[] = [
   { to: "/projects", label: "Projects" },
+  { to: "/blog", label: "Blog" },
 ];
 
 export function SiteHeader() {

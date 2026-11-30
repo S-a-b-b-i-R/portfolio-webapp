@@ -1,9 +1,13 @@
 import { createApp } from "./app.ts";
 import { config } from "./config.ts";
-import { connectDb, disconnectDb } from "./db.ts";
+import { connectDb, disconnectDb, ensureIndexes } from "./db.ts";
 import { resumePendingDeploy } from "./services/deploy.ts";
 
 await connectDb();
+// Models are registered by now (createApp's imports load them).
+await ensureIndexes().catch((err) =>
+  console.error("Could not create database indexes:", err),
+);
 // A rebuild that was due when the API last stopped still happens.
 await resumePendingDeploy().catch((err) =>
   console.warn("Could not resume a pending site rebuild:", err),

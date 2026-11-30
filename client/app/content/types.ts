@@ -56,3 +56,24 @@ export type ProjectCard = Pick<
   Project,
   "slug" | "title" | "summary" | "status" | "stack" | "featured" | "thumbnail"
 > & { order: number; publishedAt: string };
+
+/** `GET /api/posts` items (published only), newest first. */
+export type PostCard = {
+  slug: string;
+  title: string;
+  summary: string;
+  tags: string[];
+  /** Server-computed from the body. */
+  readingMinutes: number;
+  publishedAt: string;
+};
+
+/** `GET /api/posts/:slug` (published only). */
+export type PublicPost = PostCard & {
+  /** Markdown. */
+  body: string;
+  /** Media referenced from `body` by `src`; supplies sizes and posters. */
+  media: Media[];
+  updatedAt: string;
+  seo?: { title?: string; description?: string };
+};

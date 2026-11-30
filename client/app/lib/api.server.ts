@@ -1,7 +1,12 @@
 // Build-time access to the API, for loaders and the prerender list. Runs in
 // Node during `react-router build` (and the dev server); never shipped to the
 // browser. Imports are relative because react-router.config.ts loads this.
-import type { ProjectCard, PublicProject } from "../content/types";
+import type {
+  PostCard,
+  ProjectCard,
+  PublicPost,
+  PublicProject,
+} from "../content/types";
 
 const ATTEMPTS = 3;
 // Render's free plan sleeps when idle; waking takes up to about a minute.
@@ -62,11 +67,31 @@ export function listProjects() {
 
 /** A published project, or null if there is none with this slug. */
 export async function getProject(slug: string) {
+  const r = await apiGetOrNull<{ project: PublicProject }>(
+    `/projects/${encodeURIComponent(slug)}`,
+  );
+  return r?.project ?? null;
+}
+
+let postList: Promise<PostCard[]> | undefined;
+
+/** Published posts, newest first. Fetched once per build. */
+export function listPosts() {
+  postList ??= apiGet<{ posts: PostCard[] }>("/posts").then((r) => r.posts);
+  return postList;
+}
+
+/** A published post, or null if there is none with this slug. */
+export async function getPost(slug: string) {
+  const r = await apiGetOrNull<{ post: PublicPost }>(
+    `/posts/${encodeURIComponent(slug)}`,
+  );
+  return r?.post ?? null;
+}
+
+async function apiGetOrNull<T>(path: string) {
   try {
-    const r = await apiGet<{ project: PublicProject }>(
-      `/projects/${encodeURIComponent(slug)}`,
-    );
-    return r.project;
+    return await apiGet<T>(path);
   } catch (err) {
     if (err instanceof NotFound) return null;
     throw err;

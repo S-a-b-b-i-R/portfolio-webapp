@@ -1,55 +1,20 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// Site-relative paths ("/x", never protocol-relative "//x") or Cloudinary.
-const ASSET_URL = /^(?:\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/;
+import {
+  maxItems,
+  mediaFields,
+  mediaSchema,
+  seoField,
+  slugField,
+  stateField,
+  text,
+  whenPublished,
+} from "./fields.ts";
+
+export { projection } from "./fields.ts";
+
 const EXTERNAL_URL = /^https:\/\//;
 
-const assetUrl = { type: String, match: ASSET_URL };
-
-// Drafts can be saved half-finished; publishing needs the full page. In an
-// image sub-document `this` is the image, so ask the owning project.
-function whenPublished(this: {
-  state?: string;
-  ownerDocument?: () => { state?: string };
-}) {
-  const project =
-    typeof this.ownerDocument === "function" ? this.ownerDocument() : this;
-  return project.state === "published";
-}
-type Required = boolean | typeof whenPublished;
-
-const text = (maxlength: number, required: Required = true) => ({
-  type: String,
-  required,
-  trim: true,
-  maxlength,
-});
-const maxItems = (n: number) => ({
-  validator: (v: unknown[]) => v.length <= n,
-  message: `At most ${n} items`,
-});
-
-const mediaFields = {
-  src: { ...assetUrl, required: true },
-  /** Cloudinary public id, once images are uploaded through the admin. */
-  publicId: String,
-  alt: text(300, false),
-  width: { type: Number, required: true, min: 1 },
-  height: { type: Number, required: true, min: 1 },
-  srcSet: {
-    type: String,
-    validate: {
-      validator: (v: string) =>
-        v
-          .split(",")
-          .every((c) => ASSET_URL.test(c.trim().split(/\s+/)[0] ?? "")),
-      message: "srcSet entries must be site paths or Cloudinary URLs",
-    },
-  },
-  poster: assetUrl,
-};
-const mediaSchema = new Schema(mediaFields, { _id: false });
 const imageSchema = new Schema(
   { ...mediaFields, alt: text(300, whenPublished) },
   { _id: false },
@@ -57,15 +22,7 @@ const imageSchema = new Schema(
 
 const projectSchema = new Schema(
   {
-    slug: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      maxlength: 80,
-      match: SLUG,
-    },
+    slug: slugField,
     title: text(80),
     summary: text(160, whenPublished),
     role: text(160, whenPublished),
@@ -102,14 +59,9 @@ const projectSchema = new Schema(
     media: { type: [mediaSchema], validate: maxItems(30) },
     /** Markdown. */
     body: { type: String, required: whenPublished, maxlength: 100_000 },
-    state: {
-      type: String,
-      enum: ["draft", "published"],
-      default: "draft",
-      required: true,
-    },
+    state: stateField,
     publishedAt: Date,
-    seo: { _id: false, title: text(70, false), description: text(160, false) },
+    seo: seoField,
   },
   { timestamps: true },
 );
@@ -187,6 +139,3 @@ export const EDITABLE_FIELDS = [
   "state",
   "seo",
 ] as const;
-
-export const projection = (fields: readonly string[]) =>
-  ["-_id", ...fields].join(" ");

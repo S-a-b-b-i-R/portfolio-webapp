@@ -1,4 +1,4 @@
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 
 import type { Route } from "./+types/project";
 import { Figures } from "~/components/figures";
@@ -6,9 +6,11 @@ import { ReadingLine } from "~/components/motion/reading-line";
 import { site } from "~/content/site";
 import { getProject } from "~/lib/api.server";
 import { renderMarkdown } from "~/lib/markdown.server";
+import { EMPTY_SLUG } from "~/lib/prerender";
 
 // Runs at build time only: one prerendered page per published project.
 export async function loader({ params }: Route.LoaderArgs) {
+  if (params.slug === EMPTY_SLUG) throw redirect("/projects");
   const project = await getProject(params.slug);
   if (!project) throw data(null, { status: 404 });
   const { body, media, ...rest } = project;

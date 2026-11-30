@@ -7,6 +7,7 @@ import { dbState } from "./db.ts";
 import { sameOriginOnly } from "./middleware/auth.ts";
 import { adminRouter } from "./routes/admin.ts";
 import { authRouter } from "./routes/auth.ts";
+import { postsRouter } from "./routes/posts.ts";
 import { projectsRouter } from "./routes/projects.ts";
 
 export function createApp() {
@@ -29,6 +30,7 @@ export function createApp() {
   });
   app.use("/api", sameOriginOnly);
   app.use("/api/projects", projectsRouter);
+  app.use("/api/posts", postsRouter);
 
   // Per-user responses: never cached by the browser or a proxy.
   app.use(["/api/auth", "/api/admin"], (_req, res, next) => {

@@ -3,6 +3,7 @@
 import type { Media, Metric } from "~/content/types";
 
 export type ProjectState = "draft" | "published";
+export type PostState = ProjectState;
 
 export type AdminProjectRow = {
   _id: string;
@@ -27,6 +28,24 @@ export type AdminProject = AdminProjectRow & {
   metrics: Metric[];
   media: Media[];
   body?: string;
+  seo?: { title?: string; description?: string };
+};
+
+export type AdminPostRow = {
+  _id: string;
+  slug: string;
+  title: string;
+  state: PostState;
+  publishedAt?: string;
+  updatedAt: string;
+};
+
+export type AdminPost = AdminPostRow & {
+  summary?: string;
+  tags: string[];
+  media: Media[];
+  body?: string;
+  readingMinutes: number;
   seo?: { title?: string; description?: string };
 };
 

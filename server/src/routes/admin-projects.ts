@@ -1,14 +1,14 @@
-import { Router, type ErrorRequestHandler } from "express";
+import { Router } from "express";
 
 import {
   createProject,
   deleteProject,
   getProjectById,
-  InputError,
   listAllProjects,
   signProjectUpload,
   updateProject,
 } from "../services/admin-projects.ts";
+import { onInputError } from "./input-error.ts";
 
 // Mounted under /api/admin, so requireAdmin and requireCsrf already ran.
 export const adminProjectsRouter = Router();
@@ -38,8 +38,4 @@ adminProjectsRouter.post("/:id/uploads", async (req, res) => {
   res.json({ upload: await signProjectUpload(req.params.id) });
 });
 
-const onInputError: ErrorRequestHandler = (err, _req, res, next) => {
-  if (!(err instanceof InputError)) return next(err);
-  res.status(err.status).json({ error: err.message, fields: err.fields });
-};
 adminProjectsRouter.use(onInputError);
