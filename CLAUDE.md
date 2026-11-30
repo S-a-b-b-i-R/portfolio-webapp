@@ -42,7 +42,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.
 - Case-study metrics require a `source`; no unsourced claims.
 - Admin is a single user: hashed password, httpOnly cookie session, CSRF protection, rate-limited login and contact endpoints, auth enforced server-side on every admin route. Drafts and password hashes must never reach public responses.
-- Client IP for rate limits comes from Vercel's `x-real-ip` (`clientIp()` in `middleware/rate-limit.ts`), not `req.ip`: the Vercel → Render hop count varies and client-sent `X-Forwarded-For` entries pass through, so keep `TRUST_PROXY=0`. Calls straight to the Render host can fake headers; a global login limit caps that.
+- Rate-limit client IP (`clientIp()` in `middleware/rate-limit.ts`): `x-real-ip` if present, else `req.ip` with `TRUST_PROXY=0`. Measured 2026-11-30: the Vercel → Render hop count varies and client-sent `X-Forwarded-For` entries pass through, so hop counting is spoofable; Vercel does not forward `x-real-ip` to the Render rewrite and strips client-sent ones. Through Vercel all visitors therefore share one per-IP bucket (5 failures / 15 min). Calls straight to the Render host can fake headers; the global login limit caps that.
 - Keep Express routes thin; put logic in services. Public responses use explicit field allow-lists (`PUBLIC_*_FIELDS` in the model) and only `state: "published"` documents. `mongoose.set("sanitizeFilter", true)` is on.
 - Motion uses GSAP with `useGSAP` (not installed yet). Animate transform/opacity only, respect `prefers-reduced-motion`, no scroll hijacking.
 - Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
@@ -60,13 +60,14 @@ Small slices, one PR each. Update the status here when a slice merges.
 | 4 | Express + TS API, Project model, seed (PR #5) | Done |
 | 5 | Pages built from the API, `/projects`, Render API, `/api` rewrite (PRs #6, #7) | Done |
 | 6 | Admin auth: hashed password, cookie session, CSRF, rate-limited login (PR #9) | Done |
-| 7 | Admin projects CRUD with Cloudinary uploads, draft/publish | Next |
+| 7a | Admin projects CRUD, draft/publish (image fields as URLs) | In progress |
+| 7b | Cloudinary signed uploads in the project editor | To do |
 | 8 | Publish triggers the Vercel deploy hook (debounced) | To do |
 | 9 | Blog: model, admin CRUD, public list and posts | To do |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
 | 11 | Proof (sourced Lighthouse figures), sitemap/RSS, GSAP motion pass, a11y audit | To do |
 
-Before slice 7: create a Cloudinary account; put `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` in `server/.env` and the Render env.
+Before slice 7b: create a Cloudinary account; put `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` in `server/.env` and the Render env.
 
 ## Design rules (from the brief)
 

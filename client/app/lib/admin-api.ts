@@ -9,6 +9,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Per-field messages keyed by path, e.g. "metrics.0.source". */
+    readonly fields: Record<string, string> = {},
   ) {
     super(message);
   }
@@ -43,13 +45,14 @@ export async function apiRequest<T>(
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as {
     error?: string;
+    fields?: Record<string, string>;
   } | null;
   if (!res.ok) {
     const message =
       res.status >= 502 && res.status <= 504
         ? WAKING
         : (data?.error ?? `Request failed (${res.status})`);
-    throw new ApiError(res.status, message);
+    throw new ApiError(res.status, message, data?.fields);
   }
   return data as T;
 }

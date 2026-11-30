@@ -17,5 +17,7 @@ export default [
   route("admin/login", "routes/admin/login.tsx"),
   route("admin", "routes/admin/layout.tsx", [
     index("routes/admin/dashboard.tsx"),
+    route("projects", "routes/admin/projects.tsx"),
+    route("projects/:id", "routes/admin/project-edit.tsx"),
   ]),
 ] satisfies RouteConfig;

@@ -1,10 +1,10 @@
+import { redirect } from "react-router";
+
+// Projects is the only section so far; blog and messages join it later.
+export function clientLoader() {
+  return redirect("/admin/projects");
+}
+
 export default function Dashboard() {
-  return (
-    <>
-      <h1 className="font-display text-5xl">Dashboard</h1>
-      <p className="mt-6 max-w-prose text-muted">
-        Project and blog editing will appear here.
-      </p>
-    </>
-  );
+  return null;
 }
