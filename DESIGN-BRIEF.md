@@ -7,24 +7,38 @@ Sabbir Ahmed's personal portfolio, to demonstrate his skills and projects. MERN 
 - Public: home, projects, project case study, blog, about, contact
 - Admin (single user): login, CRUD for projects and blog posts, draft/publish, contact messages (proposed)
 
-## Taken from the references
-- gauravsaxena.site: oversized name, warm off-white, one terracotta accent
-- satishjhanwer.dev: availability line, resume link, measurable proof about the site itself
-- rossidev.vercel.app: dark theme, huge display type, case-study style project entries
-- ferhatolmez: 3D and realtime features (not proposed: effort and load cost)
-- yadava5/Portfolio-2.0: not reviewed
+## Research (2026-11-30)
+Sabbir reviewed 22 portfolios; notes and a take/adapt/leave verdict per site are in `C:\dev\PortfolioResearches.xlsx`. The sites he liked most share our base: warm paper, dark ink, one hot accent, often Instrument Serif. What they add is four layers we lacked:
+1. Oversized display type with tension: heavy against light, upright against italic, solid against outline.
+2. An editorial metadata layer: mono labels (`01 About`, `// SECTION`, `FIG. 01`, `INDEX 01/07`), live local time, status strips.
+3. Numbered, ruled structure: hairline rules, outline numerals, big serif years.
+4. A few deliberate motion moments, not motion everywhere.
 
 ## Direction (confirmed)
-Warm minimal luxury: off-white, dark ink, one deep accent, large type. Light theme only.
+Warm editorial: paper and ink, one deep accent, very large type, a mono metadata layer. **Light and dark themes**.
+
+### Signature elements (decided 2026-11-30)
+- **Intro counter**: a short 000→100 count over the already-rendered page, under 1 s. Skipped on repeat visits (session) and with reduced motion, and never hides content from crawlers or screen readers.
+- **Hero**: the name revealed letter by letter, "Sabbir" upright and "Ahmed" in italic. Above it, a mono metadata strip (role, Dhaka local time, availability) and a rotating circular "available for work" badge.
+- **Projects as folders**: each project is a folder; on hover or focus its resources (cover, screenshots, case-study link) fan out. Keyboard-operable; a fixed half-open state on touch.
+- **Horizontal scroll section**: "Selected work" is pinned, and vertical scrolling moves the projects left to right (native scroll drives it; no smooth-scroll library hijacking the wheel). On mobile and with reduced motion it is a normal vertical list.
+- **One paper-to-ink section shift** while scrolling (light theme), and the mirror image in dark.
+- **Scroll-drawn lines**: hairline rules, dividers and the experience timeline draw in the accent as they enter the view.
+- **Later, smaller**: a Ctrl+K command palette, a GitHub contribution graph (fetched at build time, SVG), at most one ASCII surprise (e.g. the 404 page).
+
+### Left out on purpose
+OS or app interface clones (macOS desktop, Windows 98, chat UIs), WebGL/3D (globes, scenes), starfields and particle fields, custom cursors that replace the system cursor, sound, chatbots, testimonial carousels, skill bars or icon walls, and multi-second boot loaders.
 
 ## Quality bar
-Motion supports reading; reduced motion respected; WCAG AA; fast on mobile; no blocking intro loader.
+Motion supports reading, animates transform/opacity only, and respects reduced motion. WCAG AA in both themes. Fast on mobile (keep the slice-11 Lighthouse figures in the high 90s). The intro counter is the only intro, and it never blocks content. Tie-breaker: if an effect makes a page slower or harder to read, it loses.
 
 ## Technical (confirmed)
 Stay with MERN and prerender public pages (React Router framework mode, Express + MongoDB API).
 New or edited blog posts and case studies appear in prerendered HTML after a rebuild.
+Motion: GSAP with `useGSAP`, ScrollTrigger and SplitText.
+Theme: follows the system setting, with a toggle that is remembered; an inline script sets it before first paint so prerendered pages don't flash.
 
 ## Decided (was open)
-- Accent and fonts: pair A, burnt clay `#A63D1F` on `#F6F1E9`, Instrument Serif + Hanken Grotesk
+- Accent and fonts: pair A, burnt clay `#A63D1F` on `#F6F1E9`, Instrument Serif + Hanken Grotesk. A mono for the metadata layer is added in the design-system slice. The dark theme gets its own lighter clay so it passes AA on ink.
 - Rendering: `ssr: false` + prerender; static host forwards `/api` to the Express host
 - Content: Markdown; images on Cloudinary; contact saved to MongoDB + emailed via Resend

@@ -27,7 +27,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `verbatimModuleSyntax` is on: type-only imports must use `import type`.
 - `~/*` aliases `client/app/*`. Routes are registered in `app/routes.ts`.
 - Tailwind v4 has no config file; theme tokens live in `app/app.css` under `@theme`.
-- Use the theme tokens (`paper`, `ink`, `muted`, `accent`, `rule`, `font-display`, `font-sans`), never raw hex. Light theme only: no `dark:` variants.
+- Use the theme tokens (`paper`, `ink`, `muted`, `accent`, `rule`, `font-display`, `font-sans`), never raw hex. Light and dark themes: tokens switch per theme (set in D1), so components use the tokens rather than per-component `dark:` colours.
 - Public pages read content from the API at build time via `app/lib/api.server.ts` (`BUILD_API_URL`; defaults to `http://localhost:4000` locally, may be set in `client/.env`). Run the server for `npm run dev`/`build`, or point `BUILD_API_URL` at the deployed API.
 - `app/content/projects/` is only the seed source: metadata in `<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
@@ -44,7 +44,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Admin is a single user: hashed password, httpOnly cookie session, CSRF protection, rate-limited login and contact endpoints, auth enforced server-side on every admin route. Drafts and password hashes must never reach public responses.
 - Rate-limit client IP (`clientIp()` in `middleware/rate-limit.ts`): `x-real-ip` if present, else `req.ip` with `TRUST_PROXY=0`. Measured 2026-11-30: the Vercel → Render hop count varies and client-sent `X-Forwarded-For` entries pass through, so hop counting is spoofable; Vercel does not forward `x-real-ip` to the Render rewrite and strips client-sent ones. Through Vercel all visitors therefore share one per-IP bucket (5 failures / 15 min). Calls straight to the Render host can fake headers; the global login limit caps that.
 - Keep Express routes thin; put logic in services. Public responses use explicit field allow-lists (`PUBLIC_*_FIELDS` in the model) and only `state: "published"` documents. `mongoose.set("sanitizeFilter", true)` is on.
-- Motion uses GSAP with `useGSAP` (not installed yet). Animate transform/opacity only, respect `prefers-reduced-motion`, no scroll hijacking.
+- Motion uses GSAP with `useGSAP`, ScrollTrigger and SplitText (installed in D1). Animate transform/opacity only, respect `prefers-reduced-motion`. Native scroll always drives motion: pinned or horizontal sections are scrubbed by ScrollTrigger, and no smooth-scroll library takes over the wheel.
 - Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
 
 ## Build slices
@@ -62,15 +62,18 @@ Small slices, one PR each. Update the status here when a slice merges.
 | 6 | Admin auth: hashed password, cookie session, CSRF, rate-limited login (PR #9) | Done |
 | 7a | Admin projects CRUD, draft/publish (PR #11) | Done |
 | 7b | Cloudinary signed uploads in the project editor (PR #12) | Done |
-| 8 | Publish triggers the Vercel deploy hook (debounced) | In progress |
+| 8 | Publish triggers the Vercel deploy hook (debounced) (PR #13) | Done |
+| D1 | Design system: light/dark tokens + toggle (no flash), type scale, mono metadata layer, GSAP setup and motion utilities | To do |
+| D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work", project folders | To do |
+| D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline, paper-to-ink section | To do |
 | 9 | Blog: model, admin CRUD, public list and posts | To do |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
-| 11 | Proof (sourced Lighthouse figures), sitemap/RSS, GSAP motion pass, a11y audit | To do |
+| 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |
 
 
 ## Design rules (from the brief)
 
-Warm minimal: off-white background, dark ink, exactly one deep accent, large type. WCAG AA, fast on mobile, no blocking intro loader, no 3D/realtime features, no unsourced claims or skill bars. Pair A: accent `#A63D1F` (burnt clay) on paper `#F6F1E9`, Instrument Serif (display) + Hanken Grotesk (body), self-hosted via Fontsource.
+Warm editorial: paper and ink in light and dark themes, exactly one deep accent per theme, very large display type, a mono metadata layer, numbered and ruled structure. WCAG AA in both themes, fast on mobile. The only intro is a short counter (under 1 s, over rendered content, skipped on repeat visits and reduced motion). No 3D/WebGL, OS or app clones, custom cursors, sound, unsourced claims or skill bars. Signature elements and the left-out list are in DESIGN-BRIEF.md. Pair A: accent `#A63D1F` (burnt clay) on paper `#F6F1E9`, Instrument Serif (display) + Hanken Grotesk (body), self-hosted via Fontsource.
 
 ## Git
 
