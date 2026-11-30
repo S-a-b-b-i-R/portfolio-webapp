@@ -17,9 +17,9 @@ services:
     envVars:
       - key: MONGODB_URI
         sync: false # secret: entered in the Render dashboard, never committed
-      # Proxy hops in front of the API (Vercel rewrite + Render's proxy).
-      # Measure from the "x-forwarded-for hops" line logged on sign-in, then
-      # set it here; until then every visitor shares one rate-limit bucket.
+      # Keep 0. The Vercel -> Render hop count varies and Vercel keeps
+      # client-sent X-Forwarded-For entries, so any fixed count is either
+      # spoofable or wrong. Rate limits use Vercel's x-real-ip instead.
       - key: TRUST_PROXY
         value: "0"
       # Secure (__Host-) session cookie.
