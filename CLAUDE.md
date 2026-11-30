@@ -42,6 +42,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Contact form: saved to MongoDB and emailed via Resend; a failed email must not lose the message.
 - Case-study metrics require a `source`; no unsourced claims.
 - Admin is a single user: hashed password, httpOnly cookie session, CSRF protection, rate-limited login and contact endpoints, auth enforced server-side on every admin route. Drafts and password hashes must never reach public responses.
+- Client IP for rate limits comes from Vercel's `x-real-ip` (`clientIp()` in `middleware/rate-limit.ts`), not `req.ip`: the Vercel → Render hop count varies and client-sent `X-Forwarded-For` entries pass through, so keep `TRUST_PROXY=0`. Calls straight to the Render host can fake headers; a global login limit caps that.
 - Keep Express routes thin; put logic in services. Public responses use explicit field allow-lists (`PUBLIC_*_FIELDS` in the model) and only `state: "published"` documents. `mongoose.set("sanitizeFilter", true)` is on.
 - Motion uses GSAP with `useGSAP` (not installed yet). Animate transform/opacity only, respect `prefers-reduced-motion`, no scroll hijacking.
 - Env vars go in `.env` (gitignored); document names in a committed `.env.example`.
@@ -58,16 +59,14 @@ Small slices, one PR each. Update the status here when a slice merges.
 | – | Vercel deploy, SPA-fallback fixes, Lighthouse fixes (PR #4) | Done |
 | 4 | Express + TS API, Project model, seed (PR #5) | Done |
 | 5 | Pages built from the API, `/projects`, Render API, `/api` rewrite (PRs #6, #7) | Done |
-| 6 | Admin auth: hashed password, cookie session, CSRF, rate-limited login | Next |
-| 7 | Admin projects CRUD with Cloudinary uploads, draft/publish | To do |
+| 6 | Admin auth: hashed password, cookie session, CSRF, rate-limited login (PR #9) | Done |
+| 7 | Admin projects CRUD with Cloudinary uploads, draft/publish | Next |
 | 8 | Publish triggers the Vercel deploy hook (debounced) | To do |
 | 9 | Blog: model, admin CRUD, public list and posts | To do |
 | 10 | About and Contact (Resend + MongoDB), Settings model | To do |
 | 11 | Proof (sourced Lighthouse figures), sitemap/RSS, GSAP motion pass, a11y audit | To do |
 
-Open items before or during slice 6:
-- Rotate the Atlas DB password (it was exposed in a chat); update Render env and `server/.env` together.
-- Measure the proxy hops (Vercel rewrite → Render) and set `TRUST_PROXY` before rate limiting relies on `req.ip`.
+Before slice 7: create a Cloudinary account; put `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` in `server/.env` and the Render env.
 
 ## Design rules (from the brief)
 

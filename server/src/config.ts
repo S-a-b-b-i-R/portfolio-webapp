@@ -14,8 +14,8 @@ export const config = {
   isProduction,
   port: intEnv("PORT", 4000, 1),
   mongoUri: process.env.MONGODB_URI ?? "",
-  // Proxy hops in front of the API (Vercel rewrite + host's proxy), so
-  // req.ip and req.protocol reflect the visitor. 0 = no proxy (local dev).
+  // Proxy hops Express trusts for req.ip. Keep 0: behind Vercel the hop
+  // count varies; rate limits use x-real-ip (middleware/rate-limit.ts).
   trustProxy: intEnv("TRUST_PROXY", 0, 0),
   // Origins allowed to send state-changing requests, for browsers that don't
   // send Sec-Fetch-Site. Same-origin requests are always allowed.

@@ -1,4 +1,7 @@
-import { rateLimit } from "express-rate-limit";
+import { isIP } from "node:net";
+
+import type { Request } from "express";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
 const MINUTE = 60_000;
 
@@ -15,9 +18,24 @@ const tooMany = (minutes: number) => ({
   error: `Too many failed attempts. Try again in ${minutes} minutes.`,
 });
 
-/** Per client IP. Needs TRUST_PROXY set right, or every visitor shares one IP. */
+/**
+ * The visitor's IP as Vercel reports it. Counting X-Forwarded-For hops doesn't
+ * work here: Vercel keeps client-sent entries and the number of entries the
+ * Vercel -> Render path adds varies, so a fixed TRUST_PROXY either trusts a
+ * spoofed entry or lumps visitors together. Vercel forwards x-real-ip to
+ * rewrite destinations instead. Without it (e.g. local dev) this falls back to
+ * req.ip; calling the API host directly could fake the header, which the
+ * global limiter below still caps.
+ */
+export function clientIp(req: Request) {
+  const real = req.get("x-real-ip")?.trim();
+  return real && isIP(real) ? real : (req.ip ?? "unknown");
+}
+
+/** Per client IP (IPv6 grouped by /56, as express-rate-limit does). */
 export const loginLimiterPerIp = rateLimit({
   ...common,
+  keyGenerator: (req) => ipKeyGenerator(clientIp(req)),
   windowMs: 15 * MINUTE,
   limit: 5,
   message: tooMany(15),

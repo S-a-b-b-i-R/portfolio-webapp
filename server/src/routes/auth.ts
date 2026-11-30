@@ -30,10 +30,9 @@ const sessionBody = (s: Pick<AdminSession, "email" | "csrfToken">) => ({
   csrfToken: s.csrfToken,
 });
 
-// Number of X-Forwarded-For entries (no addresses), logged to measure the
-// proxy hops in front of the API for TRUST_PROXY.
-const forwardedHops = (req: Request) =>
-  req.get("x-forwarded-for")?.split(",").length ?? 0;
+// Whether the rate limiter got the visitor's IP from Vercel (no address is
+// logged). "no" in production means every visitor shares one limit.
+const viaVercel = (req: Request) => (req.get("x-real-ip") ? "yes" : "no");
 
 authRouter.post(
   "/login",
@@ -53,9 +52,7 @@ authRouter.post(
 
     const adminId = await checkCredentials(email, password);
     if (!adminId) {
-      console.warn(
-        `Admin login failed (x-forwarded-for hops: ${forwardedHops(req)})`,
-      );
+      console.warn(`Admin login failed (x-real-ip: ${viaVercel(req)})`);
       res.status(401).json({ error: "Email or password is incorrect" });
       return;
     }
@@ -66,9 +63,7 @@ authRouter.post(
 
     const { token, expiresAt, csrfToken } = await createSession(adminId);
     setSessionCookie(res, token, expiresAt);
-    console.info(
-      `Admin signed in (x-forwarded-for hops: ${forwardedHops(req)})`,
-    );
+    console.info(`Admin signed in (x-real-ip: ${viaVercel(req)})`);
     res.json(sessionBody({ email: email.trim().toLowerCase(), csrfToken }));
   },
 );
