@@ -11,13 +11,7 @@ import { gsap, ScrollTrigger, useGSAP } from "~/lib/motion";
 /** Wide, motion-allowed screens: vertical scroll drives the sideways track. */
 const PINNED = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
 
-export function SelectedWork({
-  projects,
-  contactHref,
-}: {
-  projects: ProjectView[];
-  contactHref: string;
-}) {
+export function SelectedWork({ projects }: { projects: ProjectView[] }) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -119,12 +113,12 @@ export function SelectedWork({
           </Link>
           <p className="mt-6 text-muted">
             Want the details behind any of these?{" "}
-            <a
-              href={contactHref}
+            <Link
+              to="/contact"
               className="text-ink underline hover:text-accent"
             >
               Get in touch
-            </a>
+            </Link>
             .
           </p>
         </div>

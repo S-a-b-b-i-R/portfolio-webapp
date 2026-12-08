@@ -76,6 +76,19 @@ export const formatTime = (iso: string) =>
     minute: "2-digit",
   });
 
+/** GET /api/admin/messages: contact form submissions, newest first. */
+export type AdminMessage = {
+  _id: string;
+  name: string;
+  email: string;
+  message: string;
+  read: boolean;
+  /** The notification email: sent, failed, skipped (no Resend) or pending. */
+  emailStatus: "pending" | "sent" | "failed" | "skipped";
+  emailError?: string;
+  createdAt: string;
+};
+
 /** GET/POST /api/admin/deploy. */
 export type DeployStatus = {
   configured: boolean;
