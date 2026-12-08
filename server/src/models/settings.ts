@@ -1,6 +1,6 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-import { maxItems, text } from "./fields.ts";
+import { EMAIL, maxItems, text } from "./fields.ts";
 
 /** The one settings document. */
 export const SETTINGS_ID = "site";
@@ -8,8 +8,6 @@ export const SETTINGS_ID = "site";
 const HTTPS_URL = /^https:\/\/\S+$/;
 // A site path ("/resume.pdf", never protocol-relative "//x") or an https URL.
 const LINK = /^(?:\/(?!\/)\S*|https:\/\/\S+)$/;
-// Loose on purpose: the browser's type="email" check is the real gate.
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Availability text is only needed while open to work. `availability` is a
 // nested path (not a sub-schema), so `this` is the settings document.

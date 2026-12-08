@@ -42,6 +42,33 @@ export const loginLimiterPerIp = rateLimit({
 });
 
 /**
+ * Contact form, per client IP. Counts every request, not only failures:
+ * a flood of valid messages is the thing to stop. Through Vercel all
+ * visitors currently share one bucket (no x-real-ip; see clientIp), so this
+ * is also roughly a site-wide limit.
+ */
+export const contactLimiterPerIp = rateLimit({
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator(clientIp(req)),
+  windowMs: 10 * MINUTE,
+  limit: 5,
+  message: {
+    error: "Too many messages in a short time. Try again in 10 minutes.",
+  },
+});
+
+/** Contact form across all clients: a ceiling on stored messages per day. */
+export const contactLimiterGlobal = rateLimit({
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: () => "all",
+  windowMs: 24 * 60 * MINUTE,
+  limit: 50,
+  message: { error: "The contact form is closed for today. Try tomorrow." },
+});
+
+/**
  * Across all clients: caps guessing even if an attacker spreads requests over
  * many IPs or spoofs X-Forwarded-For by calling the API host directly.
  */
