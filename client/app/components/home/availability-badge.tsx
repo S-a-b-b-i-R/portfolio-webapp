@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import { site } from "~/content/site";
 
 /**
@@ -6,12 +8,10 @@ import { site } from "~/content/site";
  */
 export function AvailabilityBadge({
   short,
-  href,
   className = "",
 }: {
   /** e.g. "Open to roles from Jan 2027". At most 30 characters (the ring). */
   short: string;
-  href: string;
   className?: string;
 }) {
   const ring = `${short} · ${site.location.city} or remote · `;
@@ -21,8 +21,8 @@ export function AvailabilityBadge({
   const circumference = 2 * Math.PI * 80;
 
   return (
-    <a
-      href={href}
+    <Link
+      to="/contact"
       aria-label={`Get in touch. ${short}, ${site.location.city} or remote.`}
       className={`group relative grid aspect-square place-items-center overflow-hidden rounded-full text-ink ${className}`}
     >
@@ -58,6 +58,6 @@ export function AvailabilityBadge({
           />
         </svg>
       </span>
-    </a>
+    </Link>
   );
 }

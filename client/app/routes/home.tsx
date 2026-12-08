@@ -5,7 +5,7 @@ import { SelectedWork } from "~/components/home/selected-work";
 import { site } from "~/content/site";
 import { getSettings, listPosts, listProjects } from "~/lib/api.server";
 import { projectViews } from "~/lib/project-view.server";
-import { contactHref, roleInSentence } from "~/lib/settings";
+import { roleInSentence } from "~/lib/settings";
 
 // Build time only. Featured projects are fetched in full: the home page shows
 // their figures and a demo clip, not just the card fields. Then the three
@@ -43,9 +43,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <Hero settings={settings} />
-      {projects.length > 0 && (
-        <SelectedWork projects={projects} contactHref={contactHref(settings)} />
-      )}
+      {projects.length > 0 && <SelectedWork projects={projects} />}
       {posts.length > 0 && <LatestPosts posts={posts} />}
     </>
   );

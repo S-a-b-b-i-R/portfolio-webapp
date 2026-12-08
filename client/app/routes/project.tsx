@@ -1,28 +1,20 @@
-import { data, redirect } from "react-router";
+import { data, Link, redirect } from "react-router";
 
 import type { Route } from "./+types/project";
 import { Figures } from "~/components/figures";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { site } from "~/content/site";
-import { getProject, getSettings } from "~/lib/api.server";
+import { getProject } from "~/lib/api.server";
 import { renderMarkdown } from "~/lib/markdown.server";
 import { EMPTY_SLUG } from "~/lib/prerender";
-import { contactHref } from "~/lib/settings";
 
 // Runs at build time only: one prerendered page per published project.
 export async function loader({ params }: Route.LoaderArgs) {
   if (params.slug === EMPTY_SLUG) throw redirect("/projects");
-  const [project, settings] = await Promise.all([
-    getProject(params.slug),
-    getSettings(),
-  ]);
+  const project = await getProject(params.slug);
   if (!project) throw data(null, { status: 404 });
   const { body, media, ...rest } = project;
-  return {
-    project: rest,
-    html: renderMarkdown(body, media),
-    contactHref: contactHref(settings),
-  };
+  return { project: rest, html: renderMarkdown(body, media) };
 }
 
 // Only prerendered slugs have data. Any other slug reaches the SPA fallback,
@@ -51,7 +43,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function ProjectPage({ loaderData }: Route.ComponentProps) {
-  const { project, html, contactHref } = loaderData;
+  const { project, html } = loaderData;
 
   const facts = [
     { term: "Role", detail: project.role },
@@ -128,12 +120,12 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
           the code.
         </p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
-          <a
-            href={contactHref}
+          <Link
+            to="/contact"
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch
-          </a>
+          </Link>
           {project.links.map((l) => (
             <a
               key={l.href}

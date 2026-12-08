@@ -6,7 +6,7 @@ import { ReadingLine } from "~/components/motion/reading-line";
 import { about, formatMonth } from "~/content/about";
 import { site } from "~/content/site";
 import { getSettings } from "~/lib/api.server";
-import { contactHref, roleInSentence } from "~/lib/settings";
+import { roleInSentence } from "~/lib/settings";
 
 // Build time only.
 export async function loader() {
@@ -193,12 +193,12 @@ export default function About({ loaderData }: Route.ComponentProps) {
             : "I'm not looking for a new role right now, but I'm happy to talk about a project or an idea."}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a
-            href={contactHref(settings)}
+          <Link
+            to="/contact"
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch
-          </a>
+          </Link>
           {settings.resumeUrl && (
             <a
               href={settings.resumeUrl}

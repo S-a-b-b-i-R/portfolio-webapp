@@ -4,22 +4,17 @@ import type { Route } from "./+types/post";
 import { Arrow } from "~/components/arrow";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { site } from "~/content/site";
-import { getPost, getSettings, listPosts } from "~/lib/api.server";
+import { getPost, listPosts } from "~/lib/api.server";
 import { formatDay } from "~/lib/dates";
 import { renderMarkdown } from "~/lib/markdown.server";
 import { EMPTY_SLUG } from "~/lib/prerender";
-import { contactHref } from "~/lib/settings";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Runs at build time only: one prerendered page per published post.
 export async function loader({ params }: Route.LoaderArgs) {
   if (params.slug === EMPTY_SLUG) throw redirect("/blog");
-  const [post, all, settings] = await Promise.all([
-    getPost(params.slug),
-    listPosts(),
-    getSettings(),
-  ]);
+  const [post, all] = await Promise.all([getPost(params.slug), listPosts()]);
   if (!post) throw data(null, { status: 404 });
   const { body, media, ...rest } = post;
 
@@ -31,7 +26,6 @@ export async function loader({ params }: Route.LoaderArgs) {
   return {
     post: rest,
     html: renderMarkdown(body, media),
-    contactHref: contactHref(settings),
     // Worth showing only when it was edited a day or more after publishing.
     updated:
       Date.parse(post.updatedAt) - Date.parse(post.publishedAt) >= DAY_MS
@@ -69,7 +63,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function PostPage({ loaderData }: Route.ComponentProps) {
-  const { post, html, contactHref, updated, newer, older } = loaderData;
+  const { post, html, updated, newer, older } = loaderData;
 
   return (
     <article className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
@@ -150,12 +144,12 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
           </Link>
           <p className="text-muted">
             Questions or corrections?{" "}
-            <a
-              href={contactHref}
+            <Link
+              to="/contact"
               className="text-ink underline hover:text-accent"
             >
               Get in touch
-            </a>
+            </Link>
             .
           </p>
         </div>

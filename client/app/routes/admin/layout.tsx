@@ -43,6 +43,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
               {[
                 { to: "/admin/projects", label: "Projects" },
                 { to: "/admin/posts", label: "Posts" },
+                { to: "/admin/messages", label: "Messages" },
                 { to: "/admin/settings", label: "Settings" },
               ].map((item) => (
                 <NavLink

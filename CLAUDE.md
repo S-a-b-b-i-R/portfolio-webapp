@@ -75,8 +75,8 @@ After each slice, also update `C:\dev\PortfolioResearches.xlsx` (outside the rep
 | D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work" (the paper-to-ink section), project folders (PR #16) | Done |
 | D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline (PR #17) | Done |
 | 9 | Blog: model, admin CRUD, public list and posts, latest posts on home (PRs #19, #20) | Done |
-| 10a | Settings model + admin Settings page, About page | In progress |
-| 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox | To do |
+| 10a | Settings model + admin Settings page, About page (PR #21) | Done |
+| 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox (API: PRs #22, #23) | In progress |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |
 
 

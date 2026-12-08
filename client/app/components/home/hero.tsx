@@ -1,11 +1,11 @@
 import { useRef } from "react";
+import { Link } from "react-router";
 
 import { AvailabilityBadge } from "~/components/home/availability-badge";
 import { LocalTime } from "~/components/local-time";
 import { site } from "~/content/site";
 import type { SiteSettings } from "~/content/types";
 import { finishIntro, introPending } from "~/lib/intro";
-import { contactHref } from "~/lib/settings";
 import { gsap, SplitText, useGSAP } from "~/lib/motion";
 
 export function Hero({ settings }: { settings: SiteSettings }) {
@@ -129,7 +129,6 @@ export function Hero({ settings }: { settings: SiteSettings }) {
           {availability.open && availability.short && (
             <AvailabilityBadge
               short={availability.short}
-              href={contactHref(settings)}
               className="intro-badge w-full [grid-area:1/1]"
             />
           )}
@@ -145,12 +144,12 @@ export function Hero({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a
-            href={contactHref(settings)}
+          <Link
+            to="/contact"
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch
-          </a>
+          </Link>
           {settings.resumeUrl && (
             <a
               href={settings.resumeUrl}

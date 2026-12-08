@@ -24,6 +24,7 @@ export default {
         posts.map((p) => p.slug),
       ),
       "/about",
+      "/contact",
     ];
   },
 } satisfies Config;

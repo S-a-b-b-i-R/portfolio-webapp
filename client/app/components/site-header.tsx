@@ -3,12 +3,11 @@ import { Link, NavLink, useLocation } from "react-router";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { site } from "~/content/site";
 
-// Add Contact when its page ships (slice 10b). Linking to pages that don't
-// exist yet only 404s.
 const nav: { to: string; label: string }[] = [
   { to: "/projects", label: "Projects" },
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
