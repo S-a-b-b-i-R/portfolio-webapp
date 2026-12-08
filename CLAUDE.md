@@ -57,7 +57,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 
 Small slices, one PR each. Update the status here when a slice merges.
 
-After each slice, also update `C:\dev\PortfolioResearches.xlsx` (outside the repo; the owner's research on 22 portfolio sites): in the "Whats done" column (I), record per site what that slice shipped from it (slice and PR number) and what is still "Not yet". Touch only that column; check the file isn't open in Excel (`~$PortfolioResearches.xlsx`) before writing.
+After each slice, also update `D:\3D Model\PortfolioResearches.xlsx` (outside the repo; the owner's research on 22 portfolio sites): in the "Whats done" column (I), record per site what that slice shipped from it (slice and PR number) and what is still "Not yet". Touch only that column; check the file isn't open in Excel (`~$PortfolioResearches.xlsx`) before writing.
 
 | # | Slice | Status |
 |---|---|---|
@@ -76,7 +76,7 @@ After each slice, also update `C:\dev\PortfolioResearches.xlsx` (outside the rep
 | D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline (PR #17) | Done |
 | 9 | Blog: model, admin CRUD, public list and posts, latest posts on home (PRs #19, #20) | Done |
 | 10a | Settings model + admin Settings page, About page (PR #21) | Done |
-| 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox (API: PRs #22, #23) | In progress |
+| 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox (PRs #23, #24) | Done |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |
 
 
