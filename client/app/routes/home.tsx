@@ -3,39 +3,49 @@ import { Hero } from "~/components/home/hero";
 import { LatestPosts } from "~/components/home/latest-posts";
 import { SelectedWork } from "~/components/home/selected-work";
 import { site } from "~/content/site";
-import { listPosts, listProjects } from "~/lib/api.server";
+import { getSettings, listPosts, listProjects } from "~/lib/api.server";
 import { projectViews } from "~/lib/project-view.server";
+import { contactHref, roleInSentence } from "~/lib/settings";
 
 // Build time only. Featured projects are fetched in full: the home page shows
 // their figures and a demo clip, not just the card fields. Then the three
 // newest posts.
 export async function loader() {
-  const [all, posts] = await Promise.all([listProjects(), listPosts()]);
+  const [settings, all, posts] = await Promise.all([
+    getSettings(),
+    listProjects(),
+    listPosts(),
+  ]);
   const featured = all.filter((p) => p.featured);
   return {
+    settings,
     projects: await projectViews(featured),
     posts: posts.slice(0, 3),
   };
 }
 
-export function meta() {
-  const title = `${site.name}, full-stack engineer`;
+export function meta({ loaderData }: Route.MetaArgs) {
+  const { settings } = loaderData;
+  const { description } = settings;
+  const title = `${site.name}, ${roleInSentence(settings)}`;
   return [
     { title },
-    { name: "description", content: site.description },
+    { name: "description", content: description },
     { property: "og:title", content: title },
-    { property: "og:description", content: site.description },
+    { property: "og:description", content: description },
     { property: "og:type", content: "website" },
   ];
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { projects, posts } = loaderData;
+  const { settings, projects, posts } = loaderData;
 
   return (
     <>
-      <Hero />
-      {projects.length > 0 && <SelectedWork projects={projects} />}
+      <Hero settings={settings} />
+      {projects.length > 0 && (
+        <SelectedWork projects={projects} contactHref={contactHref(settings)} />
+      )}
       {posts.length > 0 && <LatestPosts posts={posts} />}
     </>
   );

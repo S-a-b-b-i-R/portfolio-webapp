@@ -4,17 +4,25 @@ import type { Route } from "./+types/project";
 import { Figures } from "~/components/figures";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { site } from "~/content/site";
-import { getProject } from "~/lib/api.server";
+import { getProject, getSettings } from "~/lib/api.server";
 import { renderMarkdown } from "~/lib/markdown.server";
 import { EMPTY_SLUG } from "~/lib/prerender";
+import { contactHref } from "~/lib/settings";
 
 // Runs at build time only: one prerendered page per published project.
 export async function loader({ params }: Route.LoaderArgs) {
   if (params.slug === EMPTY_SLUG) throw redirect("/projects");
-  const project = await getProject(params.slug);
+  const [project, settings] = await Promise.all([
+    getProject(params.slug),
+    getSettings(),
+  ]);
   if (!project) throw data(null, { status: 404 });
   const { body, media, ...rest } = project;
-  return { project: rest, html: renderMarkdown(body, media) };
+  return {
+    project: rest,
+    html: renderMarkdown(body, media),
+    contactHref: contactHref(settings),
+  };
 }
 
 // Only prerendered slugs have data. Any other slug reaches the SPA fallback,
@@ -43,7 +51,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function ProjectPage({ loaderData }: Route.ComponentProps) {
-  const { project, html } = loaderData;
+  const { project, html, contactHref } = loaderData;
 
   const facts = [
     { term: "Role", detail: project.role },
@@ -121,7 +129,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
         </p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
           <a
-            href={site.contact.href}
+            href={contactHref}
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch

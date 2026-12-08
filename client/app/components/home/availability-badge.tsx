@@ -1,12 +1,20 @@
 import { site } from "~/content/site";
 
-const RING = `${site.availability.short} · ${site.location.city} or remote · `;
-
 /**
  * A slowly rotating ring of text around an arrow, linking to contact. The
  * ring is decoration (its words are also the link's accessible name).
  */
-export function AvailabilityBadge({ className = "" }: { className?: string }) {
+export function AvailabilityBadge({
+  short,
+  href,
+  className = "",
+}: {
+  /** e.g. "Open to roles from Jan 2027". At most 30 characters (the ring). */
+  short: string;
+  href: string;
+  className?: string;
+}) {
+  const ring = `${short} · ${site.location.city} or remote · `;
   // Circumference of r=80 in a 200-unit box (units sized so the ring text
   // computes to 14px; the badge scales it); textLength stretches the
   // spacing so the ring closes exactly.
@@ -14,8 +22,8 @@ export function AvailabilityBadge({ className = "" }: { className?: string }) {
 
   return (
     <a
-      href={site.contact.href}
-      aria-label={`Get in touch. ${site.availability.short}, ${site.location.city} or remote.`}
+      href={href}
+      aria-label={`Get in touch. ${short}, ${site.location.city} or remote.`}
       className={`group relative grid aspect-square place-items-center overflow-hidden rounded-full text-ink ${className}`}
     >
       <svg
@@ -34,7 +42,7 @@ export function AvailabilityBadge({ className = "" }: { className?: string }) {
           textLength={circumference}
           lengthAdjust="spacing"
         >
-          <textPath href="#badge-ring">{RING}</textPath>
+          <textPath href="#badge-ring">{ring}</textPath>
         </text>
       </svg>
       <span className="grid size-[44%] place-items-center rounded-full bg-accent text-paper transition-transform duration-500 ease-out motion-safe:group-hover:scale-110">

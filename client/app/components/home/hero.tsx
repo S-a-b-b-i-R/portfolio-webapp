@@ -3,10 +3,13 @@ import { useRef } from "react";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
 import { LocalTime } from "~/components/local-time";
 import { site } from "~/content/site";
+import type { SiteSettings } from "~/content/types";
 import { finishIntro, introPending } from "~/lib/intro";
+import { contactHref } from "~/lib/settings";
 import { gsap, SplitText, useGSAP } from "~/lib/motion";
 
-export function Hero() {
+export function Hero({ settings }: { settings: SiteSettings }) {
+  const { availability } = settings;
   const root = useRef<HTMLElement>(null);
 
   // The intro: the counter runs 000→100 while the name sets in letter by
@@ -67,7 +70,7 @@ export function Hero() {
   );
 
   const strip = [
-    { term: "Role", detail: site.title },
+    { term: "Role", detail: settings.title },
     {
       term: "Based in",
       detail: `${site.location.city}, ${site.location.country}`,
@@ -82,13 +85,13 @@ export function Hero() {
     },
     {
       term: "Status",
-      detail: site.availability.open ? (
+      detail: availability.open ? (
         <span className="inline-flex items-baseline gap-2">
           <span
             aria-hidden="true"
             className="relative top-[-0.1em] inline-block size-1.5 shrink-0 rounded-full bg-accent"
           />
-          {site.availability.short}
+          {availability.short}
         </span>
       ) : (
         "Not looking right now"
@@ -123,36 +126,42 @@ export function Hero() {
               000
             </span>
           </p>
-          {site.availability.open && (
-            <AvailabilityBadge className="intro-badge w-full [grid-area:1/1]" />
+          {availability.open && availability.short && (
+            <AvailabilityBadge
+              short={availability.short}
+              href={contactHref(settings)}
+              className="intro-badge w-full [grid-area:1/1]"
+            />
           )}
         </div>
       </div>
 
       <div className="mt-10 grid items-end gap-x-12 gap-y-8 pb-20 sm:mt-14 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="max-w-2xl">
-          <p className="text-lead">{site.role}</p>
-          {site.availability.open && (
-            <p className="mt-4 text-muted">{site.availability.text}</p>
+          <p className="text-lead">{settings.role}</p>
+          {availability.open && availability.text && (
+            <p className="mt-4 text-muted">{availability.text}</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <a
-            href={site.contact.href}
+            href={contactHref(settings)}
             className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
           >
             Get in touch
           </a>
-          <a
-            href={site.resume.href}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
-          >
-            Resume
-            <span className="meta opacity-70">PDF</span>
-          </a>
+          {settings.resumeUrl && (
+            <a
+              href={settings.resumeUrl}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
+            >
+              Resume
+              <span className="meta opacity-70">PDF</span>
+            </a>
+          )}
           <ul className="flex gap-6">
-            {site.profiles.map((p) => (
+            {settings.profiles.map((p) => (
               <li key={p.href}>
                 <a
                   href={p.href}

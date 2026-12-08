@@ -13,6 +13,7 @@ export default [
     route("projects/:slug", "routes/project.tsx"),
     route("blog", "routes/blog.tsx"),
     route("blog/:slug", "routes/post.tsx"),
+    route("about", "routes/about.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
   // Admin: client-only (clientLoader/clientAction), served by the SPA fallback.
@@ -23,5 +24,6 @@ export default [
     route("projects/:id", "routes/admin/project-edit.tsx"),
     route("posts", "routes/admin/posts.tsx"),
     route("posts/:id", "routes/admin/post-edit.tsx"),
+    route("settings", "routes/admin/settings.tsx"),
   ]),
 ] satisfies RouteConfig;

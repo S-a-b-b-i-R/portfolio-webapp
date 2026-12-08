@@ -57,6 +57,27 @@ export type ProjectCard = Pick<
   "slug" | "title" | "summary" | "status" | "stack" | "featured" | "thumbnail"
 > & { order: number; publishedAt: string };
 
+/** `GET /api/settings`: site-wide details, edited in the admin. */
+export type SiteSettings = {
+  /** Short role for the metadata strip. */
+  title: string;
+  /** One sentence under the name in the home hero. */
+  role: string;
+  /** Meta description of the home page. */
+  description: string;
+  availability: {
+    open: boolean;
+    /** Badge and metadata strip. Only set while open. */
+    short?: string;
+    /** Full sentence under the hero role. Only set while open. */
+    text?: string;
+  };
+  /** Site path or https URL. */
+  resumeUrl?: string;
+  email: string;
+  profiles: { label: string; href: string }[];
+};
+
 /** `GET /api/posts` items (published only), newest first. */
 export type PostCard = {
   slug: string;
