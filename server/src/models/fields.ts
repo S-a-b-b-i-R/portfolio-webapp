@@ -2,6 +2,9 @@
 import { Schema } from "mongoose";
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Loose on purpose (one @, a dot in the domain, no spaces): the browser's
+// type="email" check is the friendlier gate.
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Site-relative paths ("/x", never protocol-relative "//x") or Cloudinary.
 export const ASSET_URL = /^(?:\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/;
 

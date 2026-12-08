@@ -49,6 +49,15 @@ export const config = {
     apiKey: process.env.CLOUDINARY_API_KEY?.trim() ?? "",
     apiSecret: process.env.CLOUDINARY_API_SECRET?.trim() ?? "",
   },
+  // Contact form email (Resend). Without a key or recipient, messages are
+  // only saved to MongoDB. Free plan without a domain: send from
+  // onboarding@resend.dev, and only to the Resend account's own address.
+  resend: {
+    apiKey: process.env.RESEND_API_KEY?.trim() ?? "",
+    to: process.env.CONTACT_TO?.trim() ?? "",
+    from:
+      process.env.CONTACT_FROM?.trim() || "Portfolio <onboarding@resend.dev>",
+  },
 };
 
 export function requireMongoUri() {
