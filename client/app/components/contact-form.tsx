@@ -13,8 +13,11 @@ type State =
 
 const LIMITS = { name: 100, email: 254, message: 5000 } as const;
 
+// A full box (border-muted is over 3:1 against paper in both themes).
+// Focus replaces the global offset outline with the field's own border in
+// the accent, thickened to 2px by an inset ring, so it hugs the box.
 const control =
-  "mt-2 block w-full rounded-none border-0 border-b border-muted bg-transparent px-0 py-2.5 text-lg aria-invalid:border-accent";
+  "mt-2 block w-full rounded-md border border-muted bg-paper px-3.5 py-2.5 text-lg transition-colors hover:border-ink focus-visible:border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-inset aria-invalid:border-accent";
 
 /**
  * Posts to /api/contact (same origin: the static host forwards /api). The
