@@ -17,7 +17,7 @@ type FieldProps = {
   onChange: (value: string) => void;
   error?: string;
   hint?: string;
-  type?: "text" | "url" | "number";
+  type?: "text" | "url" | "number" | "email";
   rows?: number;
   mono?: boolean;
   required?: boolean;

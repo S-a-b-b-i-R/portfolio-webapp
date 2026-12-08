@@ -23,6 +23,7 @@ export default {
         "/blog",
         posts.map((p) => p.slug),
       ),
+      "/about",
     ];
   },
 } satisfies Config;

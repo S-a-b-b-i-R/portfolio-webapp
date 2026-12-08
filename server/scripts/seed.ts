@@ -1,12 +1,16 @@
-// Imports the local case studies (client/app/content/projects) into MongoDB.
-// By default only inserts projects that don't exist yet, so edits made in the
-// admin are never overwritten. `npm run seed -- --force` replaces the content
-// of existing projects from the local files (keeps their publish state).
+// Imports the local case studies (client/app/content/projects) and the
+// initial site settings (client/app/content/settings.ts) into MongoDB.
+// By default only inserts what doesn't exist yet, so edits made in the admin
+// are never overwritten. `npm run seed -- --force` replaces the content of
+// existing projects from the local files (keeps their publish state); it
+// never touches existing settings.
 import { readFile } from "node:fs/promises";
 
 import { projectMeta } from "../../client/app/content/projects/meta.ts";
+import { initialSettings } from "../../client/app/content/settings.ts";
 import { connectDb, disconnectDb } from "../src/db.ts";
 import { Project } from "../src/models/project.ts";
+import { Settings, SETTINGS_ID } from "../src/models/settings.ts";
 
 const force = process.argv.includes("--force");
 
@@ -34,6 +38,13 @@ try {
         `skipped ${meta.slug}: already exists (use --force to replace)`,
       );
     }
+  }
+
+  if (await Settings.exists({ _id: SETTINGS_ID })) {
+    console.log("skipped settings: already exist (edit them in the admin)");
+  } else {
+    await Settings.create({ _id: SETTINGS_ID, ...initialSettings });
+    console.log("created settings");
   }
 } finally {
   await disconnectDb();

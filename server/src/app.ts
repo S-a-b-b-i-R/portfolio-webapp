@@ -9,6 +9,7 @@ import { adminRouter } from "./routes/admin.ts";
 import { authRouter } from "./routes/auth.ts";
 import { postsRouter } from "./routes/posts.ts";
 import { projectsRouter } from "./routes/projects.ts";
+import { settingsRouter } from "./routes/settings.ts";
 
 export function createApp() {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp() {
   app.use("/api", sameOriginOnly);
   app.use("/api/projects", projectsRouter);
   app.use("/api/posts", postsRouter);
+  app.use("/api/settings", settingsRouter);
 
   // Per-user responses: never cached by the browser or a proxy.
   app.use(["/api/auth", "/api/admin"], (_req, res, next) => {

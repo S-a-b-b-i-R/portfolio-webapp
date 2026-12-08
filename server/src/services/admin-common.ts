@@ -1,10 +1,5 @@
-// Shared by the admin content services (projects, posts).
-import {
-  mongo,
-  trusted,
-  Error as MongooseError,
-  type Document,
-} from "mongoose";
+// Shared by the admin services (projects, posts, settings).
+import { mongo, trusted, Error as MongooseError } from "mongoose";
 
 import {
   cloudinaryConfigured,
@@ -73,8 +68,14 @@ function fieldMessage(
   }
 }
 
-/** Saves, turning validation and duplicate-slug errors into InputErrors. */
-export async function saveOrThrow(doc: Document, slugTaken: string) {
+/**
+ * Saves, turning validation and duplicate-slug errors into InputErrors.
+ * slugTaken: the message for a slug another document already uses.
+ */
+export async function saveOrThrow(
+  doc: { save(): Promise<unknown> },
+  slugTaken = "Already in use",
+) {
   try {
     await doc.save();
   } catch (err) {

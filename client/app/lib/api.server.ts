@@ -6,6 +6,7 @@ import type {
   ProjectCard,
   PublicPost,
   PublicProject,
+  SiteSettings,
 } from "../content/types";
 
 const ATTEMPTS = 3;
@@ -53,6 +54,16 @@ async function apiGet<T>(path: string): Promise<T> {
   throw new Error(`API unreachable at ${url} (BUILD_API_URL)`, {
     cause: lastError,
   });
+}
+
+let settings: Promise<SiteSettings> | undefined;
+
+/** Site-wide details from the admin's Settings. Fetched once per build. */
+export function getSettings() {
+  settings ??= apiGet<{ settings: SiteSettings }>("/settings").then(
+    (r) => r.settings,
+  );
+  return settings;
 }
 
 let projectList: Promise<ProjectCard[]> | undefined;

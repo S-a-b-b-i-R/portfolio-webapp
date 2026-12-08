@@ -5,14 +5,19 @@ import { AutoplayVideo } from "~/components/autoplay-video";
 import { Arrow } from "~/components/arrow";
 import { Figures } from "~/components/figures";
 import { ProjectFolder } from "~/components/project-folder";
-import { site } from "~/content/site";
 import type { ProjectView } from "~/lib/project-view";
 import { gsap, ScrollTrigger, useGSAP } from "~/lib/motion";
 
 /** Wide, motion-allowed screens: vertical scroll drives the sideways track. */
 const PINNED = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
 
-export function SelectedWork({ projects }: { projects: ProjectView[] }) {
+export function SelectedWork({
+  projects,
+  contactHref,
+}: {
+  projects: ProjectView[];
+  contactHref: string;
+}) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -115,7 +120,7 @@ export function SelectedWork({ projects }: { projects: ProjectView[] }) {
           <p className="mt-6 text-muted">
             Want the details behind any of these?{" "}
             <a
-              href={site.contact.href}
+              href={contactHref}
               className="text-ink underline hover:text-accent"
             >
               Get in touch

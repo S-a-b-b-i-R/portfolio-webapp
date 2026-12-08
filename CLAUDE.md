@@ -34,6 +34,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - Public pages read content from the API at build time via `app/lib/api.server.ts` (`BUILD_API_URL`; defaults to `http://localhost:4000` locally, may be set in `client/.env`). Run the server for `npm run dev`/`build`, or point `BUILD_API_URL` at the deployed API.
 - `app/content/projects/` is only the seed source: metadata in `<slug>.ts` (registered in `meta.ts`, which must stay free of Vite-only imports because the server seed imports it), body in `<slug>.md`. `npm run seed` in `server/` inserts missing projects into MongoDB; `-- --force` overwrites existing content (never run it after admin edits you want to keep).
 - Home intro: `lib/intro.ts` (`INTRO_SCRIPT` in `<head>` marks `<html data-intro>` on the first home visit per session, motion allowed; it releases itself after 2.5 s if the app never hydrates). Selected work (`components/home/selected-work.tsx`) pins and scrolls sideways only at `min-width: 64rem` with motion allowed; otherwise it is a vertical list.
+- Site-wide details that change (role, availability, résumé link, email, profiles) are the `Settings` document (`_id: "site"`), edited at `/admin/settings` and read at build time with `getSettings()`; saving a change rebuilds the site. `content/site.ts` keeps only fixed details (name, location). `content/settings.ts` is the seed source (`npm run seed` creates the document if missing). About page copy lives in `content/about.ts`.
 - Public routes use `loader` (runs only at build time). Admin routes must use `clientLoader`/`clientAction` only: with `ssr: false`, a `loader` on a non-prerendered route fails the build.
 - New public routes must be added to the `prerender` function in `react-router.config.ts` (project and post slugs come from the API). Every route with a `loader` needs at least one prerendered path, so an empty list prerenders the placeholder slug from `lib/prerender.ts` (`/blog/_empty`), whose loader redirects to the list.
 
@@ -73,8 +74,9 @@ After each slice, also update `C:\dev\PortfolioResearches.xlsx` (outside the rep
 | D1 | Design system: light/dark tokens + toggle (no flash), type scale, mono metadata layer, GSAP setup and motion utilities (PR #15) | Done |
 | D2 | Home redesign: intro counter, hero name reveal + metadata strip + badge, pinned horizontal "Selected work" (the paper-to-ink section), project folders (PR #16) | Done |
 | D3 | Projects index and case study redesign: folders, scroll-drawn rules and timeline (PR #17) | Done |
-| 9 | Blog: model, admin CRUD, public list and posts | In progress |
-| 10 | About and Contact (Resend + MongoDB), Settings model | To do |
+| 9 | Blog: model, admin CRUD, public list and posts, latest posts on home (PRs #19, #20) | Done |
+| 10a | Settings model + admin Settings page, About page | In progress |
+| 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox | To do |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |
 
 
