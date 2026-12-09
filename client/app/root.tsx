@@ -12,6 +12,7 @@ import displayFont from "@fontsource/instrument-serif/files/instrument-serif-lat
 import bodyFont from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
 
 import type { Route } from "./+types/root";
+import { NotFound } from "./components/not-found";
 import { SiteShell } from "./components/site-shell";
 import { site } from "./content/site";
 import { INTRO_SCRIPT } from "./lib/intro";
@@ -20,14 +21,22 @@ import "./app.css";
 
 // Preload the two faces every page uses so text paints in its final font
 // sooner (largest paint on text-led pages waits on them).
-export const links: Route.LinksFunction = () =>
-  [displayFont, bodyFont].map((href) => ({
+export const links: Route.LinksFunction = () => [
+  ...[displayFont, bodyFont].map((href) => ({
     rel: "preload",
     href,
     as: "font",
     type: "font/woff2",
-    crossOrigin: "anonymous",
-  }));
+    crossOrigin: "anonymous" as const,
+  })),
+  // Feed autodiscovery (routes/rss.ts).
+  {
+    rel: "alternate",
+    type: "application/rss+xml",
+    title: `Blog · ${site.name}`,
+    href: "/rss.xml",
+  },
+];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -86,8 +95,15 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "Page not found" : `Error ${error.status}`;
-    details = error.status === 404 ? "" : error.statusText || details;
+    if (error.status === 404) {
+      return (
+        <SiteShell>
+          <NotFound />
+        </SiteShell>
+      );
+    }
+    message = `Error ${error.status}`;
+    details = error.statusText || details;
   } else if (import.meta.env.DEV && error instanceof Error) {
     details = error.message;
     stack = error.stack;

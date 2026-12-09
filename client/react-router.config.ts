@@ -25,6 +25,8 @@ export default {
       ),
       "/about",
       "/contact",
+      "/sitemap.xml",
+      "/rss.xml",
     ];
   },
 } satisfies Config;

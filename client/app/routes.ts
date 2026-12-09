@@ -17,6 +17,9 @@ export default [
     route("contact", "routes/contact.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
+  // Static XML files, prerendered (lib/feeds.server.ts).
+  route("sitemap.xml", "routes/sitemap.ts"),
+  route("rss.xml", "routes/rss.ts"),
   // Admin: client-only (clientLoader/clientAction), served by the SPA fallback.
   route("admin/login", "routes/admin/login.tsx"),
   route("admin", "routes/admin/layout.tsx", [
