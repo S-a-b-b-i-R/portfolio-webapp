@@ -1,0 +1,162 @@
+{
+  "measuredAt": "2026-12-09T17:32:00.151Z",
+  "version": "13.7.0",
+  "runsPerPage": 3,
+  "base": "https://sabbir-ahmed-dev.vercel.app",
+  "runs": [
+    {
+      "path": "/",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-home.html"
+    },
+    {
+      "path": "/projects",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-projects.html"
+    },
+    {
+      "path": "/projects/plantflow",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-projects-plantflow.html"
+    },
+    {
+      "path": "/blog",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-blog.html"
+    },
+    {
+      "path": "/blog/how-i-work-with-ai",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-blog-how-i-work-with-ai.html"
+    },
+    {
+      "path": "/about",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-about.html"
+    },
+    {
+      "path": "/contact",
+      "form": "mobile",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/mobile-contact.html"
+    },
+    {
+      "path": "/",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-home.html"
+    },
+    {
+      "path": "/projects",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-projects.html"
+    },
+    {
+      "path": "/projects/plantflow",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-projects-plantflow.html"
+    },
+    {
+      "path": "/blog",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-blog.html"
+    },
+    {
+      "path": "/blog/how-i-work-with-ai",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-blog-how-i-work-with-ai.html"
+    },
+    {
+      "path": "/about",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-about.html"
+    },
+    {
+      "path": "/contact",
+      "form": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "report": "/lighthouse/2026-12-09/desktop-contact.html"
+    }
+  ]
+}

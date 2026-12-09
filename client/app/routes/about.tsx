@@ -2,19 +2,21 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/about";
 import { ContributionGraph } from "~/components/contribution-graph";
+import { LighthouseProof } from "~/components/lighthouse-proof";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { about, formatMonth } from "~/content/about";
 import { site } from "~/content/site";
 import { getSettings } from "~/lib/api.server";
 import { getContributions, githubLogin } from "~/lib/github.server";
+import { getProof } from "~/lib/proof.server";
 import { roleInSentence } from "~/lib/settings";
 
 // Build time only. The graph is null if GitHub can't be reached.
 export async function loader() {
   const settings = await getSettings();
   const github = await getContributions(githubLogin(settings.profiles));
-  return { settings, github };
+  return { settings, github, proof: getProof() };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -161,6 +163,18 @@ export default function About({ loaderData }: Route.ComponentProps) {
           </div>
         </Block>
       )}
+
+      <Block id="colophon" title="Colophon">
+        <p className={prose}>
+          This site is prerendered with React Router and served by Vercel; its
+          API is Express and MongoDB on Render. Every public page is measured
+          with Lighthouse. Below is the lowest score in each category across all
+          of them, on a mobile profile, each linked to its full report.
+        </p>
+        <div className="mt-10">
+          <LighthouseProof proof={loaderData.proof} />
+        </div>
+      </Block>
 
       <Block id="education" title="Education">
         <p className="font-display text-title text-muted">
