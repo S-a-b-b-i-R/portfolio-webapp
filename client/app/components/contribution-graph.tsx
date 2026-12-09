@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState } from "react";
 
 import type { Contributions } from "~/lib/github.server";
-import { gsap, MOTION_OK, useGSAP } from "~/lib/motion";
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "~/lib/motion";
 
 // A year of GitHub contributions as a small isometric city: one block per
 // day, taller for busier days. Plain SVG drawn at build time (no 3D library,
@@ -119,8 +119,13 @@ export function ContributionGraph({ data }: { data: Contributions }) {
       y: col * U.y + row * V.y,
     };
   });
-  // Paint back to front: back weekdays first, then left to right.
-  const painted = [...days].sort((p, q) => q.row - p.row || p.col - q.col);
+  // Painted one week column at a time, left to right, back weekday first.
+  // That is a valid back-to-front order: a block only ever overlaps blocks
+  // in its own column or the next one (U.x + V.x is wider than a block).
+  // Columns are also what the build-up animates: 53 groups, not 368 blocks.
+  const columns: (typeof days)[] = [];
+  for (const d of days) (columns[d.col] ??= []).push(d);
+  for (const c of columns) c.sort((p, q) => q.row - p.row);
 
   // Month labels along the front edge, under the first week of each month.
   const months: { x: number; y: number; label: string }[] = [];
@@ -149,25 +154,24 @@ export function ContributionGraph({ data }: { data: Contributions }) {
     Math.max(...months.map((m) => m.y), ...days.map((d) => d.y + A.y)) + 3;
   if (months.length && months.at(-1)!.x + 22 > maxX) months.pop();
 
+  // The build-up is only created when the city comes into view: hiding
+  // every column at load made GSAP measure each one while the page was still
+  // starting (seconds of blocking time on a phone). Hiding and the first
+  // frame of the drop happen together, so nothing flashes.
   useGSAP(
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
-        const blocks =
-          svgRef.current!.querySelectorAll<SVGUseElement>("[data-i]");
-        gsap.from(blocks, {
-          y: -28,
-          opacity: 0,
-          duration: 0.7,
-          // Week by week, front weekdays a touch after the back ones.
-          stagger: (_, el: SVGUseElement) => {
-            const d = days[Number(el.dataset.i)]!;
-            return d.col * 0.022 + (6 - d.row) * 0.012;
-          },
-          scrollTrigger: {
-            trigger: svgRef.current,
-            start: "top 85%",
-            once: true,
-          },
+        ScrollTrigger.create({
+          trigger: svgRef.current,
+          start: "top 85%",
+          once: true,
+          onEnter: () =>
+            gsap.from(svgRef.current!.querySelectorAll("[data-col]"), {
+              y: -28,
+              opacity: 0,
+              duration: 0.7,
+              stagger: 0.022,
+            }),
         });
       });
     },
@@ -246,37 +250,41 @@ export function ContributionGraph({ data }: { data: Contributions }) {
           </text>
         ))}
 
-        {painted.map((d) =>
-          d.i === active ? (
-            // Drawn in its own place in the painting order, so blocks in
-            // front still cover it. The hidden copy keeps the hit area where
-            // the pointer is, so the lift never makes the pick jump.
-            <Fragment key={d.i}>
-              <use
-                href={`#${PICKED}${d.level}`}
-                x={d.x}
-                y={d.y - LIFT}
-                pointerEvents="none"
-              />
-              <use
-                href={`#${ID}${d.level}`}
-                x={d.x}
-                y={d.y}
-                data-i={d.i}
-                visibility="hidden"
-                pointerEvents="all"
-              />
-            </Fragment>
-          ) : (
-            <use
-              key={d.i}
-              href={`#${ID}${d.level}`}
-              x={d.x}
-              y={d.y}
-              data-i={d.i}
-            />
-          ),
-        )}
+        {columns.map((column, c) => (
+          <g key={c} data-col={c}>
+            {column.map((d) =>
+              d.i === active ? (
+                // Drawn in its own place in the painting order, so blocks in
+                // front still cover it. The hidden copy keeps the hit area where
+                // the pointer is, so the lift never makes the pick jump.
+                <Fragment key={d.i}>
+                  <use
+                    href={`#${PICKED}${d.level}`}
+                    x={d.x}
+                    y={d.y - LIFT}
+                    pointerEvents="none"
+                  />
+                  <use
+                    href={`#${ID}${d.level}`}
+                    x={d.x}
+                    y={d.y}
+                    data-i={d.i}
+                    visibility="hidden"
+                    pointerEvents="all"
+                  />
+                </Fragment>
+              ) : (
+                <use
+                  key={d.i}
+                  href={`#${ID}${d.level}`}
+                  x={d.x}
+                  y={d.y}
+                  data-i={d.i}
+                />
+              ),
+            )}
+          </g>
+        ))}
       </svg>
 
       <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
