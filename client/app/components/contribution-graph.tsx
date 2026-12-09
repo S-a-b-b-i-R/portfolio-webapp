@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 
 import type { Contributions } from "~/lib/github.server";
 import { gsap, MOTION_OK, useGSAP } from "~/lib/motion";
@@ -8,7 +8,8 @@ import { gsap, MOTION_OK, useGSAP } from "~/lib/motion";
 // DESIGN-BRIEF.md). Weeks run left to right, weekdays recede to the back.
 // The city builds up week by week the first time it scrolls into view; under
 // reduced motion or without JavaScript it is simply there. Hover, tap or the
-// arrow keys pick a day; the readout below names it.
+// arrow keys pick a day: it rises a little in place with a light cap, and the
+// readout below names it.
 
 // One step to the next week (right, slightly forward) and to the next
 // weekday (right and back), in SVG units.
@@ -16,7 +17,7 @@ const U = { x: 11, y: 2 };
 const V = { x: 6.5, y: -6 };
 const FOOT = 0.78; // block footprint as a share of the step
 const HEIGHTS = [2, 12, 22, 34, 48]; // by GitHub's quartile level
-const LIFT = 6; // the picked block rises this much
+const LIFT = 3; // the picked block rises this much
 
 const A = { x: U.x * FOOT, y: U.y * FOOT };
 const B = { x: V.x * FOOT, y: V.y * FOOT };
@@ -32,6 +33,7 @@ const TOP = [
 
 const DAY_MS = 86_400_000;
 const ID = "gh-block-";
+const PICKED = "gh-picked-";
 
 type Pt = { x: number; y: number };
 const path = (pts: Pt[]) =>
@@ -50,7 +52,18 @@ function faces(h: number) {
 }
 
 /** A block in one colour; its side faces are darker mixes of it. */
-function Block({ id, h, color }: { id?: string; h: number; color: string }) {
+function Block({
+  id,
+  h,
+  color,
+  cap,
+}: {
+  id: string;
+  h: number;
+  color: string;
+  /** A different top colour, outlined (the picked day). */
+  cap?: string;
+}) {
   const f = faces(h);
   return (
     <g id={id} style={{ "--c": color } as React.CSSProperties}>
@@ -62,7 +75,15 @@ function Block({ id, h, color }: { id?: string; h: number; color: string }) {
         d={f.side}
         className="fill-[color-mix(in_oklab,var(--c),black_30%)]"
       />
-      <path d={f.top} className="fill-[var(--c)]" />
+      {cap ? (
+        <path
+          d={f.top}
+          style={{ fill: cap }}
+          className="stroke-accent stroke-[0.6]"
+        />
+      ) : (
+        <path d={f.top} className="fill-[var(--c)]" />
+      )}
     </g>
   );
 }
@@ -185,7 +206,9 @@ export function ContributionGraph({ data }: { data: Contributions }) {
       <svg
         ref={svgRef}
         viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`}
-        className="h-auto w-full touch-manipulation overflow-visible focus-visible:outline-offset-8"
+        // The focus ring only for keyboard focus: a click or tap also focuses
+        // the city (so the arrow keys work) but must not outline it.
+        className="h-auto w-full touch-manipulation overflow-visible outline-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent focus-visible:outline-solid"
         role="group"
         aria-label={`GitHub contribution city: ${summary}. Arrow keys move between days.`}
         tabIndex={0}
@@ -198,6 +221,16 @@ export function ContributionGraph({ data }: { data: Contributions }) {
         <defs>
           {HEIGHTS.map((h, level) => (
             <Block key={level} id={`${ID}${level}`} h={h} color={TOP[level]!} />
+          ))}
+          {/* Picked: clay body with a light cap, the same in both themes. */}
+          {HEIGHTS.map((h, level) => (
+            <Block
+              key={level}
+              id={`${PICKED}${level}`}
+              h={h}
+              color="var(--color-accent)"
+              cap="var(--light-paper)"
+            />
           ))}
         </defs>
 
@@ -213,24 +246,36 @@ export function ContributionGraph({ data }: { data: Contributions }) {
           </text>
         ))}
 
-        {painted.map((d) => (
-          <use
-            key={d.i}
-            href={`#${ID}${d.level}`}
-            x={d.x}
-            y={d.y}
-            data-i={d.i}
-          />
-        ))}
-
-        {/* The picked day: lifted out of the city, in ink. */}
-        {picked && (
-          <g
-            transform={`translate(${picked.x} ${picked.y - LIFT})`}
-            className="pointer-events-none"
-          >
-            <Block h={HEIGHTS[picked.level]!} color="var(--color-ink)" />
-          </g>
+        {painted.map((d) =>
+          d.i === active ? (
+            // Drawn in its own place in the painting order, so blocks in
+            // front still cover it. The hidden copy keeps the hit area where
+            // the pointer is, so the lift never makes the pick jump.
+            <Fragment key={d.i}>
+              <use
+                href={`#${PICKED}${d.level}`}
+                x={d.x}
+                y={d.y - LIFT}
+                pointerEvents="none"
+              />
+              <use
+                href={`#${ID}${d.level}`}
+                x={d.x}
+                y={d.y}
+                data-i={d.i}
+                visibility="hidden"
+                pointerEvents="all"
+              />
+            </Fragment>
+          ) : (
+            <use
+              key={d.i}
+              href={`#${ID}${d.level}`}
+              x={d.x}
+              y={d.y}
+              data-i={d.i}
+            />
+          ),
         )}
       </svg>
 

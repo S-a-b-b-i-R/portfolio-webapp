@@ -155,7 +155,10 @@ export default function About({ loaderData }: Route.ComponentProps) {
 
       {loaderData.github && (
         <Block id="github" title="On GitHub">
-          <ContributionGraph data={loaderData.github} />
+          {/* Full section width, centred on the page, not in the indent. */}
+          <div className="lg:-ml-48">
+            <ContributionGraph data={loaderData.github} />
+          </div>
         </Block>
       )}
 
