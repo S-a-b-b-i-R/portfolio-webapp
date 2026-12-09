@@ -98,3 +98,29 @@ export type PublicPost = PostCard & {
   updatedAt: string;
   seo?: { title?: string; description?: string };
 };
+
+/** `content/lighthouse.json`, written by `npm run lighthouse`. */
+export type LighthouseSummary = {
+  /** ISO timestamp of the run. */
+  measuredAt: string;
+  /** Lighthouse version that produced the reports. */
+  version: string;
+  /** Runs per page and device; each figure is the median run. */
+  runsPerPage: number;
+  /** Site measured, e.g. https://sabbir-ahmed-dev.vercel.app */
+  base: string;
+  runs: {
+    /** Page path, e.g. "/about". */
+    path: string;
+    form: "mobile" | "desktop";
+    /** 0–100 per category. */
+    scores: {
+      performance: number;
+      accessibility: number;
+      bestPractices: number;
+      seo: number;
+    };
+    /** Path of the full HTML report on this site. */
+    report: string;
+  }[];
+};
