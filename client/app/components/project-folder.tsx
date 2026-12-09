@@ -54,10 +54,14 @@ export function ProjectFolder({ slug, title, sheets, contents, sizes }: Props) {
       to={`/projects/${slug}`}
       data-state={inView ? "peek" : "closed"}
       aria-label={`${title}: read the case study`}
-      className="group relative block aspect-[5/4] w-full [perspective:1200px] focus-visible:outline-offset-8"
+      className="group relative block aspect-[5/4] w-full focus-visible:outline-offset-8"
     >
-      {/* The folder lifts and grows a little while hovered or focused. */}
-      <div className="absolute inset-0 transition-transform duration-700 ease-out-expo [transform-style:preserve-3d] group-hover:-translate-y-2 group-hover:scale-[1.04] group-focus-visible:-translate-y-2 group-focus-visible:scale-[1.04] motion-reduce:transition-none">
+      {/* The folder lifts and grows a little while hovered or focused.
+          Perspective is set here, on the front panel's parent, without
+          preserve-3d: layers then paint in DOM order (front panel last), so
+          the sheets stay behind it. With preserve-3d, iOS WebKit depth-sorts
+          the sheets in front of the tilting panel. */}
+      <div className="absolute inset-0 transition-transform duration-700 ease-out-expo [perspective:1200px] group-hover:-translate-y-2 group-hover:scale-[1.04] group-focus-visible:-translate-y-2 group-focus-visible:scale-[1.04] motion-reduce:transition-none">
         {/* Back panel with its tab. */}
         <svg
           aria-hidden="true"
