@@ -3,7 +3,7 @@
 // is missing, the build goes on and the page leaves the graph out.
 
 // Kept compact: it is prerendered into the page and again into its
-// hydration data, so one digit per day instead of an object per day.
+// hydration data, so flat per-day lists instead of an object per day.
 export type Contributions = {
   login: string;
   total: number;
@@ -11,6 +11,8 @@ export type Contributions = {
   start: string;
   /** One digit (0–4) per day from `start`, GitHub's quartile level. */
   levels: string;
+  /** Contributions per day from `start`, for the hover labels. */
+  counts: number[];
 };
 
 const LEVELS: Record<string, string> = {
@@ -26,7 +28,7 @@ const QUERY = `query ($login: String!) {
     contributionsCollection {
       contributionCalendar {
         totalContributions
-        weeks { contributionDays { date contributionLevel } }
+        weeks { contributionDays { date contributionCount contributionLevel } }
       }
     }
   }
@@ -41,6 +43,7 @@ type Response = {
           weeks: {
             contributionDays: {
               date: string;
+              contributionCount: number;
               contributionLevel: string;
             }[];
           }[];
@@ -107,5 +110,6 @@ export async function getContributions(
     total: calendar.totalContributions,
     start: days[0]!.date,
     levels: days.map((d) => LEVELS[d.contributionLevel] ?? "0").join(""),
+    counts: days.map((d) => d.contributionCount),
   };
 }

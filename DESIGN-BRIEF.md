@@ -25,9 +25,10 @@ Warm editorial: paper and ink, one deep accent, very large type, a mono metadata
 - **One paper-to-ink section shift** while scrolling (light theme), and the mirror image in dark.
 - **Scroll-drawn lines**: hairline rules, dividers and the experience timeline draw in the accent as they enter the view.
 - **Later, smaller**: a Ctrl+K command palette, a GitHub contribution graph (fetched at build time, SVG), at most one ASCII surprise (e.g. the 404 page).
+- **GitHub graph as an isometric city** (decided 2026-12-09): one block per day on the About page, taller for busier days, built up week by week on first view, hover/tap/arrow keys name a day. Isometric drawing in plain SVG is allowed; WebGL and 3D libraries stay out.
 
 ### Left out on purpose
-OS or app interface clones (macOS desktop, Windows 98, chat UIs), WebGL/3D (globes, scenes), starfields and particle fields, custom cursors that replace the system cursor, sound, chatbots, testimonial carousels, skill bars or icon walls, and multi-second boot loaders.
+OS or app interface clones (macOS desktop, Windows 98, chat UIs), WebGL/3D (globes, scenes; isometric SVG drawings are fine), starfields and particle fields, custom cursors that replace the system cursor, sound, chatbots, testimonial carousels, skill bars or icon walls, and multi-second boot loaders.
 
 ## Quality bar
 Motion supports reading, animates transform/opacity only, and respects reduced motion. WCAG AA in both themes. Fast on mobile (keep the slice-11 Lighthouse figures in the high 90s). The intro counter is the only intro, and it never blocks content. Tie-breaker: if an effect makes a page slower or harder to read, it loses.

@@ -1,117 +1,264 @@
+import { useRef, useState } from "react";
+
 import type { Contributions } from "~/lib/github.server";
+import { gsap, MOTION_OK, useGSAP } from "~/lib/motion";
 
-// A year of GitHub contributions as a static SVG (data fetched at build
-// time). Weeks are columns, Sunday on top, as on GitHub. Too wide for a
-// phone, so it scrolls sideways there; row-reverse makes the scroll start at
-// the newest weeks without any script.
+// A year of GitHub contributions as a small isometric city: one block per
+// day, taller for busier days. Plain SVG drawn at build time (no 3D library,
+// DESIGN-BRIEF.md). Weeks run left to right, weekdays recede to the back.
+// The city builds up week by week the first time it scrolls into view; under
+// reduced motion or without JavaScript it is simply there. Hover, tap or the
+// arrow keys pick a day; the readout below names it.
 
-const CELL = 11;
-const STEP = 14;
-const TOP = 18; // room for the month labels
-const LABEL = 24; // a three-letter month label, roughly
+// One step to the next week (right, slightly forward) and to the next
+// weekday (right and back), in SVG units.
+const U = { x: 11, y: 2 };
+const V = { x: 6.5, y: -6 };
+const FOOT = 0.78; // block footprint as a share of the step
+const HEIGHTS = [2, 12, 22, 34, 48]; // by GitHub's quartile level
+const LIFT = 6; // the picked block rises this much
 
-// Level 0 is a hairline-coloured cell; 1–4 step up the accent.
-const FILL = [
-  "fill-rule",
-  "fill-accent/35",
-  "fill-accent/55",
-  "fill-accent/80",
-  "fill-accent",
+const A = { x: U.x * FOOT, y: U.y * FOOT };
+const B = { x: V.x * FOOT, y: V.y * FOOT };
+
+// Top colour per level; the side faces are darker mixes of it.
+const TOP = [
+  "var(--color-rule)",
+  "color-mix(in oklab, var(--color-accent) 35%, var(--color-paper))",
+  "color-mix(in oklab, var(--color-accent) 55%, var(--color-paper))",
+  "color-mix(in oklab, var(--color-accent) 80%, var(--color-paper))",
+  "var(--color-accent)",
 ];
 
 const DAY_MS = 86_400_000;
-const monthName = (d: Date) =>
-  d.toLocaleString("en", { month: "short", timeZone: "UTC" });
+const ID = "gh-block-";
+
+type Pt = { x: number; y: number };
+const path = (pts: Pt[]) =>
+  `M${pts.map((p) => `${+p.x.toFixed(2)},${+p.y.toFixed(2)}`).join("L")}Z`;
+
+/** Faces of a block whose front-left base corner is at 0,0. */
+function faces(h: number) {
+  const up = (p: Pt) => ({ x: p.x, y: p.y - h });
+  const o = { x: 0, y: 0 };
+  const ab = { x: A.x + B.x, y: A.y + B.y };
+  return {
+    top: path([up(o), up(A), up(ab), up(B)]),
+    front: path([o, A, up(A), up(o)]),
+    side: path([A, ab, up(ab), up(A)]),
+  };
+}
+
+/** A block in one colour; its side faces are darker mixes of it. */
+function Block({ id, h, color }: { id?: string; h: number; color: string }) {
+  const f = faces(h);
+  return (
+    <g id={id} style={{ "--c": color } as React.CSSProperties}>
+      <path
+        d={f.front}
+        className="fill-[color-mix(in_oklab,var(--c),black_14%)]"
+      />
+      <path
+        d={f.side}
+        className="fill-[color-mix(in_oklab,var(--c),black_30%)]"
+      />
+      <path d={f.top} className="fill-[var(--c)]" />
+    </g>
+  );
+}
+
+const formatDay = (t: number) =>
+  new Date(t).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export function ContributionGraph({ data }: { data: Contributions }) {
-  const { levels, total, login } = data;
+  const { levels, counts, total, login } = data;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+
   const start = new Date(`${data.start}T00:00:00Z`).getTime();
-  // Day i sits in column ⌊(offset + i) / 7⌋, row (offset + i) mod 7.
-  const offset = new Date(start).getUTCDay();
-  const columns = Math.ceil((offset + levels.length) / 7);
-  const width = columns * STEP - (STEP - CELL);
-  const height = TOP + 7 * STEP - (STEP - CELL);
+  const offset = new Date(start).getUTCDay(); // Sunday = row 0
+  const n = levels.length;
 
-  // A month label above the first column that starts in a new month, unless
-  // it would crowd the previous label (then the later month wins).
-  const months: { x: number; label: string }[] = [];
+  const days = Array.from({ length: n }, (_, i) => {
+    const pos = offset + i;
+    const col = Math.floor(pos / 7);
+    const row = pos % 7;
+    return {
+      i,
+      col,
+      row,
+      level: Number(levels[i]),
+      x: col * U.x + row * V.x,
+      y: col * U.y + row * V.y,
+    };
+  });
+  // Paint back to front: back weekdays first, then left to right.
+  const painted = [...days].sort((p, q) => q.row - p.row || p.col - q.col);
+
+  // Month labels along the front edge, under the first week of each month.
+  const months: { x: number; y: number; label: string }[] = [];
   let lastMonth = -1;
-  for (let col = 0; col < columns; col++) {
-    const d = new Date(start + Math.max(0, col * 7 - offset) * DAY_MS);
-    if (d.getUTCMonth() === lastMonth) continue;
-    lastMonth = d.getUTCMonth();
-    const x = col * STEP;
+  for (const d of days) {
+    if (d.row !== 0 && d.i !== 0) continue;
+    const date = new Date(start + d.i * DAY_MS);
+    if (date.getUTCMonth() === lastMonth) continue;
+    lastMonth = date.getUTCMonth();
+    const x = d.col * U.x;
     const prev = months.at(-1);
-    if (prev && x - prev.x < 3 * STEP) months.pop();
-    months.push({ x, label: monthName(d) });
+    if (prev && x - prev.x < 3 * U.x) months.pop();
+    months.push({
+      x,
+      y: d.col * U.y + A.y + 12,
+      label: date.toLocaleString("en", { month: "short", timeZone: "UTC" }),
+    });
   }
-  // A label that would run past the right edge is left out.
-  if (months.length && months.at(-1)!.x + LABEL > width) months.pop();
 
-  const summary = `${total.toLocaleString("en")} contributions on GitHub in the last year`;
+  // Bounds of everything drawn, plus room for the lifted block.
+  const minX = Math.min(...days.map((d) => d.x)) - 1;
+  const maxX = Math.max(...days.map((d) => d.x)) + A.x + B.x + 1;
+  const minY =
+    Math.min(...days.map((d) => d.y + B.y - HEIGHTS[d.level]!)) - LIFT - 2;
+  const maxY =
+    Math.max(...months.map((m) => m.y), ...days.map((d) => d.y + A.y)) + 3;
+  if (months.length && months.at(-1)!.x + 22 > maxX) months.pop();
+
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        const blocks =
+          svgRef.current!.querySelectorAll<SVGUseElement>("[data-i]");
+        gsap.from(blocks, {
+          y: -28,
+          opacity: 0,
+          duration: 0.7,
+          // Week by week, front weekdays a touch after the back ones.
+          stagger: (_, el: SVGUseElement) => {
+            const d = days[Number(el.dataset.i)]!;
+            return d.col * 0.022 + (6 - d.row) * 0.012;
+          },
+          scrollTrigger: {
+            trigger: svgRef.current,
+            start: "top 85%",
+            once: true,
+          },
+        });
+      });
+    },
+    { scope: svgRef },
+  );
+
+  const pick = (target: EventTarget) => {
+    const i = (target as Element).closest?.("[data-i]")?.getAttribute("data-i");
+    if (i != null) setActive(Number(i));
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step: Record<string, number> = {
+      ArrowRight: 7,
+      ArrowLeft: -7,
+      ArrowDown: 1,
+      ArrowUp: -1,
+      Home: -n,
+      End: n,
+    };
+    if (!(e.key in step)) return;
+    e.preventDefault();
+    setActive((cur) =>
+      cur == null ? n - 1 : Math.min(n - 1, Math.max(0, cur + step[e.key]!)),
+    );
+  };
+
+  const summary = `${total.toLocaleString("en")} contributions in the last year`;
+  const picked = active == null ? null : days[active]!;
+  const readout = picked
+    ? `${formatDay(start + picked.i * DAY_MS)} · ${counts[picked.i]} ${counts[picked.i] === 1 ? "contribution" : "contributions"}`
+    : summary;
 
   return (
     <figure>
-      <div
-        role="region"
-        aria-label="GitHub contributions, scrolls sideways"
+      <svg
+        ref={svgRef}
+        viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`}
+        className="h-auto w-full touch-manipulation overflow-visible focus-visible:outline-offset-8"
+        role="group"
+        aria-label={`GitHub contribution city: ${summary}. Arrow keys move between days.`}
         tabIndex={0}
-        className="flex flex-row-reverse overflow-x-auto pb-2 focus-visible:outline-offset-4"
+        onPointerOver={(e) => pick(e.target)}
+        onPointerDown={(e) => pick(e.target)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+        onKeyDown={onKeyDown}
+        onBlur={() => setActive(null)}
       >
-        <svg
-          role="img"
-          aria-label={summary}
-          viewBox={`0 0 ${width} ${height}`}
-          width={width}
-          height={height}
-          // Left-aligned when it fits (row-reverse would push it right).
-          className="mr-auto shrink-0"
-        >
-          {months.map((m) => (
-            <text
-              key={m.x}
-              x={m.x}
-              y={10}
-              className="fill-muted font-mono text-[10px] uppercase"
-            >
-              {m.label}
-            </text>
+        <defs>
+          {HEIGHTS.map((h, level) => (
+            <Block key={level} id={`${ID}${level}`} h={h} color={TOP[level]!} />
           ))}
-          {[...levels].map((level, i) => (
-            <rect
-              key={i}
-              x={Math.floor((offset + i) / 7) * STEP}
-              y={TOP + ((offset + i) % 7) * STEP}
-              width={CELL}
-              height={CELL}
-              rx={2}
-              className={FILL[Number(level)]}
-            />
-          ))}
-        </svg>
-      </div>
-      <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <p className="meta text-muted">
-          {total.toLocaleString("en")} contributions in the last year ·{" "}
+        </defs>
+
+        {months.map((m) => (
+          <text
+            key={m.x}
+            x={m.x}
+            y={m.y}
+            aria-hidden="true"
+            className="fill-muted font-mono text-[8px] uppercase max-sm:hidden"
+          >
+            {m.label}
+          </text>
+        ))}
+
+        {painted.map((d) => (
+          <use
+            key={d.i}
+            href={`#${ID}${d.level}`}
+            x={d.x}
+            y={d.y}
+            data-i={d.i}
+          />
+        ))}
+
+        {/* The picked day: lifted out of the city, in ink. */}
+        {picked && (
+          <g
+            transform={`translate(${picked.x} ${picked.y - LIFT})`}
+            className="pointer-events-none"
+          >
+            <Block h={HEIGHTS[picked.level]!} color="var(--color-ink)" />
+          </g>
+        )}
+      </svg>
+
+      <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <p aria-live="polite" className="min-h-[1.5em] meta text-ink">
+          {readout}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 meta text-muted">
+          <p aria-hidden="true" className="flex items-end gap-1">
+            Less
+            {HEIGHTS.map((_h, level) => (
+              <svg
+                key={level}
+                viewBox={`0 ${B.y - HEIGHTS[4]! - 1} ${A.x + B.x} ${A.y - B.y + HEIGHTS[4]! + 2}`}
+                className="h-5 w-auto"
+              >
+                <use href={`#${ID}${level}`} />
+              </svg>
+            ))}
+            More
+          </p>
           <a
             href={`https://github.com/${login}`}
             className="whitespace-nowrap underline hover:text-accent"
           >
             @{login}
           </a>
-        </p>
-        <p
-          aria-hidden="true"
-          className="flex items-center gap-1 meta text-muted"
-        >
-          Less
-          {FILL.map((f) => (
-            <svg key={f} width={CELL} height={CELL} className="mx-px">
-              <rect width={CELL} height={CELL} rx={2} className={f} />
-            </svg>
-          ))}
-          More
-        </p>
+        </div>
       </figcaption>
     </figure>
   );
