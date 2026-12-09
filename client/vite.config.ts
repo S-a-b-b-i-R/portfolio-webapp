@@ -3,11 +3,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
-  // Build-time loaders read BUILD_API_URL from the environment (Vercel project
-  // settings); locally it may also come from client/.env.
-  const fromFile = loadEnv(mode, process.cwd(), "BUILD_").BUILD_API_URL;
-  if (fromFile && !process.env.BUILD_API_URL) {
-    process.env.BUILD_API_URL = fromFile;
+  // Build-time loaders read BUILD_API_URL and GITHUB_TOKEN from the
+  // environment (Vercel project settings); locally they may also come from
+  // client/.env. Only these two: nothing else in .env reaches the build.
+  const fromFile = loadEnv(mode, process.cwd(), ["BUILD_", "GITHUB_"]);
+  for (const key of ["BUILD_API_URL", "GITHUB_TOKEN"]) {
+    if (fromFile[key] && !process.env[key]) process.env[key] = fromFile[key];
   }
 
   return {

@@ -1,16 +1,20 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/about";
+import { ContributionGraph } from "~/components/contribution-graph";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { about, formatMonth } from "~/content/about";
 import { site } from "~/content/site";
 import { getSettings } from "~/lib/api.server";
+import { getContributions, githubLogin } from "~/lib/github.server";
 import { roleInSentence } from "~/lib/settings";
 
-// Build time only.
+// Build time only. The graph is null if GitHub can't be reached.
 export async function loader() {
-  return { settings: await getSettings() };
+  const settings = await getSettings();
+  const github = await getContributions(githubLogin(settings.profiles));
+  return { settings, github };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -148,6 +152,12 @@ export default function About({ loaderData }: Route.ComponentProps) {
           </ol>
         </ReadingLine>
       </Block>
+
+      {loaderData.github && (
+        <Block id="github" title="On GitHub">
+          <ContributionGraph data={loaderData.github} />
+        </Block>
+      )}
 
       <Block id="education" title="Education">
         <p className="font-display text-title text-muted">
