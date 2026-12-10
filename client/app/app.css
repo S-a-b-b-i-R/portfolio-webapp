@@ -329,3 +329,16 @@ body {
     box-shadow: 0 0 0 1px var(--color-accent);
   }
 }
+
+/* Command palette: a short settle on open. Transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] {
+    animation: palette-in 160ms ease-out;
+  }
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+}

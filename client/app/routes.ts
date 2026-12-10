@@ -21,6 +21,8 @@ export default [
   // Static XML files, prerendered (lib/feeds.server.ts).
   route("sitemap.xml", "routes/sitemap.ts"),
   route("rss.xml", "routes/rss.ts"),
+  // What the command palette lists (lib/palette.ts).
+  route("palette.json", "routes/palette-json.ts"),
   // Admin: client-only (clientLoader/clientAction), served by the SPA fallback.
   route("admin/login", "routes/admin/login.tsx"),
   route("admin", "routes/admin/layout.tsx", [
