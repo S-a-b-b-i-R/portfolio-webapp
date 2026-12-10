@@ -36,6 +36,7 @@ export async function sitemap() {
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.publishedAt })),
     { path: "/about" },
     { path: "/contact" },
+    { path: "/colophon" },
   ];
   const entries = urls.map(({ path, lastmod }) => {
     const mod = lastmod ? `<lastmod>${lastmod.slice(0, 10)}</lastmod>` : "";

@@ -13,7 +13,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 - `client/` — React 19 + React Router v8 framework mode with `ssr: false` + `prerender` (static site, no Node server in prod), Vite, Tailwind v4, TypeScript (strict), ESM.
   - `npm run dev` (port 5173), `npm run build` (static output in `build/client`), `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`.
   - Verify client changes with `npm run lint && npm run typecheck`. Prettier sorts Tailwind classes.
-  - `npm run lighthouse` (~15 min, needs Chrome): measures every page in the live sitemap, mobile and desktop, median of 3 runs (`LH_RUNS`), publishes the median HTML reports to `public/lighthouse/<date>/` (older dates removed) and writes `app/content/lighthouse.json`, which the About page's Colophon shows (lowest mobile score per category, each linked to its report). Commit both. `LH_BASE=http://localhost:4173` measures a local build instead. Rerun after changes that could affect the figures; the figures must match the reports.
+  - `npm run lighthouse` (~15 min, needs Chrome): measures every page in the live sitemap, mobile and desktop, median of 3 runs (`LH_RUNS`), publishes the median HTML reports to `public/lighthouse/<date>/` (older dates removed) and writes `app/content/lighthouse.json`, which the footer (lowest mobile score per category, on every page) and the `/colophon` page (each figure linked to its report, plus the per-page table) show. Commit both. `LH_BASE=http://localhost:4173` measures a local build instead. Rerun after changes that could affect the figures; the figures must match the reports.
 - `server/` — Express 5 + Mongoose, **ESM + TypeScript**, run with `tsx` in dev.
   - `npm run dev` (port 4000, reads `.env`), `npm run build` (→ `dist/`), `npm start`, `npm run typecheck`, `npm run lint`, `npm run format` / `format:check`, `npm run seed`, `npm run set-admin -- <email>` (creates or resets the single admin; prompts for the password, signs out all sessions).
   - Needs `MONGODB_URI` (Atlas) in `server/.env`; see `server/.env.example`. `/api/health` returns 503 until the DB is connected.
@@ -59,7 +59,7 @@ Two independent npm packages, no root package.json or workspaces — run command
 
 Small slices, one PR each. Update the status here when a slice merges.
 
-After each slice, also update `D:\3D Model\PortfolioResearches.xlsx` (outside the repo; the owner's research on 22 portfolio sites): in the "Whats done" column (I), record per site what that slice shipped from it (slice and PR number) and what is still "Not yet". Touch only that column; check the file isn't open in Excel (`~$PortfolioResearches.xlsx`) before writing.
+After each slice, also update `D:\dev\PortfolioResearches.xlsx` (outside the repo; the owner's research on 22 portfolio sites): in the "Whats done" column (I), record per site what that slice shipped from it (slice and PR number) and what is still "Not yet". Touch only that column; check the file isn't open in Excel (`~$PortfolioResearches.xlsx`) before writing.
 
 | # | Slice | Status |
 |---|---|---|

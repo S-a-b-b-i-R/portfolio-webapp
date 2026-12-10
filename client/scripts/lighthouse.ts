@@ -1,6 +1,6 @@
 // Measures every public page with Lighthouse, on mobile and desktop, and
 // publishes the evidence: full HTML reports in public/lighthouse/<date>/
-// (served by the site, linked from the About page) and a summary in
+// (served by the site, linked from the colophon page) and a summary in
 // app/content/lighthouse.json (read at build time).
 //
 //   npm run lighthouse                                 # the live site

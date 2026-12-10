@@ -8,7 +8,7 @@ Sabbir Ahmed's personal portfolio, to demonstrate his skills and projects. MERN 
 - Admin (single user): login, CRUD for projects and blog posts, draft/publish, contact messages (proposed)
 
 ## Research (2026-11-30)
-Sabbir reviewed 22 portfolios; notes and a take/adapt/leave verdict per site are in `C:\dev\PortfolioResearches.xlsx`. The sites he liked most share our base: warm paper, dark ink, one hot accent, often Instrument Serif. What they add is four layers we lacked:
+Sabbir reviewed 22 portfolios; notes and a take/adapt/leave verdict per site are in `D:\dev\PortfolioResearches.xlsx`. The sites he liked most share our base: warm paper, dark ink, one hot accent, often Instrument Serif. What they add is four layers we lacked:
 1. Oversized display type with tension: heavy against light, upright against italic, solid against outline.
 2. An editorial metadata layer: mono labels (`01 About`, `// SECTION`, `FIG. 01`, `INDEX 01/07`), live local time, status strips.
 3. Numbered, ruled structure: hairline rules, outline numerals, big serif years.
