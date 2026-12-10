@@ -356,3 +356,38 @@ body {
     transform: translateY(-0.5rem) scale(0.98);
   }
 }
+
+/* Terminal toast (the palette's "whoami"): rises in. */
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 280ms var(--ease-out-expo, ease-out);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* Page transitions (links with viewTransition): a short cross-fade, and a
+   project's title moves from its folder into the case-study heading
+   (shared view-transition-name). Browsers without the API just navigate;
+   with reduced motion nothing animates. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 240ms;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

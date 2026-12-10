@@ -115,6 +115,7 @@ function WorkStrip({ projects }: { projects: ProjectView[] }) {
 
         <div data-panel className="lg:w-[24rem]">
           <Link
+            viewTransition
             to="/projects"
             className="group inline-flex items-baseline gap-4 font-display text-title"
           >
@@ -126,6 +127,7 @@ function WorkStrip({ projects }: { projects: ProjectView[] }) {
           <p className="mt-6 text-muted">
             Want the details behind any of these?{" "}
             <Link
+              viewTransition
               to="/contact"
               className="text-ink underline hover:text-accent"
             >
@@ -170,7 +172,7 @@ function ProjectPanels({ project: p }: { project: ProjectView }) {
             {p.id} · {p.period}
           </p>
           <h3 id={`${p.slug}-title`} className="mt-3 font-display text-title">
-            <Link to={url} className="hover:text-accent">
+            <Link viewTransition to={url} className="hover:text-accent">
               {p.title}
             </Link>
           </h3>
@@ -179,6 +181,7 @@ function ProjectPanels({ project: p }: { project: ProjectView }) {
             {p.stack.slice(0, 5).join(" · ")}
           </p>
           <Link
+            viewTransition
             to={url}
             className="group mt-8 inline-flex min-h-11 items-center gap-3 font-medium text-accent"
           >

@@ -81,6 +81,13 @@ async function visit(page: Page, path: string) {
     scrollTo(0, 0);
   });
   await page.waitForTimeout(800);
+  // Timed motion (e.g. the hero's rotating word) marks itself with
+  // data-rotating while it runs; check the settled page, not a mid-fade.
+  await page
+    .waitForFunction(() => !document.querySelector("[data-rotating]"), null, {
+      timeout: 10_000,
+    })
+    .catch(() => report(path, "motion still running after 10 s"));
 }
 
 async function axe(page: Page, where: string) {

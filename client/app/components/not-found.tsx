@@ -26,7 +26,11 @@ export function NotFound() {
         This folder is empty. The link may be old, or the page has moved.
       </p>
       <p className="mt-8">
-        <Link to="/" className="text-accent underline underline-offset-4">
+        <Link
+          viewTransition
+          to="/"
+          className="text-accent underline underline-offset-4"
+        >
           Back to the home page
         </Link>
       </p>

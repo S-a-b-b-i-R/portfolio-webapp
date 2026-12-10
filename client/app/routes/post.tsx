@@ -112,7 +112,11 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
         {(newer || older) && (
           <nav aria-label="More posts" className="grid gap-8 sm:grid-cols-2">
             {older && (
-              <Link to={`/blog/${older.slug}`} className="group block">
+              <Link
+                viewTransition
+                to={`/blog/${older.slug}`}
+                className="group block"
+              >
                 <span className="text-sm text-muted">Older post</span>
                 <span className="mt-2 block font-display text-title group-hover:text-accent">
                   {older.title}
@@ -121,6 +125,7 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
             )}
             {newer && (
               <Link
+                viewTransition
                 to={`/blog/${newer.slug}`}
                 className="group block sm:col-start-2 sm:text-right"
               >
@@ -134,6 +139,7 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
         )}
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Link
+            viewTransition
             to="/blog"
             className="group inline-flex min-h-11 items-center gap-3 font-medium text-accent"
           >
@@ -145,6 +151,7 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
           <p className="text-muted">
             Questions or corrections?{" "}
             <Link
+              viewTransition
               to="/contact"
               className="text-ink underline hover:text-accent"
             >

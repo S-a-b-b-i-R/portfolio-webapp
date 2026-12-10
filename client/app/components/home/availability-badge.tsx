@@ -22,6 +22,7 @@ export function AvailabilityBadge({
 
   return (
     <Link
+      viewTransition
       to="/contact"
       aria-label={`Get in touch. ${short}, ${site.location.city} or remote.`}
       className={`group relative grid aspect-square place-items-center overflow-hidden rounded-full text-ink ${className}`}

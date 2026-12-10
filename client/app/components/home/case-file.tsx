@@ -149,7 +149,7 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
                 id={`${p.slug}-title`}
                 className="mt-3 font-display text-title"
               >
-                <Link to={url} className="hover:text-accent">
+                <Link viewTransition to={url} className="hover:text-accent">
                   {p.title}
                 </Link>
               </h3>
@@ -190,6 +190,7 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
 
               <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
                 <Link
+                  viewTransition
                   to={url}
                   className="group inline-flex min-h-11 items-center gap-3 font-medium text-accent"
                 >
@@ -199,6 +200,7 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
                   <Arrow className="size-4 transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-1" />
                 </Link>
                 <Link
+                  viewTransition
                   to="/projects"
                   className="inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-ink"
                 >

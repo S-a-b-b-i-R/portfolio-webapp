@@ -1,6 +1,7 @@
-import { data, Link, redirect } from "react-router";
+import { data, redirect } from "react-router";
 
 import type { Route } from "./+types/project";
+import { ContactButton } from "~/components/cta";
 import { Figures } from "~/components/figures";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { site } from "~/content/site";
@@ -57,7 +58,12 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
   return (
     <article className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <header>
-        <h1 className="font-display text-hero">{project.title}</h1>
+        <h1
+          className="font-display text-hero"
+          style={{ viewTransitionName: `title-${project.slug}` }}
+        >
+          {project.title}
+        </h1>
         <p className="mt-8 max-w-2xl text-lead">{project.summary}</p>
 
         <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:mt-14 lg:grid-cols-4">
@@ -123,12 +129,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
           the code.
         </p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
-          <Link
-            to="/contact"
-            className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
-          >
-            Get in touch
-          </Link>
+          <ContactButton />
           {project.links.map((l) => (
             <a
               key={l.href}

@@ -21,6 +21,7 @@ export function SiteHeader() {
         <span />
       ) : (
         <Link
+          viewTransition
           to="/"
           className="inline-flex min-h-11 items-center font-display text-2xl leading-none"
         >
@@ -35,6 +36,7 @@ export function SiteHeader() {
               {nav.map((item, i) => (
                 <li key={item.to}>
                   <NavLink
+                    viewTransition
                     to={item.to}
                     className="group inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink pointer-fine:min-h-6"
                   >

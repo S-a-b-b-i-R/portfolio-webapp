@@ -1,7 +1,8 @@
 import { useRef } from "react";
-import { Link } from "react-router";
 
+import { ContactButton, ResumeButton } from "~/components/cta";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
+import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";
 import { site } from "~/content/site";
 import type { SiteSettings } from "~/content/types";
@@ -137,28 +138,18 @@ export function Hero({ settings }: { settings: SiteSettings }) {
 
       <div className="mt-10 grid items-end gap-x-12 gap-y-8 pb-20 sm:mt-14 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="max-w-2xl">
-          <p className="text-lead">{settings.role}</p>
+          <p className="font-display text-title">
+            I build software for <RotatingWord />
+          </p>
+          <p className="mt-5 text-lead">{settings.role}</p>
           {availability.open && availability.text && (
             <p className="mt-4 text-muted">{availability.text}</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Link
-            to="/contact"
-            className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
-          >
-            Get in touch
-          </Link>
-          {settings.resumeUrl && (
-            <a
-              href={settings.resumeUrl}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
-            >
-              Resume
-              <span className="meta opacity-70">PDF</span>
-            </a>
-          )}
+          <ContactButton />
+          {settings.resumeUrl && <ResumeButton href={settings.resumeUrl} />}
           <ul className="flex gap-6">
             {settings.profiles.map((p) => (
               <li key={p.href}>
