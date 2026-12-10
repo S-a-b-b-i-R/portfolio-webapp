@@ -19,6 +19,7 @@ export function LatestPosts({ posts }: { posts: PostCard[] }) {
           Latest writing
         </h2>
         <Link
+          viewTransition
           to="/blog"
           className="group inline-flex min-h-11 items-center gap-3 font-medium text-accent"
         >

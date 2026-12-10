@@ -71,7 +71,11 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
                         id={`${p.slug}-title`}
                         className="mt-3 font-display text-display"
                       >
-                        <Link to={url} className="hover:text-accent">
+                        <Link
+                          viewTransition
+                          to={url}
+                          className="hover:text-accent"
+                        >
                           {p.title}
                         </Link>
                       </h2>
@@ -83,6 +87,7 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
                         {p.stack.slice(0, 6).join(" · ")}
                       </p>
                       <Link
+                        viewTransition
                         to={url}
                         className="group mt-8 inline-flex min-h-11 items-center gap-3 font-medium text-accent"
                       >

@@ -1,5 +1,6 @@
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { TerminalToast } from "./terminal-toast";
 
 // Header and footer for public pages. Not part of root Layout: the header
 // depends on the URL, and Layout is also what the SPA fallback page is
@@ -13,6 +14,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <TerminalToast />
     </div>
   );
 }

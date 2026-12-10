@@ -46,6 +46,7 @@ export function SiteFooter() {
           </span>
         </p>
         <Link
+          viewTransition
           to="/colophon"
           className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent pointer-fine:min-h-0"
         >

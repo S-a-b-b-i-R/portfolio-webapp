@@ -28,7 +28,11 @@ export function PostEntry({
       </p>
       <div>
         <h3 className="font-display text-title">
-          <Link to={`/blog/${p.slug}`} className="hover:text-accent">
+          <Link
+            viewTransition
+            to={`/blog/${p.slug}`}
+            className="hover:text-accent"
+          >
             {p.title}
           </Link>
         </h3>

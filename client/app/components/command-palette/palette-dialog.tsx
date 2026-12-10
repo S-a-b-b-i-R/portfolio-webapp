@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
+import { showToast } from "~/components/terminal-toast";
 import { formatShortDate } from "~/lib/dates";
 import { PALETTE_PAGES, PALETTE_URL, type PaletteData } from "~/lib/palette";
 import { setTheme, useTheme } from "~/lib/theme";
@@ -16,6 +17,8 @@ type Item = {
   /** Mono detail on the right: a date, a host. */
   hint?: string;
   run: () => void | "keep-open";
+  /** Hidden unless the query is exactly one of these words. */
+  secret?: string[];
 };
 
 // Fetched once per page load, on first open; a failure is retried on the
@@ -42,6 +45,7 @@ const host = (href: string) => {
 
 /** Every word of the query appears in the item's label. */
 const matches = (item: Item, words: string[]) => {
+  if (item.secret) return item.secret.includes(words.join(" "));
   const text = item.label.toLowerCase();
   return words.every((w) => text.includes(w));
 };
@@ -93,7 +97,7 @@ export default function PaletteDialog({
 
   const items = useMemo<Item[]>(() => {
     const go = (to: string) => () => {
-      void navigate(to);
+      void navigate(to, { viewTransition: true });
     };
     // Files and other sites: a full page load, not a client-side route.
     const visit = (href: string) => () => {
@@ -172,6 +176,23 @@ export default function PaletteDialog({
       label: "RSS feed",
       hint: "XML",
       run: visit("/rss.xml"),
+    });
+    // The easter egg: not listed, found only by typing it.
+    list.push({
+      id: "whoami",
+      group: "Actions",
+      label: "whoami",
+      hint: "terminal",
+      secret: ["whoami", "sudo", "hire", "hire sabbir", "sudo hire sabbir"],
+      run: () =>
+        showToast([
+          { prompt: true, text: "whoami" },
+          {
+            text: "sabbir: full-stack engineer, Dhaka. Builds the software a business runs on.",
+          },
+          { prompt: true, text: "sudo hire sabbir" },
+          { text: "Permission granted. Say hello at /contact." },
+        ]),
     });
     return list;
   }, [data, theme, copied, navigate]);

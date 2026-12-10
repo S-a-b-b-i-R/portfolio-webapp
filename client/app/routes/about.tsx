@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/about";
+import { ContactButton, ResumeButton } from "~/components/cta";
 import { ContributionGraph } from "~/components/contribution-graph";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ReadingLine } from "~/components/motion/reading-line";
@@ -110,6 +111,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
                 <p className={`mt-6 ${prose}`}>
                   {ownProject.before}
                   <Link
+                    viewTransition
                     to={ownProject.href}
                     className="underline hover:text-accent"
                   >
@@ -225,21 +227,8 @@ export default function About({ loaderData }: Route.ComponentProps) {
             : "I'm not looking for a new role right now, but I'm happy to talk about a project or an idea."}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Link
-            to="/contact"
-            className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
-          >
-            Get in touch
-          </Link>
-          {settings.resumeUrl && (
-            <a
-              href={settings.resumeUrl}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink px-5 font-medium transition-colors hover:bg-ink hover:text-paper"
-            >
-              Resume
-              <span className="meta opacity-70">PDF</span>
-            </a>
-          )}
+          <ContactButton />
+          {settings.resumeUrl && <ResumeButton href={settings.resumeUrl} />}
         </div>
       </RuledSection>
     </div>
