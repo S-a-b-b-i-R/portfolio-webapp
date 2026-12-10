@@ -100,17 +100,32 @@ async function axe(page: Page, where: string) {
         ],
       },
     });
+    // Faded decorative text (the footer wordmark, data-decorative and
+    // aria-hidden) is exempt from contrast (WCAG 1.4.3 "pure decoration");
+    // every other rule still applies to it.
+    const decorative = (target: string[]) =>
+      target.length === 1 &&
+      document.querySelector(target[0]!)?.closest("[data-decorative]");
     return (
       result.violations as {
         id: string;
         impact: string;
         nodes: { target: string[] }[];
       }[]
-    ).map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
-    }));
+    )
+      .map((v) => ({
+        ...v,
+        nodes:
+          v.id === "color-contrast"
+            ? v.nodes.filter((n) => !decorative(n.target))
+            : v.nodes,
+      }))
+      .filter((v) => v.nodes.length > 0)
+      .map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+      }));
   });
   for (const v of violations)
     report(where, `axe ${v.id} (${v.impact}): ${v.targets.join(", ")}`);

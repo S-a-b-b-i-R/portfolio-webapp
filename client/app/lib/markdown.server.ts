@@ -12,9 +12,15 @@ const escape = (s: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-export function renderMarkdown(body: string, media: Media[] = []) {
+export function renderMarkdown(
+  body: string,
+  media: Media[] = [],
+  /** Case studies: "## " sections start with an outline numeral (01, 02…). */
+  { numberSections = false } = {},
+) {
   const bySrc = new Map(media.map((m) => [m.src, m]));
   let figure = 0;
+  let section = 0;
 
   const marked = new Marked({
     renderer: {
@@ -24,6 +30,16 @@ export function renderMarkdown(body: string, media: Media[] = []) {
         const lone =
           token.tokens.length === 1 && token.tokens[0].type === "image";
         return lone ? `${inner}\n` : `<p>${inner}</p>\n`;
+      },
+      // A real element, hidden from screen readers (the heading still reads
+      // "Problem"); h2::before is taken by the reading line's dot.
+      heading(token: Tokens.Heading) {
+        const inner = this.parser.parseInline(token.tokens);
+        const n =
+          numberSections && token.depth === 2
+            ? `<span aria-hidden="true" class="numeral-outline mr-[0.35em]">${String(++section).padStart(2, "0")}</span>`
+            : "";
+        return `<h${token.depth}>${n}${inner}</h${token.depth}>\n`;
       },
       // Code blocks scroll sideways on narrow screens, so they take keyboard
       // focus (a scrollable region must be reachable without a mouse).

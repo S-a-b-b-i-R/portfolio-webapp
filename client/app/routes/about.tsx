@@ -84,6 +84,16 @@ export default function About({ loaderData }: Route.ComponentProps) {
     },
   ].filter((d) => !!d);
 
+  // Section numbers follow the sections actually shown (GitHub may be out).
+  const sections = [
+    "experience",
+    loaderData.github && "github",
+    "education",
+    "publications",
+    "work-with-me",
+  ].filter(Boolean);
+  const num = (id: string) => sections.indexOf(id) + 1;
+
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <h1 className="font-display text-hero">About</h1>
@@ -121,7 +131,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
         </dl>
       </div>
 
-      <RuledSection id="experience" title="Experience">
+      <RuledSection id="experience" n={num("experience")} title="Experience">
         <h3 className="font-display text-title">{experience.org}</h3>
         <p className="mt-2 text-muted">
           {experience.team}, {experience.place}
@@ -155,7 +165,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
       </RuledSection>
 
       {loaderData.github && (
-        <RuledSection id="github" title="On GitHub">
+        <RuledSection id="github" n={num("github")} title="On GitHub">
           {/* Full section width, centred on the page, not in the indent. */}
           <div className="lg:-ml-48">
             <ContributionGraph data={loaderData.github} />
@@ -163,7 +173,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
         </RuledSection>
       )}
 
-      <RuledSection id="education" title="Education">
+      <RuledSection id="education" n={num("education")} title="Education">
         <p className="font-display text-title text-muted">
           <time dateTime={education.start}>{education.start.slice(0, 4)}</time>–
           <time dateTime={education.end}>{education.end.slice(0, 4)}</time>
@@ -173,7 +183,11 @@ export default function About({ loaderData }: Route.ComponentProps) {
         <p className={`mt-4 ${prose}`}>{education.honours}</p>
       </RuledSection>
 
-      <RuledSection id="publications" title="Publications">
+      <RuledSection
+        id="publications"
+        n={num("publications")}
+        title="Publications"
+      >
         <ol>
           {about.publications.map((p, i) => (
             <li key={p.doi}>
@@ -200,7 +214,11 @@ export default function About({ loaderData }: Route.ComponentProps) {
         </ol>
       </RuledSection>
 
-      <RuledSection id="work-with-me" title="Work with me">
+      <RuledSection
+        id="work-with-me"
+        n={num("work-with-me")}
+        title="Work with me"
+      >
         <p className={prose}>
           {open
             ? availability.text

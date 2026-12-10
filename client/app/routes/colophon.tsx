@@ -60,7 +60,7 @@ export default function Colophon() {
         How this site is built, and how it measures up.
       </p>
 
-      <RuledSection id="built-with" title="Built with">
+      <RuledSection id="built-with" n={1} title="Built with">
         <dl className="max-w-[68ch]">
           {stack.map((s) => (
             <div
@@ -81,7 +81,7 @@ export default function Colophon() {
         </p>
       </RuledSection>
 
-      <RuledSection id="measured" title="Measured">
+      <RuledSection id="measured" n={2} title="Measured">
         <p className={prose}>
           Every public page is measured with Lighthouse on the live site. Below
           is the lowest score in each category across all of them, on a mobile

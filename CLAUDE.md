@@ -81,6 +81,10 @@ After each slice, also update `D:\dev\PortfolioResearches.xlsx` (outside the rep
 | 10a | Settings model + admin Settings page, About page (PR #21) | Done |
 | 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox (PRs #23, #24) | Done |
 | 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes (PRs #27–#37) | Done |
+| D4a | Numbered structure: numbered nav, outline section numerals, project IDs (P/01), footer wordmark | In progress |
+| D4b | Halftone portrait hero (on hold) | On hold |
+| D4c | Case-file scroll scene for PlantFlow on home (pinned, sourced figures count up) | Planned |
+| D4d | Craft: page transitions, magnetic buttons, terminal toast in the palette, rotating role word | Planned |
 
 
 ## Design rules (from the brief)

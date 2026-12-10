@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
 
+import { FooterWordmark } from "~/components/footer-wordmark";
 import { LocalTime } from "~/components/local-time";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { site } from "~/content/site";
@@ -51,6 +52,7 @@ export function SiteFooter() {
           Colophon
         </Link>
       </div>
+      <FooterWordmark />
     </footer>
   );
 }

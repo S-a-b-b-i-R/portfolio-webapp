@@ -4,6 +4,8 @@
 import type { FolderSheet } from "~/components/project-folder";
 
 export type ProjectView = {
+  /** "P/01": position among all published projects, featured first. */
+  id: string;
   slug: string;
   title: string;
   summary: string;
@@ -11,7 +13,7 @@ export type ProjectView = {
   status: string;
   stack: string[];
   sheets: FolderSheet[];
-  /** Printed on the folder, e.g. "Case study · 4 demos · 2 diagrams". */
+  /** Printed on the folder, e.g. "P/01 · Case study · 4 demos". */
   contents: string;
   /** Sourced figures; each links to its source on the case study. */
   metrics: { value: string; label: string }[];

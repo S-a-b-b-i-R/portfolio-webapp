@@ -32,13 +32,25 @@ export function SiteHeader() {
         {nav.length > 0 && (
           <nav aria-label="Main">
             <ul className="flex gap-5 text-sm sm:gap-7">
-              {nav.map((item) => (
+              {nav.map((item, i) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
-                    className="inline-flex min-h-11 items-center text-muted underline-offset-4 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline pointer-fine:min-h-6"
+                    className="group inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink pointer-fine:min-h-6"
                   >
-                    {item.label}
+                    {/* Index numbers from sm up; phones have no room. The
+                        link's name stays "Projects". */}
+                    <span className="inline-flex items-baseline gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className="hidden meta text-muted group-aria-[current=page]:text-accent sm:inline"
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="underline-offset-4 group-aria-[current=page]:underline">
+                        {item.label}
+                      </span>
+                    </span>
                   </NavLink>
                 </li>
               ))}

@@ -1,16 +1,23 @@
 import type { ProjectCard, PublicProject } from "~/content/types";
-import { getProject } from "~/lib/api.server";
+import { getProject, listProjects } from "~/lib/api.server";
 import type { ProjectView } from "~/lib/project-view";
 
 /** Full views for these cards, in the same order (build time only). */
 export async function projectViews(cards: ProjectCard[]) {
+  const all = await listProjects();
   const views = await Promise.all(
     cards.map(async (card) => {
       const p = await getProject(card.slug);
-      return p ? toProjectView(p) : null;
+      return p ? toProjectView(p, projectId(all, card.slug)) : null;
     }),
   );
   return views.filter((v) => v !== null);
+}
+
+/** "P/01": the project's place in the published list (featured first). */
+export function projectId(all: ProjectCard[], slug: string) {
+  const i = all.findIndex((p) => p.slug === slug);
+  return `P/${String(i + 1).padStart(2, "0")}`;
 }
 
 /** Alt text of each Markdown image/video in the body, by src. */
@@ -25,7 +32,7 @@ function altBySrc(body: string) {
 const count = (n: number, one: string, many: string) =>
   n > 0 ? `${n} ${n === 1 ? one : many}` : null;
 
-function toProjectView(p: PublicProject): ProjectView {
+function toProjectView(p: PublicProject, id: string): ProjectView {
   const alts = altBySrc(p.body);
   const videos = p.media.filter((m) => m.src.endsWith(".mp4"));
   const diagrams = p.media.length - videos.length;
@@ -46,6 +53,7 @@ function toProjectView(p: PublicProject): ProjectView {
   }));
 
   return {
+    id,
     slug: p.slug,
     title: p.title,
     summary: p.summary,
@@ -54,6 +62,7 @@ function toProjectView(p: PublicProject): ProjectView {
     stack: p.stack,
     sheets,
     contents: [
+      id,
       "Case study",
       count(videos.length, "demo", "demos"),
       count(diagrams, "diagram", "diagrams"),

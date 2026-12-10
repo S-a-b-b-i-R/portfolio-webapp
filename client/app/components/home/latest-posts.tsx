@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Arrow } from "~/components/arrow";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { PostEntry } from "~/components/post-entry";
+import { SectionNumeral } from "~/components/section-numeral";
 import type { PostCard } from "~/content/types";
 
 /** The newest posts, under Selected work. Not rendered without posts. */
@@ -14,6 +15,7 @@ export function LatestPosts({ posts }: { posts: PostCard[] }) {
     >
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <h2 id="writing-heading" className="font-display text-display">
+          <SectionNumeral n={2} />
           Latest writing
         </h2>
         <Link
