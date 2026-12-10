@@ -28,6 +28,7 @@ export default {
       "/colophon",
       "/sitemap.xml",
       "/rss.xml",
+      "/palette.json",
     ];
   },
 } satisfies Config;

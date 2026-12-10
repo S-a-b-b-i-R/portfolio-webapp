@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router";
 
+import { CommandPalette } from "~/components/command-palette/command-palette";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { site } from "~/content/site";
 
@@ -43,7 +44,10 @@ export function SiteHeader() {
             </ul>
           </nav>
         )}
-        <ThemeToggle />
+        <div className="flex items-center">
+          <CommandPalette />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
