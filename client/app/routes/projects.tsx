@@ -64,7 +64,9 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
                       />
                     </div>
                     <div>
-                      <p className="meta text-muted">{p.period}</p>
+                      <p className="meta text-muted">
+                        {p.id} · {p.period}
+                      </p>
                       <h2
                         id={`${p.slug}-title`}
                         className="mt-3 font-display text-display"

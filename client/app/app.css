@@ -140,6 +140,15 @@ body {
   text-transform: uppercase;
 }
 
+/* Outline numerals ("01") set inside section headings: the solid heading
+   against an outlined number. Decorative, so contrast rules for text don't
+   apply; the stroke uses muted so it stays quiet in both themes. */
+@utility numeral-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-muted);
+  font-variant-numeric: lining-nums;
+}
+
 /* Theme toggle icons: decided by the theme attribute, not by React state, so
    the prerendered page shows the right one before hydration. */
 .theme-icon-moon,

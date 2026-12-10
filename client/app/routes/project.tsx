@@ -14,7 +14,10 @@ export async function loader({ params }: Route.LoaderArgs) {
   const project = await getProject(params.slug);
   if (!project) throw data(null, { status: 404 });
   const { body, media, ...rest } = project;
-  return { project: rest, html: renderMarkdown(body, media) };
+  return {
+    project: rest,
+    html: renderMarkdown(body, media, { numberSections: true }),
+  };
 }
 
 // Only prerendered slugs have data. Any other slug reaches the SPA fallback,

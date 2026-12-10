@@ -5,6 +5,7 @@ import { AutoplayVideo } from "~/components/autoplay-video";
 import { Arrow } from "~/components/arrow";
 import { Figures } from "~/components/figures";
 import { ProjectFolder } from "~/components/project-folder";
+import { SectionNumeral } from "~/components/section-numeral";
 import type { ProjectView } from "~/lib/project-view";
 import { gsap, ScrollTrigger, useGSAP } from "~/lib/motion";
 
@@ -89,6 +90,7 @@ export function SelectedWork({ projects }: { projects: ProjectView[] }) {
       >
         <div data-panel className="max-w-md lg:w-[26rem]">
           <h2 id="work-heading" className="font-display text-display">
+            <SectionNumeral n={1} />
             Selected work
           </h2>
           <p className="mt-6 text-lead text-muted">
@@ -154,7 +156,9 @@ function ProjectPanels({ project: p }: { project: ProjectView }) {
           />
         </div>
         <div>
-          <p className="meta text-muted">{p.period}</p>
+          <p className="meta text-muted">
+            {p.id} · {p.period}
+          </p>
           <h3 id={`${p.slug}-title`} className="mt-3 font-display text-title">
             <Link to={url} className="hover:text-accent">
               {p.title}
