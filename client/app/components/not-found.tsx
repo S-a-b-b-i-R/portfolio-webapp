@@ -17,7 +17,7 @@ export function NotFound() {
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <pre
         aria-hidden="true"
-        className="font-mono text-[0.8125rem] leading-[1.35] text-accent sm:text-base"
+        className="overflow-hidden font-mono text-[0.8125rem] leading-[1.35] text-accent sm:text-base"
       >
         {FOLDER}
       </pre>

@@ -79,7 +79,7 @@ After each slice, also update `D:\dev\PortfolioResearches.xlsx` (outside the rep
 | 9 | Blog: model, admin CRUD, public list and posts, latest posts on home (PRs #19, #20) | Done |
 | 10a | Settings model + admin Settings page, About page (PR #21) | Done |
 | 10b | Contact form (MongoDB + Resend free tier, no domain), admin Messages inbox (PRs #23, #24) | Done |
-| 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes | To do |
+| 11 | Proof (sourced Lighthouse figures, GitHub graph), sitemap/RSS, Ctrl+K command palette, a11y audit in both themes (PRs #27–#37) | Done |
 
 
 ## Design rules (from the brief)

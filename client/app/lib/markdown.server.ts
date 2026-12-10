@@ -14,6 +14,7 @@ const escape = (s: string) =>
 
 export function renderMarkdown(body: string, media: Media[] = []) {
   const bySrc = new Map(media.map((m) => [m.src, m]));
+  let figure = 0;
 
   const marked = new Marked({
     renderer: {
@@ -39,8 +40,9 @@ export function renderMarkdown(body: string, media: Media[] = []) {
           ? ` srcset="${escape(m.srcSet)}" sizes="(min-width: 64rem) 60rem, 55rem"`
           : "";
         const alt = escape(text || m?.alt || "");
+        const id = `fig-${++figure}`;
         const caption = title
-          ? `<figcaption>${escape(title)}</figcaption>`
+          ? `<figcaption id="${id}">${escape(title)}</figcaption>`
           : "";
 
         if (href.endsWith(".mp4")) {
@@ -48,8 +50,12 @@ export function renderMarkdown(body: string, media: Media[] = []) {
           return `<figure><video controls playsinline preload="none" aria-label="${alt}"${poster}${size}><source src="${escape(href)}" type="video/mp4"></video>${caption}</figure>`;
         }
         // Wide diagrams scroll sideways on small screens instead of shrinking
-        // their labels to an unreadable size.
-        return `<figure><div class="figure-scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens"><img src="${escape(href)}"${srcset} alt="${alt}"${size} loading="lazy" decoding="async"></div>${caption}</figure>`;
+        // their labels to an unreadable size. Each region is named by its own
+        // caption (or alt text), so the regions can be told apart.
+        const name = title
+          ? `aria-labelledby="${id}"`
+          : `aria-label="${alt || "Diagram"}"`;
+        return `<figure><div class="figure-scroll" tabindex="0" role="region" ${name}><img src="${escape(href)}"${srcset} alt="${alt}"${size} loading="lazy" decoding="async"></div>${caption}</figure>`;
       },
     },
   });

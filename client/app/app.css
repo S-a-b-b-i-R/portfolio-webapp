@@ -116,6 +116,11 @@ body {
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
   }
+  /* A one-word display heading ("Colophon") must not push the page sideways
+     on a 320px screen with the user's own letter spacing (WCAG 1.4.12). */
+  :where(h1, h2, h3) {
+    overflow-wrap: break-word;
+  }
 }
 
 ::selection {

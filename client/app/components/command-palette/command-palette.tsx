@@ -44,7 +44,6 @@ export function CommandPalette() {
     <>
       <button
         type="button"
-        aria-label="Search and commands"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
         onPointerEnter={preload}
@@ -63,7 +62,10 @@ export function CommandPalette() {
           <circle cx="10.5" cy="10.5" r="6.25" />
           <path strokeLinecap="round" d="m15.25 15.25 5 5" />
         </svg>
-        {/* The shortcut, for keyboards only; the label already names it. */}
+        {/* Its name is text, not aria-label, so the visible shortcut hint
+            doesn't contradict it; the hint itself is hidden from readers. */}
+        <span className="sr-only">Search and commands</span>
+        {/* The shortcut, for keyboards only. */}
         <kbd
           aria-hidden="true"
           className="hidden meta whitespace-nowrap sm:pointer-fine:inline"
