@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link } from "react-router";
 
 import { LocalTime } from "~/components/local-time";
@@ -32,10 +33,14 @@ export function SiteFooter() {
           <span aria-hidden="true">
             <span className="whitespace-nowrap">Lighthouse, mobile:</span>{" "}
             {proof.lowest.map((c, i) => (
-              <span key={c.label} className="whitespace-nowrap">
+              // The separator sits outside the no-wrap span: lines break
+              // between scores, never inside one.
+              <Fragment key={c.label}>
                 {i > 0 && " · "}
-                {c.short} <span className="text-ink">{c.score}</span>
-              </span>
+                <span className="whitespace-nowrap">
+                  {c.short} <span className="text-ink">{c.score}</span>
+                </span>
+              </Fragment>
             ))}
           </span>
         </p>

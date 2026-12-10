@@ -27,7 +27,8 @@ export function SiteHeader() {
           {site.name}
         </Link>
       )}
-      <div className="flex items-center gap-4 sm:gap-6">
+      {/* Below ~340px the search and theme buttons wrap under the nav. */}
+      <div className="flex flex-wrap items-center justify-end gap-x-4 sm:gap-x-6">
         {nav.length > 0 && (
           <nav aria-label="Main">
             <ul className="flex gap-5 text-sm sm:gap-7">

@@ -217,7 +217,7 @@ export default function PaletteDialog({
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className="palette mx-auto mt-[12vh] w-[min(40rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-rule bg-paper p-0 text-ink shadow-2xl backdrop:bg-paper/70 backdrop:backdrop-blur-sm"
     >
-      <div className="flex items-center gap-3 border-b border-rule px-4">
+      <div className="flex items-center gap-3 border-b border-rule px-4 focus-within:border-accent">
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
