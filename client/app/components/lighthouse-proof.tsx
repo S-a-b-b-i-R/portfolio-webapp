@@ -1,17 +1,10 @@
 import { formatShortDate } from "~/lib/dates";
-import type { Proof } from "~/lib/proof.server";
+import { CATEGORIES, type Proof } from "~/lib/proof";
 
-// The Lighthouse figures on the About page. Every figure is a link to the
+// The Lighthouse figures on the colophon page. Every figure is a link to the
 // full report it was read from (published under /lighthouse/<date>/), so the
 // claim can be checked. The headline is the weakest page per category on a
 // mobile profile, not the best one.
-
-const COLUMNS = [
-  ["performance", "Perf."],
-  ["accessibility", "A11y"],
-  ["bestPractices", "Best pr."],
-  ["seo", "SEO"],
-] as const;
 
 /** "/" reads as nothing; call it what it is. */
 const pageName = (path: string) => (path === "/" ? "home" : path);
@@ -81,7 +74,7 @@ export function LighthouseProof({ proof }: { proof: Proof }) {
                 <th scope="col" className="py-2 pr-4 font-normal">
                   Device
                 </th>
-                {COLUMNS.map(([key, short]) => (
+                {CATEGORIES.map(({ key, short }) => (
                   <th
                     key={key}
                     scope="col"
@@ -101,7 +94,7 @@ export function LighthouseProof({ proof }: { proof: Proof }) {
                     </a>
                   </th>
                   <td className="py-2 pr-4 text-muted capitalize">{r.form}</td>
-                  {COLUMNS.map(([key]) => (
+                  {CATEGORIES.map(({ key }) => (
                     <td key={key} className="py-2 pl-4 text-right">
                       {r.scores[key]}
                     </td>

@@ -15,6 +15,7 @@ export default [
     route("blog/:slug", "routes/post.tsx"),
     route("about", "routes/about.tsx"),
     route("contact", "routes/contact.tsx"),
+    route("colophon", "routes/colophon.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
   // Static XML files, prerendered (lib/feeds.server.ts).

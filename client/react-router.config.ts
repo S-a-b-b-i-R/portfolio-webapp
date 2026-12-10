@@ -25,6 +25,7 @@ export default {
       ),
       "/about",
       "/contact",
+      "/colophon",
       "/sitemap.xml",
       "/rss.xml",
     ];

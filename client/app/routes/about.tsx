@@ -2,21 +2,20 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/about";
 import { ContributionGraph } from "~/components/contribution-graph";
-import { LighthouseProof } from "~/components/lighthouse-proof";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ReadingLine } from "~/components/motion/reading-line";
+import { RuledSection } from "~/components/ruled-section";
 import { about, formatMonth } from "~/content/about";
 import { site } from "~/content/site";
 import { getSettings } from "~/lib/api.server";
 import { getContributions, githubLogin } from "~/lib/github.server";
-import { getProof } from "~/lib/proof.server";
 import { roleInSentence } from "~/lib/settings";
 
 // Build time only. The graph is null if GitHub can't be reached.
 export async function loader() {
   const settings = await getSettings();
   const github = await getContributions(githubLogin(settings.profiles));
-  return { settings, github, proof: getProof() };
+  return { settings, github };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -122,7 +121,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
         </dl>
       </div>
 
-      <Block id="experience" title="Experience">
+      <RuledSection id="experience" title="Experience">
         <h3 className="font-display text-title">{experience.org}</h3>
         <p className="mt-2 text-muted">
           {experience.team}, {experience.place}
@@ -153,30 +152,18 @@ export default function About({ loaderData }: Route.ComponentProps) {
             ))}
           </ol>
         </ReadingLine>
-      </Block>
+      </RuledSection>
 
       {loaderData.github && (
-        <Block id="github" title="On GitHub">
+        <RuledSection id="github" title="On GitHub">
           {/* Full section width, centred on the page, not in the indent. */}
           <div className="lg:-ml-48">
             <ContributionGraph data={loaderData.github} />
           </div>
-        </Block>
+        </RuledSection>
       )}
 
-      <Block id="colophon" title="Colophon">
-        <p className={prose}>
-          This site is prerendered with React Router and served by Vercel; its
-          API is Express and MongoDB on Render. Every public page is measured
-          with Lighthouse. Below is the lowest score in each category across all
-          of them, on a mobile profile, each linked to its full report.
-        </p>
-        <div className="mt-10">
-          <LighthouseProof proof={loaderData.proof} />
-        </div>
-      </Block>
-
-      <Block id="education" title="Education">
+      <RuledSection id="education" title="Education">
         <p className="font-display text-title text-muted">
           <time dateTime={education.start}>{education.start.slice(0, 4)}</time>–
           <time dateTime={education.end}>{education.end.slice(0, 4)}</time>
@@ -184,9 +171,9 @@ export default function About({ loaderData }: Route.ComponentProps) {
         <h3 className="mt-6 text-xl font-medium">{education.degree}</h3>
         <p className="mt-1 text-muted">{education.school}</p>
         <p className={`mt-4 ${prose}`}>{education.honours}</p>
-      </Block>
+      </RuledSection>
 
-      <Block id="publications" title="Publications">
+      <RuledSection id="publications" title="Publications">
         <ol>
           {about.publications.map((p, i) => (
             <li key={p.doi}>
@@ -211,9 +198,9 @@ export default function About({ loaderData }: Route.ComponentProps) {
             </li>
           ))}
         </ol>
-      </Block>
+      </RuledSection>
 
-      <Block id="work-with-me" title="Work with me">
+      <RuledSection id="work-with-me" title="Work with me">
         <p className={prose}>
           {open
             ? availability.text
@@ -236,32 +223,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
             </a>
           )}
         </div>
-      </Block>
+      </RuledSection>
     </div>
-  );
-}
-
-/**
- * A ruled section: the heading above, the content indented under it from lg
- * up. Headings sit above rather than beside the content so long ones
- * ("Publications") never run into it.
- */
-function Block({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="mt-20 sm:mt-28">
-      <DrawRule />
-      <h2 id={id} className="pt-8 font-display text-display">
-        {title}
-      </h2>
-      <div className="mt-8 sm:mt-10 lg:pl-48">{children}</div>
-    </section>
   );
 }
