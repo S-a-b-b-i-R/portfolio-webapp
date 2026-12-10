@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { AutoplayVideo } from "~/components/autoplay-video";
 import { Arrow } from "~/components/arrow";
 import { Figures } from "~/components/figures";
+import { CaseFile } from "~/components/home/case-file";
 import { ProjectFolder } from "~/components/project-folder";
 import { SectionNumeral } from "~/components/section-numeral";
 import type { ProjectView } from "~/lib/project-view";
@@ -12,7 +13,16 @@ import { gsap, ScrollTrigger, useGSAP } from "~/lib/motion";
 /** Wide, motion-allowed screens: vertical scroll drives the sideways track. */
 const PINNED = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
 
+/** One featured project: a case-file scene; more: the sideways strip. */
 export function SelectedWork({ projects }: { projects: ProjectView[] }) {
+  return projects.length === 1 ? (
+    <CaseFile project={projects[0]!} />
+  ) : (
+    <WorkStrip projects={projects} />
+  );
+}
+
+function WorkStrip({ projects }: { projects: ProjectView[] }) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
