@@ -17,19 +17,29 @@ type Props = {
   contents: string;
   /** Sizes hint for the sheets, from the folder's rendered width. */
   sizes: string;
+  /** Held open (sheets fanned) by a parent, e.g. a scroll scene. */
+  open?: boolean;
 };
 
-// Closed → peeking (in view) → fanned (hover or keyboard focus), and the
+// Closed → peeking (in view) → fanned (hover, keyboard focus, or held open
+// by a parent with `open`), and the
 // whole folder lifts slightly on hover or focus. Only
 // transforms change; with reduced motion the states switch without
 // transition. The whole folder is one link to the case study.
 const FAN = [
-  "group-data-[state=peek]:-translate-y-[14%] group-data-[state=peek]:-rotate-3 group-hover:-translate-x-[22%] group-hover:-translate-y-[44%] group-hover:-rotate-[8deg] group-focus-visible:-translate-x-[22%] group-focus-visible:-translate-y-[44%] group-focus-visible:-rotate-[8deg]",
-  "group-data-[state=peek]:-translate-y-[22%] group-hover:-translate-y-[56%] group-hover:-rotate-1 group-focus-visible:-translate-y-[56%] group-focus-visible:-rotate-1",
-  "group-data-[state=peek]:-translate-y-[10%] group-data-[state=peek]:rotate-3 group-hover:translate-x-[22%] group-hover:-translate-y-[44%] group-hover:rotate-[7deg] group-focus-visible:translate-x-[22%] group-focus-visible:-translate-y-[44%] group-focus-visible:rotate-[7deg]",
+  "group-data-[state=peek]:-translate-y-[14%] group-data-[state=peek]:-rotate-3 group-hover:-translate-x-[22%] group-hover:-translate-y-[44%] group-hover:-rotate-[8deg] group-focus-visible:-translate-x-[22%] group-focus-visible:-translate-y-[44%] group-focus-visible:-rotate-[8deg] group-data-[state=open]:-translate-x-[22%] group-data-[state=open]:-translate-y-[44%] group-data-[state=open]:-rotate-[8deg]",
+  "group-data-[state=peek]:-translate-y-[22%] group-hover:-translate-y-[56%] group-hover:-rotate-1 group-focus-visible:-translate-y-[56%] group-focus-visible:-rotate-1 group-data-[state=open]:-translate-y-[56%] group-data-[state=open]:-rotate-1",
+  "group-data-[state=peek]:-translate-y-[10%] group-data-[state=peek]:rotate-3 group-hover:translate-x-[22%] group-hover:-translate-y-[44%] group-hover:rotate-[7deg] group-focus-visible:translate-x-[22%] group-focus-visible:-translate-y-[44%] group-focus-visible:rotate-[7deg] group-data-[state=open]:translate-x-[22%] group-data-[state=open]:-translate-y-[44%] group-data-[state=open]:rotate-[7deg]",
 ];
 
-export function ProjectFolder({ slug, title, sheets, contents, sizes }: Props) {
+export function ProjectFolder({
+  slug,
+  title,
+  sheets,
+  contents,
+  sizes,
+  open,
+}: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [inView, setInView] = useState(false);
 
@@ -52,7 +62,7 @@ export function ProjectFolder({ slug, title, sheets, contents, sizes }: Props) {
     <Link
       ref={ref}
       to={`/projects/${slug}`}
-      data-state={inView ? "peek" : "closed"}
+      data-state={open ? "open" : inView ? "peek" : "closed"}
       className="group relative block aspect-[5/4] w-full focus-visible:outline-offset-8"
     >
       {/* The folder lifts and grows a little while hovered or focused.
@@ -93,7 +103,7 @@ export function ProjectFolder({ slug, title, sheets, contents, sizes }: Props) {
         </div>
 
         {/* Front panel: leans back a little as the folder opens. */}
-        <div className="absolute inset-x-0 top-[34%] bottom-0 origin-bottom rounded-[1.25rem] border border-rule bg-paper shadow-[0_-12px_40px_-24px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out-expo group-hover:[transform:rotateX(-14deg)] group-focus-visible:[transform:rotateX(-14deg)] group-data-[state=peek]:[transform:rotateX(-6deg)] motion-reduce:transition-none">
+        <div className="absolute inset-x-0 top-[34%] bottom-0 origin-bottom rounded-[1.25rem] border border-rule bg-paper shadow-[0_-12px_40px_-24px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out-expo group-hover:[transform:rotateX(-14deg)] group-focus-visible:[transform:rotateX(-14deg)] group-data-[state=open]:[transform:rotateX(-14deg)] group-data-[state=peek]:[transform:rotateX(-6deg)] motion-reduce:transition-none">
           <div className="flex h-full flex-col justify-end p-5 sm:p-7">
             {/* The link's name starts with what's visible (voice control). */}
             <p className="font-display text-title">
