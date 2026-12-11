@@ -1,7 +1,8 @@
 /**
  * Mouse lens over the halftone portrait (hero option A, an agreed exception
  * to the transform/opacity rule; see DESIGN-BRIEF.md): the portrait's dots
- * are redrawn on a canvas, and those near the pointer swell.
+ * are redrawn on a canvas, and those near the pointer swell inside a thin
+ * accent ring. The system cursor stays.
  *
  * Only started for a fine pointer with motion allowed (see HeroPortrait).
  * The static mask stays underneath and is hidden only once the canvas has
@@ -16,6 +17,7 @@ const DOT_MAX = 0.6; // radius at 255, in cells (scripts/halftone.py)
 const REACH = 0.24; // lens radius, as a share of the portrait's width
 const SWELL = 0.5; // extra radius at the lens centre (0.5 = 1.5× the dot)
 const CAP = 0.5; // swollen dots stop where they touch their neighbours
+const RING = 0.92; // the lens ring, as a share of the lens radius
 const EASE = 0.18; // per frame, towards the pointer and the target strength
 
 type Dots = { cols: number; rows: number; light: Uint8Array; dark: Uint8Array };
@@ -79,7 +81,11 @@ export function startLens(
   let target = 0;
   let w = 0;
   let h = 0;
+  // Canvas pixels per CSS pixel, per axis.
+  let sx = 1;
+  let sy = 1;
   let ink = "";
+  let accent = "";
   let theme: "light" | "dark" = "light";
   // The patch the last frame swelled, so the next can put it back.
   let last: Rect | undefined;
@@ -88,20 +94,67 @@ export function startLens(
     // The dots are painted in the ink colour (the mask's background), and
     // the dark theme has its own dot sizes, like its own mask.
     ink = getComputedStyle(mask).backgroundColor;
+    accent = getComputedStyle(mask).getPropertyValue("--color-accent").trim();
     theme =
       getComputedStyle(document.documentElement).colorScheme === "dark"
         ? "dark"
         : "light";
   };
 
+  // The dots at rest, drawn once per size and theme. Every frame copies
+  // from it pixel for pixel and draws only the swollen dots on top, so
+  // outside the lens the canvas is exactly the static portrait. (Redrawing a
+  // patch of dots instead comes out a shade different from the full drawing
+  // where dots overlap, which showed as a pale box around the pointer.)
+  const rest = document.createElement("canvas");
+  const restCtx = rest.getContext("2d")!;
+
+  /** Adds each dot to the current path of `path`, at `size(x, y, radius)`. */
+  const trace = (
+    path: CanvasRenderingContext2D,
+    size: (x: number, y: number, rad: number) => number,
+    [x0, y0, x1, y1]: Rect,
+  ) => {
+    if (!dots) return;
+    const { cols, rows } = dots;
+    const radii = dots[theme];
+    const cell = w / cols;
+    const unit = (cell * DOT_MAX) / 255;
+    // Dots whose centre is within a cell or two of the area.
+    const r0 = Math.max(0, Math.floor(y0 / cell) - 1);
+    const r1 = Math.min(rows - 1, Math.ceil(y1 / cell) + 1);
+    const c0 = Math.max(0, Math.floor(x0 / cell) - 2);
+    const c1 = Math.min(cols - 1, Math.ceil(x1 / cell) + 1);
+    for (let r = r0; r <= r1; r++) {
+      const y = (r + 0.5) * cell;
+      const shift = r % 2 ? 0.5 : 0; // offset rows, as in the mask
+      for (let c = c0; c <= c1; c++) {
+        const base = radii[r * cols + c]!;
+        if (!base) continue;
+        const x = (c + 0.5 + shift) * cell;
+        const rad = size(x, y, base * unit);
+        if (!rad) continue;
+        path.moveTo(x + rad, y);
+        path.arc(x, y, rad, 0, Math.PI * 2);
+      }
+    }
+  };
+
   const resize = () => {
     const box = host.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     w = box.width;
     h = box.height;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = rest.width = Math.round(w * ratio);
+    canvas.height = rest.height = Math.round(h * ratio);
+    // The canvas's own scale (whole pixels), so copied patches line up.
+    sx = canvas.width / w || ratio;
+    sy = canvas.height / h || ratio;
+    restCtx.setTransform(sx, 0, 0, sy, 0, 0);
+    restCtx.fillStyle = ink;
+    restCtx.beginPath();
+    trace(restCtx, (_x, _y, rad) => rad, [0, 0, w, h]);
+    restCtx.fill();
   };
 
   /** The patch the lens swells now (none at rest), padded by a cell. */
@@ -111,54 +164,54 @@ export function startLens(
     return [ptr.x - pad, ptr.y - pad, ptr.x + pad, ptr.y + pad];
   };
 
-  /** Redraws the dots inside `area` (all of them without one). */
+  /** Puts back the dots at rest inside `area` (everywhere without one),
+   * then draws the swollen ones. */
   const draw = (area?: Rect) => {
     if (!dots) return;
-    const { cols, rows } = dots;
-    const radii = dots[theme];
-    const cell = w / cols;
-    const reach = w * REACH;
-    const unit = (cell * DOT_MAX) / 255;
-    const cap = cell * CAP;
-    const [x0, y0, x1, y1] = area ?? [0, 0, w, h];
-    // Dots whose centre is within a cell of the area can reach into it.
-    const r0 = Math.max(0, Math.floor(y0 / cell) - 1);
-    const r1 = Math.min(rows - 1, Math.ceil(y1 / cell) + 1);
-    const c0 = Math.max(0, Math.floor(x0 / cell) - 2);
-    const c1 = Math.min(cols - 1, Math.ceil(x1 / cell) + 1);
-    ctx.save();
-    if (area) {
-      ctx.beginPath();
-      ctx.rect(x0, y0, x1 - x0, y1 - y0);
-      ctx.clip();
+    // In canvas pixels, whole ones, so the copy is exact.
+    const px = area
+      ? [
+          Math.max(0, Math.floor(area[0] * sx)),
+          Math.max(0, Math.floor(area[1] * sy)),
+          Math.min(canvas.width, Math.ceil(area[2] * sx)),
+          Math.min(canvas.height, Math.ceil(area[3] * sy)),
+        ]
+      : [0, 0, canvas.width, canvas.height];
+    const [X0, Y0, X1, Y1] = px as [number, number, number, number];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (X1 > X0 && Y1 > Y0) {
+      ctx.clearRect(X0, Y0, X1 - X0, Y1 - Y0);
+      ctx.drawImage(rest, X0, Y0, X1 - X0, Y1 - Y0, X0, Y0, X1 - X0, Y1 - Y0);
     }
-    ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    const lens = lensRect();
+    if (!lens) return;
+    // Swollen dots are only ever larger, so drawn over the ones at rest they
+    // cover them.
+    const reach = w * REACH;
+    const cap = (w / dots.cols) * CAP;
+    ctx.setTransform(sx, 0, 0, sy, 0, 0);
     ctx.fillStyle = ink;
     ctx.beginPath();
-    for (let r = r0; r <= r1; r++) {
-      const y = (r + 0.5) * cell;
-      const shift = r % 2 ? 0.5 : 0; // offset rows, as in the mask
-      for (let c = c0; c <= c1; c++) {
-        const base = radii[r * cols + c]!;
-        if (!base) continue;
-        const x = (c + 0.5 + shift) * cell;
-        let rad = base * unit;
-        if (strength > 0.001) {
-          const d = Math.hypot(x - ptr.x, y - ptr.y) / reach;
-          if (d < 1) {
-            const f = (1 - d * d) ** 2; // smooth bump, 1 at the centre
-            rad = Math.max(
-              rad,
-              Math.min(rad * (1 + SWELL * strength * f), cap),
-            );
-          }
-        }
-        ctx.moveTo(x + rad, y);
-        ctx.arc(x, y, rad, 0, Math.PI * 2);
-      }
-    }
+    trace(
+      ctx,
+      (x, y, rad) => {
+        const d = Math.hypot(x - ptr.x, y - ptr.y) / reach;
+        if (d >= 1) return 0;
+        const f = (1 - d * d) ** 2; // smooth bump, 1 at the centre
+        const swollen = Math.min(rad * (1 + SWELL * strength * f), cap);
+        return swollen > rad ? swollen : 0;
+      },
+      lens,
+    );
     ctx.fill();
-    ctx.restore();
+    // A thin ring marks the lens (the system cursor stays as it is).
+    ctx.globalAlpha = strength;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(ptr.x, ptr.y, reach * RING, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   };
 
   const tick = () => {
