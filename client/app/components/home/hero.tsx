@@ -29,21 +29,17 @@ export function Hero({
 }) {
   const { availability } = settings;
   // Options from the admin's Settings → Home hero. The portrait or the
-  // drawing sits beside the name; on phones it follows the name. With the wide
-  // name, which takes that space, the portrait stands behind the name like a
-  // magazine cover ("Ahmed" runs over it), and the drawing fills the gap under
-  // "Sabbir", left of "Ahmed".
+  // drawing sits beside the name; with both, the portrait does and the
+  // drawing goes under the name. On phones they follow the name. With the
+  // wide name, which takes that space, the portrait stands behind the name
+  // like a magazine cover ("Ahmed" runs over it), and the drawing fills the
+  // gap under "Sabbir", left of "Ahmed".
   const { visual, wideName, proofCard } = heroOf(settings);
   const card = proofCard && proof;
-  const cover = visual === "portrait" && wideName;
-  const art =
-    visual === "drawing" ? (
-      <Suspense>
-        <BusinessDrawing className="block w-full" />
-      </Suspense>
-    ) : visual === "portrait" ? (
-      <HeroPortrait className="w-full md:h-full md:w-auto" />
-    ) : null;
+  const portrait = visual === "portrait" || visual === "both";
+  const drawing = visual === "drawing" || visual === "both";
+  const both = portrait && drawing;
+  const cover = portrait && wideName;
   const root = useRef<HTMLElement>(null);
 
   // The intro: the counter runs 000→100 while the name sets in letter by
@@ -146,7 +142,7 @@ export function Hero({
 
       <div
         className={`relative mt-10 sm:mt-14 ${
-          art && !wideName
+          (portrait || drawing) && !wideName
             ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
             : ""
         }`}
@@ -171,19 +167,36 @@ export function Hero({
           </span>
         </h1>
 
-        {art && (
+        {portrait && (
           <div
             className={`mt-12 w-[85%] max-w-md ${
               !wideName
-                ? "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
-                : cover
-                  ? // Same type size as the name, so 1.64em is both lines.
-                    // Left of the badge, which keeps the top-right corner.
-                    "md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
-                  : "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
+                ? `lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24 ${
+                    both ? "lg:col-start-2 lg:row-span-2 lg:row-start-1" : ""
+                  }`
+                : // Same type size as the name, so 1.64em is both lines.
+                  // Left of the badge, which keeps the top-right corner.
+                  "md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
             }`}
           >
-            {art}
+            <HeroPortrait className="w-full md:h-full md:w-auto" />
+          </div>
+        )}
+
+        {drawing && (
+          <div
+            className={`mt-12 w-[85%] max-w-md ${
+              wideName
+                ? "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
+                : both
+                  ? // Under the name, beside the portrait.
+                    "lg:col-start-1 lg:row-start-2 lg:mt-10"
+                  : "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
+            }`}
+          >
+            <Suspense>
+              <BusinessDrawing className="block w-full" />
+            </Suspense>
           </div>
         )}
 

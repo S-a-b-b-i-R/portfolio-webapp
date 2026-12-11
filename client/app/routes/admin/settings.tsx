@@ -118,7 +118,12 @@ function toPayload(d: Draft) {
       href: p.href.trim(),
     })),
     // The lens only exists over the portrait; the server refuses it otherwise.
-    hero: { ...d.hero, lens: d.hero.visual === "portrait" && d.hero.lens },
+    hero: {
+      ...d.hero,
+      lens:
+        (d.hero.visual === "portrait" || d.hero.visual === "both") &&
+        d.hero.lens,
+    },
   };
 }
 
@@ -146,13 +151,19 @@ const HERO_VISUALS: {
   {
     value: "portrait",
     label: "Portrait",
-    hint: "Halftone portrait in ink dots, beside the name. With the wide name it fills the space under “Sabbir”, left of “Ahmed”.",
+    hint: "Halftone portrait in ink dots, beside the name. With the wide name it stands behind the name like a magazine cover.",
     ready: true,
   },
   {
     value: "drawing",
     label: "Isometric drawing",
     hint: "Warehouse, counter and approvals desk, lit in step with the rotating word. With the wide name it fills the space under “Sabbir”, left of “Ahmed”.",
+    ready: true,
+  },
+  {
+    value: "both",
+    label: "Portrait and drawing",
+    hint: "The portrait beside the name and the drawing under it. With the wide name: the magazine cover, and the drawing under “Sabbir”.",
     ready: true,
   },
 ];
