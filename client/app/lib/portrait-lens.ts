@@ -1,8 +1,9 @@
 /**
  * Mouse lens over the halftone portrait (hero option A, an agreed exception
  * to the transform/opacity rule; see DESIGN-BRIEF.md): the portrait's dots
- * are redrawn on a canvas, and those near the pointer swell inside a thin
- * accent ring. The system cursor stays.
+ * are redrawn on a canvas; those near the pointer swell, and a small zoom
+ * lens with a thin accent ring magnifies the dots right under it. It starts
+ * over the figure, not the empty paper around it. The system cursor stays.
  *
  * Only started for a fine pointer with motion allowed (see HeroPortrait).
  * The static mask stays underneath and is hidden only once the canvas has
@@ -14,10 +15,12 @@
 /** halftone-dots.png: one pixel per dot, red = light theme, green = dark. */
 const DOTS_URL = "/portrait/halftone-dots.png";
 const DOT_MAX = 0.6; // radius at 255, in cells (scripts/halftone.py)
-const REACH = 0.24; // lens radius, as a share of the portrait's width
+const REACH = 0.24; // swell radius, as a share of the portrait's width
 const SWELL = 0.5; // extra radius at the lens centre (0.5 = 1.5× the dot)
 const CAP = 0.5; // swollen dots stop where they touch their neighbours
-const RING = 0.92; // the lens ring, as a share of the lens radius
+const LENS = 0.085; // zoom lens radius, as a share of the portrait's width
+const ZOOM = 1.8; // magnification inside the zoom lens
+const TICK = 8; // length of the four ticks on the lens ring, CSS px
 const EASE = 0.18; // per frame, towards the pointer and the target strength
 
 type Dots = { cols: number; rows: number; light: Uint8Array; dark: Uint8Array };
@@ -160,7 +163,11 @@ export function startLens(
   /** The patch the lens swells now (none at rest), padded by a cell. */
   const lensRect = (): Rect | undefined => {
     if (strength <= 0.001 || !dots) return undefined;
-    const pad = w * REACH + (w / dots.cols) * 1.5;
+    // The swell or the lens ring and its ticks, whichever reaches further.
+    const pad = Math.max(
+      w * REACH + (w / dots.cols) * 1.5,
+      w * LENS + TICK + 3,
+    );
     return [ptr.x - pad, ptr.y - pad, ptr.x + pad, ptr.y + pad];
   };
 
@@ -204,14 +211,66 @@ export function startLens(
       lens,
     );
     ctx.fill();
-    // A thin ring marks the lens (the system cursor stays as it is).
+
+    // The zoom lens: it opens from the pointer as the strength rises, and
+    // shows the dots at rest under it, magnified about the pointer.
+    const open = 1 - (1 - strength) ** 3;
+    const radius = w * LENS * open;
+    if (radius < 0.5) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ptr.x, ptr.y, radius, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.clearRect(ptr.x - radius, ptr.y - radius, radius * 2, radius * 2);
+    ctx.translate(ptr.x, ptr.y);
+    ctx.scale(ZOOM, ZOOM);
+    ctx.translate(-ptr.x, -ptr.y);
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    const half = radius / ZOOM; // the patch of portrait the lens shows
+    trace(ctx, (_x, _y, rad) => rad, [
+      ptr.x - half,
+      ptr.y - half,
+      ptr.x + half,
+      ptr.y + half,
+    ]);
+    ctx.fill();
+    ctx.restore();
+
+    // A thin accent ring with four ticks marks the lens.
     ctx.globalAlpha = strength;
     ctx.strokeStyle = accent;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.arc(ptr.x, ptr.y, reach * RING, 0, Math.PI * 2);
+    ctx.arc(ptr.x, ptr.y, radius, 0, Math.PI * 2);
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ] as const) {
+      ctx.moveTo(ptr.x + dx * radius, ptr.y + dy * radius);
+      ctx.lineTo(ptr.x + dx * (radius + TICK), ptr.y + dy * (radius + TICK));
+    }
     ctx.stroke();
     ctx.globalAlpha = 1;
+  };
+
+  /** Whether (x, y) is over the figure: a dot there or right next to it. */
+  const onFigure = (x: number, y: number) => {
+    if (!dots) return false;
+    const { cols, rows, light, dark } = dots;
+    const cell = w / cols;
+    const r = Math.floor(y / cell);
+    const c = Math.floor(x / cell - (r % 2 ? 0.5 : 0));
+    for (let i = r - 1; i <= r + 1; i++) {
+      if (i < 0 || i >= rows) continue;
+      for (let j = c - 1; j <= c + 1; j++) {
+        if (j < 0 || j >= cols) continue;
+        if (light[i * cols + j] || dark[i * cols + j]) return true;
+      }
+    }
+    return false;
   };
 
   const tick = () => {
@@ -245,9 +304,9 @@ export function startLens(
     const box = host.getBoundingClientRect();
     const x = e.clientX - box.left;
     const y = e.clientY - box.top;
-    // Near or over the portrait, even through the name set over it.
-    const margin = w * REACH * 0.5;
-    const near = x > -margin && y > -margin && x < w + margin && y < h + margin;
+    // Over the figure, even through the name set over it; not over the
+    // empty paper around it.
+    const near = x >= 0 && y >= 0 && x < w && y < h && onFigure(x, y);
     if (!near && target === 0 && strength === 0) return; // far, and at rest
     if (near && target === 0) {
       // Start where the pointer comes in, not from the last spot.

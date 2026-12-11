@@ -396,7 +396,7 @@ export default function SettingsRoute({
             {
               key: "lens" as const,
               label: "Mouse lens",
-              hint: "The portrait's dots swell around a mouse pointer (not on touch screens or with reduced motion). Needs the portrait.",
+              hint: "Over the figure, the dots around a mouse pointer swell and a small zoom lens magnifies them (not on touch screens or with reduced motion). Needs the portrait.",
               disabled: !portrait,
               checked: portrait && draft.hero.lens,
             },
