@@ -153,7 +153,9 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
                   {p.title}
                 </Link>
               </h3>
-              <p className="mt-4 max-w-xl text-lg leading-snug">{p.summary}</p>
+              <p className="mt-4 max-w-xl text-lg leading-normal">
+                {p.summary}
+              </p>
 
               {p.metrics.length > 0 && (
                 <ol

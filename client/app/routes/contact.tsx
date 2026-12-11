@@ -73,7 +73,7 @@ export default function Contact({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <h1 className="font-display text-hero">Contact</h1>
 
-      <div className="mt-8 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="max-w-2xl">
           <p className="text-lead">
             A role, a project, or a question about something I wrote: send a

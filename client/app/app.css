@@ -29,7 +29,7 @@
 
   /* Type scale. Display sizes are fluid; the hero is the one place type
      goes past 6rem (the oversized name is a brief requirement). */
-  --text-hero: clamp(4.5rem, 16vw, 12.5rem);
+  --text-hero: clamp(4.5rem, min(16vw, 24svh), 12.5rem);
   --text-hero--line-height: 0.82;
   --text-hero--letter-spacing: -0.02em;
   --text-display: clamp(3rem, 8vw, 6rem);
@@ -246,13 +246,13 @@ body {
   animation-timing-function: var(--ease-out-expo);
 }
 
-/* Long-form reading (case studies, posts). Text keeps a ~68ch measure and
+/* Long-form reading (case studies, posts). Text keeps a ~58ch measure (about 70 characters a line) and
    shares its left edge with the page header; figures extend to the right. */
 @layer components {
   .prose-case {
     display: grid;
     grid-template-columns:
-      [wide-start content-start] minmax(0, 68ch)
+      [wide-start content-start] minmax(0, 58ch)
       [content-end] minmax(0, 1fr) [wide-end];
     @apply text-[1.0625rem] leading-[1.7];
   }

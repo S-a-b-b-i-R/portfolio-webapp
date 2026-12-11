@@ -36,7 +36,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <h1 className="font-display text-hero">Blog</h1>
-      <div className="mt-8 grid items-end gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="mt-12 grid items-end gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto]">
         <p className="max-w-2xl text-lead">
           Notes from building software: what I tried, what worked, and what I
           would change.

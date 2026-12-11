@@ -176,7 +176,7 @@ function ProjectPanels({ project: p }: { project: ProjectView }) {
               {p.title}
             </Link>
           </h3>
-          <p className="mt-4 text-lg leading-snug">{p.summary}</p>
+          <p className="mt-4 text-lg leading-normal">{p.summary}</p>
           <p className="mt-5 meta text-muted">
             {p.stack.slice(0, 5).join(" · ")}
           </p>
