@@ -15,6 +15,18 @@ function whenOpen(this: { availability?: { open?: boolean } }) {
   return this.availability?.open === true;
 }
 
+/** What fills the right half of the home hero (portrait and drawing never both). */
+export const HERO_VISUALS = ["none", "portrait", "drawing"] as const;
+
+// The mouse lens swells the portrait's dots, so it needs the portrait.
+// `hero` is a nested path, so `this` is the settings document.
+function lensNeedsPortrait(
+  this: { hero?: { visual?: string } },
+  lens: boolean,
+) {
+  return !lens || this.hero?.visual === "portrait";
+}
+
 const profileSchema = new Schema(
   {
     label: text(30),
@@ -49,6 +61,26 @@ const settingsSchema = new Schema(
     /** Public contact address. */
     email: { ...text(254), lowercase: true, match: EMAIL },
     profiles: { type: [profileSchema], default: [], validate: maxItems(6) },
+    /**
+     * Home hero layout. The defaults are the plain hero (name, badge, empty
+     * right half); documents saved before this field existed read as that.
+     */
+    hero: {
+      visual: { type: String, enum: HERO_VISUALS, default: "none" },
+      /** Dots swell near a mouse pointer; portrait only. */
+      lens: {
+        type: Boolean,
+        default: false,
+        validate: {
+          validator: lensNeedsPortrait,
+          message: "The lens needs the portrait",
+        },
+      },
+      /** The name runs across the full width (over the portrait, if shown). */
+      wideName: { type: Boolean, default: false },
+      /** A card with the featured project's sourced figure. */
+      proofCard: { type: Boolean, default: false },
+    },
   },
   { timestamps: true },
 );
@@ -65,6 +97,7 @@ export const SETTINGS_EDITABLE_FIELDS = [
   "resumeUrl",
   "email",
   "profiles",
+  "hero",
 ] as const;
 export const PUBLIC_SETTINGS_FIELDS = SETTINGS_EDITABLE_FIELDS;
 
