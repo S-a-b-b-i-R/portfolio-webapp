@@ -13,6 +13,15 @@ import { gsap, MOTION_OK, useGSAP } from "~/lib/motion";
 const WORDS = ["inventory", "point of sale", "approvals"];
 const LAST = "the whole business";
 
+/**
+ * Fired on window each time the word changes, with the index of the new word
+ * in WORDS, or WORD_COUNT for "the whole business". The hero drawing follows it.
+ */
+export const HERO_WORD_EVENT = "hero-word";
+export const WORD_COUNT = WORDS.length;
+const announce = (i: number) =>
+  window.dispatchEvent(new CustomEvent(HERO_WORD_EVENT, { detail: i }));
+
 export function RotatingWord() {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -38,16 +47,19 @@ export function RotatingWord() {
           const out = words[order[i - 1]!]!;
           const next = words[order[i]!]!;
           const at = (i - 1) * 1.05;
-          tl.to(out, { yPercent: -110, autoAlpha: 0 }, at).fromTo(
-            next,
-            { yPercent: 110, autoAlpha: 0 },
-            { yPercent: 0, autoAlpha: 1 },
-            at,
-          );
+          tl.to(out, { yPercent: -110, autoAlpha: 0 }, at)
+            .fromTo(
+              next,
+              { yPercent: 110, autoAlpha: 0 },
+              { yPercent: 0, autoAlpha: 1 },
+              at,
+            )
+            .call(announce, [order[i]!], at);
         }
         return () => {
           el.removeAttribute("data-rotating");
           gsap.set(words, { clearProps: "all" });
+          announce(WORD_COUNT);
         };
       });
     },

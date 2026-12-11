@@ -152,8 +152,8 @@ const HERO_VISUALS: {
   {
     value: "drawing",
     label: "Isometric drawing",
-    hint: "Warehouse, counter and approvals desk, lit in step with the rotating word. Not built yet.",
-    ready: false,
+    hint: "Warehouse, counter and approvals desk, lit in step with the rotating word. With the wide name it fills the space under “Sabbir”, left of “Ahmed”.",
+    ready: true,
   },
 ];
 

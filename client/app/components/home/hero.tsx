@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { lazy, Suspense, useRef } from "react";
 
 import { ContactButton, ResumeButton } from "~/components/cta";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
@@ -11,6 +11,13 @@ import { finishIntro, introPending } from "~/lib/intro";
 import { gsap, SplitText, useGSAP } from "~/lib/motion";
 import { heroOf } from "~/lib/settings";
 
+// Loaded only when the admin picks the drawing (Settings → Home hero).
+const BusinessDrawing = lazy(() =>
+  import("~/components/home/business-drawing").then((m) => ({
+    default: m.BusinessDrawing,
+  })),
+);
+
 export function Hero({
   settings,
   proof,
@@ -20,11 +27,17 @@ export function Hero({
   proof?: Parameters<typeof ProofCard>[0]["project"];
 }) {
   const { availability } = settings;
-  // Options from the admin's Settings → Hero. The portrait and the drawing
-  // (right half) aren't built yet, so for now only the name and the card
-  // change anything.
-  const { wideName, proofCard } = heroOf(settings);
+  // Options from the admin's Settings → Home hero. The portrait isn't built
+  // yet. The drawing sits beside the name; with the wide name, which takes
+  // that space, it fills the gap under "Sabbir", left of "Ahmed". On phones
+  // it follows the name either way.
+  const { visual, wideName, proofCard } = heroOf(settings);
   const card = proofCard && proof;
+  const drawing = visual === "drawing" && (
+    <Suspense>
+      <BusinessDrawing className="block w-full" />
+    </Suspense>
+  );
   const root = useRef<HTMLElement>(null);
 
   // The intro: the counter runs 000→100 while the name sets in letter by
@@ -125,7 +138,13 @@ export function Hero({
         ))}
       </dl>
 
-      <div className="relative mt-10 sm:mt-14">
+      <div
+        className={`relative mt-10 sm:mt-14 ${
+          drawing && !wideName
+            ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
+            : ""
+        }`}
+      >
         {/* Wide name (option D): bigger, "Ahmed" pushed to the right edge,
             the badge in the gap the first line leaves. From md up only: on
             phones the name already fills the width, and the badge is taller
@@ -145,6 +164,18 @@ export function Hero({
             {site.nameLines[1]}
           </span>
         </h1>
+
+        {drawing && (
+          <div
+            className={`mt-12 w-[85%] max-w-md ${
+              wideName
+                ? "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
+                : "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
+            }`}
+          >
+            {drawing}
+          </div>
+        )}
 
         {/* Counter and badge share one spot, top right of the name. */}
         <div className="absolute top-0 right-0 grid w-24 sm:w-32 lg:w-40">
