@@ -146,8 +146,8 @@ const HERO_VISUALS: {
   {
     value: "portrait",
     label: "Portrait",
-    hint: "Halftone portrait in ink dots. Not built yet.",
-    ready: false,
+    hint: "Halftone portrait in ink dots, beside the name. With the wide name it fills the space under “Sabbir”, left of “Ahmed”.",
+    ready: true,
   },
   {
     value: "drawing",
@@ -187,7 +187,6 @@ export default function SettingsRoute({
       setDraft((d) => ({ ...d, [key]: value }));
   const setHero = (patch: Partial<HeroSettings>) =>
     setDraft((d) => ({ ...d, hero: { ...d.hero, ...patch } }));
-  const portrait = draft.hero.visual === "portrait";
 
   return (
     <>
@@ -383,9 +382,10 @@ export default function SettingsRoute({
             {
               key: "lens" as const,
               label: "Mouse lens",
-              hint: "The portrait's dots swell around a mouse pointer. Needs the portrait.",
-              disabled: !portrait,
-              checked: portrait && draft.hero.lens,
+              // Not built yet: stays off until the lens ships.
+              hint: "The portrait's dots swell around a mouse pointer. Needs the portrait. Not built yet.",
+              disabled: true,
+              checked: false,
             },
             {
               key: "wideName" as const,
