@@ -2,15 +2,29 @@ import { useRef } from "react";
 
 import { ContactButton, ResumeButton } from "~/components/cta";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
+import { ProofCard } from "~/components/home/proof-card";
 import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";
 import { site } from "~/content/site";
 import type { SiteSettings } from "~/content/types";
 import { finishIntro, introPending } from "~/lib/intro";
 import { gsap, SplitText, useGSAP } from "~/lib/motion";
+import { heroOf } from "~/lib/settings";
 
-export function Hero({ settings }: { settings: SiteSettings }) {
+export function Hero({
+  settings,
+  proof,
+}: {
+  settings: SiteSettings;
+  /** Featured project for the proof card (option E), if it has a figure. */
+  proof?: Parameters<typeof ProofCard>[0]["project"];
+}) {
   const { availability } = settings;
+  // Options from the admin's Settings → Hero. The portrait and the drawing
+  // (right half) aren't built yet, so for now only the name and the card
+  // change anything.
+  const { wideName, proofCard } = heroOf(settings);
+  const card = proofCard && proof;
   const root = useRef<HTMLElement>(null);
 
   // The intro: the counter runs 000→100 while the name sets in letter by
@@ -112,9 +126,24 @@ export function Hero({ settings }: { settings: SiteSettings }) {
       </dl>
 
       <div className="relative mt-10 sm:mt-14">
-        <h1 className="intro-name font-display text-hero">
+        {/* Wide name (option D): bigger, "Ahmed" pushed to the right edge,
+            the badge in the gap the first line leaves. From md up only: on
+            phones the name already fills the width, and the badge is taller
+            than a line, so a right-aligned "Ahmed" would run into it. */}
+        <h1
+          className={`intro-name font-display text-hero ${
+            wideName ? "md:text-[clamp(4.5rem,24vw,17rem)]" : ""
+          }`}
+        >
           <span className="block">{site.nameLines[0]}</span>
-          <span className="block pl-[0.55em] italic">{site.nameLines[1]}</span>
+          <span
+            className={`block pl-[0.55em] italic ${
+              // A hair of right padding keeps the italic's overhang inside.
+              wideName ? "md:pr-[0.03em] md:pl-0 md:text-right" : ""
+            }`}
+          >
+            {site.nameLines[1]}
+          </span>
         </h1>
 
         {/* Counter and badge share one spot, top right of the name. */}
@@ -147,21 +176,24 @@ export function Hero({ settings }: { settings: SiteSettings }) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <ContactButton />
-          {settings.resumeUrl && <ResumeButton href={settings.resumeUrl} />}
-          <ul className="flex gap-6">
-            {settings.profiles.map((p) => (
-              <li key={p.href}>
-                <a
-                  href={p.href}
-                  className="inline-flex min-h-11 items-center underline hover:text-accent"
-                >
-                  {p.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <div className="grid gap-y-8 lg:justify-items-end">
+          {card && <ProofCard project={card} />}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <ContactButton />
+            {settings.resumeUrl && <ResumeButton href={settings.resumeUrl} />}
+            <ul className="flex gap-6">
+              {settings.profiles.map((p) => (
+                <li key={p.href}>
+                  <a
+                    href={p.href}
+                    className="inline-flex min-h-11 items-center underline hover:text-accent"
+                  >
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

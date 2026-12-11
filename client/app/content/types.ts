@@ -76,6 +76,21 @@ export type SiteSettings = {
   resumeUrl?: string;
   email: string;
   profiles: { label: string; href: string }[];
+  /** Home hero layout; missing on documents saved before it existed. */
+  hero?: HeroSettings;
+};
+
+/** What fills the right half of the home hero. */
+export type HeroVisual = "none" | "portrait" | "drawing";
+
+export type HeroSettings = {
+  visual: HeroVisual;
+  /** Dots swell near a mouse pointer; portrait only. */
+  lens: boolean;
+  /** The name runs across the full width. */
+  wideName: boolean;
+  /** A card with the featured project's first sourced figure. */
+  proofCard: boolean;
 };
 
 /** `GET /api/posts` items (published only), newest first. */
