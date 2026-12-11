@@ -10,9 +10,12 @@ import type { ProjectView } from "~/lib/project-view";
  */
 export function ProofCard({
   project: p,
+  compact = false,
   className = "",
 }: {
   project: ProjectView & { metrics: [ProjectView["metrics"][number]] };
+  /** Smaller, for pinning over the portrait (from lg up). */
+  compact?: boolean;
   className?: string;
 }) {
   const url = `/projects/${p.slug}`;
@@ -21,7 +24,9 @@ export function ProofCard({
   return (
     <aside
       aria-label={`${p.title} in one number`}
-      className={`w-full max-w-sm border border-rule bg-paper p-5 text-ink sm:p-6 ${className}`}
+      className={`w-full max-w-sm border border-rule bg-paper p-5 text-ink sm:p-6 ${
+        compact ? "lg:p-4" : ""
+      } ${className}`}
     >
       <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
         <p className="meta text-muted">{p.id}</p>
@@ -32,14 +37,22 @@ export function ProofCard({
           Source
         </a>
       </div>
-      <p className="mt-4 font-display text-display">{m.value}</p>
+      <p
+        className={`mt-4 font-display text-display ${
+          compact ? "lg:mt-3 lg:text-title" : ""
+        }`}
+      >
+        {m.value}
+      </p>
       <p className="mt-2 leading-snug">
         {m.label} in {p.title}
       </p>
       <Link
         viewTransition
         to={url}
-        className="group mt-5 inline-flex min-h-11 items-center gap-3 font-medium text-accent"
+        className={`group mt-5 inline-flex min-h-11 items-center gap-3 font-medium text-accent ${
+          compact ? "lg:mt-1" : ""
+        }`}
       >
         <span className="underline-offset-4 group-hover:underline">
           Read the case study
