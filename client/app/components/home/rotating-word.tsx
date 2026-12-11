@@ -12,8 +12,8 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "~/lib/motion";
 // JavaScript it never moves. Screen readers get the whole sentence once,
 // from the sr-only text.
 
-const WORDS = ["inventory", "point of sale", "approvals"];
-const LAST = "the whole business";
+export const WORDS = ["inventory", "point of sale", "approvals"];
+export const LAST = "the whole business";
 
 /**
  * Fired on window each time the word changes, with the index of the new word

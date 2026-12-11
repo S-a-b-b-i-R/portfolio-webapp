@@ -2,15 +2,22 @@ import { lazy, Suspense, useRef } from "react";
 
 import { ContactButton, ResumeButton } from "~/components/cta";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
+import { DrawingLegend } from "~/components/home/drawing-legend";
 import { HeroPortrait } from "~/components/home/hero-portrait";
 import { ProofCard } from "~/components/home/proof-card";
 import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";
+import { DrawRule } from "~/components/motion/draw-rule";
 import { site } from "~/content/site";
 import type { SiteSettings } from "~/content/types";
 import { finishIntro, introPending } from "~/lib/intro";
 import { gsap, SplitText, useGSAP } from "~/lib/motion";
 import { heroOf } from "~/lib/settings";
+
+// Name and sentence | portrait. The portrait's column is sized by the screen
+// height so it ends on the first screen; the band below reuses it.
+const SPLIT_COLS =
+  "lg:grid-cols-[minmax(0,1fr)_min(28rem,calc((100svh-21rem)*0.8))]";
 
 // Loaded only when the admin picks the drawing (Settings → Home hero).
 const BusinessDrawing = lazy(() =>
@@ -38,11 +45,13 @@ export function Hero({
   const card = proofCard && proof;
   const portrait = visual === "portrait" || visual === "both";
   const drawing = visual === "drawing" || visual === "both";
-  const both = portrait && drawing;
   const cover = portrait && wideName;
   // With the portrait beside the plain name, the sentence and buttons move
-  // up under the name and the proof card pins onto the portrait.
+  // up under the name, so they're on the first screen.
   const split = portrait && !wideName;
+  // Beside the portrait, the drawing (with its key) moves under a rule
+  // below the first screen, with the proof card.
+  const band = split && drawing;
   const root = useRef<HTMLElement>(null);
 
   const copy = (
@@ -50,9 +59,9 @@ export function Hero({
       <p className="font-display text-title">
         I build software for <RotatingWord />
       </p>
-      <p className="mt-5 text-lead">{settings.role}</p>
+      <p className="mt-5 text-lead text-pretty">{settings.role}</p>
       {availability.open && availability.text && (
-        <p className="mt-4 text-muted">{availability.text}</p>
+        <p className="mt-4 text-pretty text-muted">{availability.text}</p>
       )}
     </div>
   );
@@ -176,7 +185,7 @@ export function Hero({
       <div
         className={`relative mt-10 sm:mt-14 ${
           split
-            ? "pb-20 sm:pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_min(28rem,calc((100svh-21rem)*0.8))] lg:items-start lg:gap-x-12"
+            ? `lg:grid lg:items-start lg:gap-x-12 ${SPLIT_COLS} ${band ? "" : "pb-20 sm:pb-28"}`
             : drawing && !wideName
               ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
               : ""
@@ -210,6 +219,7 @@ export function Hero({
           <div className="mt-10 sm:mt-14 lg:col-start-1 lg:row-start-2 lg:mt-8">
             {copy}
             <div className="mt-6">{actions}</div>
+            {!band && card && <ProofCard project={card} className="mt-10" />}
           </div>
         )}
 
@@ -217,36 +227,24 @@ export function Hero({
           <div
             className={`relative mt-12 ${
               !wideName
-                ? "w-[85%] max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-none lg:pt-24"
+                ? "w-[85%] max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-none lg:pt-28"
                 : // Same type size as the name, so 1.64em is both lines.
                   // Left of the badge, which keeps the top-right corner.
                   "w-[85%] max-w-md md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
             }`}
           >
             <HeroPortrait lens={lens} className="w-full md:h-full md:w-auto" />
-            {/* The proof card pinned over the portrait's bottom-left corner
-                (below it on smaller screens). */}
-            {split && card && (
-              <ProofCard
-                project={card}
-                compact
-                className="mt-8 lg:absolute lg:bottom-0 lg:-left-8 lg:mt-0 lg:max-w-72"
-              />
-            )}
           </div>
         )}
 
-        {drawing && (
+        {drawing && !band && (
           <div
             // Replays the rotating word (and so the drawing) when it scrolls in.
             data-word-stage
             className={`mt-12 w-[85%] max-w-md ${
               wideName
                 ? "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
-                : both
-                  ? // Under the sentence, below the first screen.
-                    "lg:col-start-1 lg:row-start-3 lg:mt-16"
-                  : "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
+                : "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
             }`}
           >
             <Suspense>
@@ -274,6 +272,36 @@ export function Hero({
           )}
         </div>
       </div>
+
+      {/* Under a ruled line: the drawing with its key (the sentence's words,
+          lit in step), and the proof card in the portrait's column. */}
+      {band && (
+        <div className="pb-20 sm:pb-28">
+          <DrawRule className="mt-16 sm:mt-20" />
+          <div
+            className={`mt-10 grid gap-12 lg:items-center lg:gap-x-12 ${SPLIT_COLS}`}
+          >
+            {drawing && (
+              <div
+                // Replays the rotating word (and the drawing) when it scrolls in.
+                data-word-stage
+                className="grid items-center gap-x-8 gap-y-8 sm:grid-cols-[minmax(0,1fr)_auto]"
+              >
+                <Suspense>
+                  <BusinessDrawing className="block w-[85%] max-w-md sm:w-full" />
+                </Suspense>
+                <DrawingLegend />
+              </div>
+            )}
+            {card && (
+              <ProofCard
+                project={card}
+                className={`lg:w-full lg:max-w-none ${drawing ? "" : "lg:col-start-2"}`}
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       {!split && (
         <div className="mt-10 grid items-end gap-x-12 gap-y-8 pb-20 sm:mt-14 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_auto]">
