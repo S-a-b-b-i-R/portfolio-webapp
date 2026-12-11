@@ -108,6 +108,15 @@ body {
 /* In the base layer so component utilities (e.g. the project card) can
    override it. */
 @layer base {
+  /* Tailwind's reset gives buttons the arrow; clickable things get the hand. */
+  :where(button, [role="button"], summary, select, label[for]):not(:disabled) {
+    cursor: pointer;
+  }
+  /* The page heading takes focus after each navigation (site-shell.tsx) so
+     screen readers announce the new page; it is not a control, so no ring. */
+  h1[data-route-focus]:focus {
+    outline: none;
+  }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;

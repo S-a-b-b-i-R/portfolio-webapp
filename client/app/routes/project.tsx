@@ -134,7 +134,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
             <a
               key={l.href}
               href={l.href}
-              className="text-accent underline underline-offset-4 hover:text-ink"
+              className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-ink"
             >
               {l.label}
             </a>

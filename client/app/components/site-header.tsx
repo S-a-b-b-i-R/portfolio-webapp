@@ -38,7 +38,7 @@ export function SiteHeader() {
                   <NavLink
                     viewTransition
                     to={item.to}
-                    className="group inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink pointer-fine:min-h-6"
+                    className="group relative inline-flex min-h-11 items-center text-muted transition-colors before:absolute before:-inset-x-[9px] before:inset-y-0 before:content-[''] hover:text-ink aria-[current=page]:text-ink pointer-fine:min-h-6 pointer-fine:before:hidden"
                   >
                     {/* Index numbers from sm up; phones have no room. The
                         link's name stays "Projects". */}

@@ -27,7 +27,7 @@ export function ProofCard({
         <p className="meta text-muted">{p.id}</p>
         <a
           href={`${url}#source-1`}
-          className="inline-flex min-h-6 items-center meta text-muted underline hover:text-accent"
+          className="inline-flex min-h-6 items-center meta text-muted underline hover:text-accent pointer-coarse:min-h-11"
         >
           Source
         </a>
