@@ -15,8 +15,9 @@ function whenOpen(this: { availability?: { open?: boolean } }) {
   return this.availability?.open === true;
 }
 
-/** What fills the right half of the home hero (portrait and drawing never both). */
-export const HERO_VISUALS = ["none", "portrait", "drawing"] as const;
+/** What the home hero shows beside the name: nothing, the portrait, the
+ * drawing, or both ("both": the drawing then sits under the name). */
+export const HERO_VISUALS = ["none", "portrait", "drawing", "both"] as const;
 
 // The mouse lens swells the portrait's dots, so it needs the portrait.
 // `hero` is a nested path, so `this` is the settings document.
@@ -24,7 +25,7 @@ function lensNeedsPortrait(
   this: { hero?: { visual?: string } },
   lens: boolean,
 ) {
-  return !lens || this.hero?.visual === "portrait";
+  return !lens || ["portrait", "both"].includes(this.hero?.visual ?? "");
 }
 
 const profileSchema = new Schema(
