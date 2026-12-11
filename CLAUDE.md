@@ -84,7 +84,7 @@ After each slice, also update `D:\dev\PortfolioResearches.xlsx` (outside the rep
 | D4a | Numbered structure: numbered nav, outline section numerals, project IDs (P/01), footer wordmark (PR #39) | Done |
 | D4b | Halftone portrait hero (on hold) | On hold |
 | D4c | Case-file scroll scene for PlantFlow on home (pinned, sourced figures count up) (PR #40) | Done |
-| D4d | Craft: page transitions, magnetic buttons, terminal toast in the palette, rotating role word | In progress |
+| D4d | Craft: page transitions, magnetic buttons, terminal toast in the palette, rotating role word (PR #41) | Done |
 
 
 ## Design rules (from the brief)
