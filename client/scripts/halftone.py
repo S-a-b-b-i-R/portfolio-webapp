@@ -1,7 +1,9 @@
 """Halftone portrait for the home hero (option B).
 
 Turns an iPhone portrait-mode photo (HEIC) into the two dot masks the hero
-uses: public/portrait/halftone-light.webp and halftone-dark.webp. The masks
+uses: public/portrait/halftone-light.webp and halftone-dark.webp, plus
+halftone-dots.png, each dot's radius for the mouse lens (red: light theme,
+green: dark; one pixel per dot, in 1/255ths of DOT_MAX cells). The masks
 are white dots on transparent; the page paints them in the ink colour
 (`.halftone` in app/app.css). The light mask sizes dots by darkness (ink on
 paper), the dark one by lightness (paper-coloured dots on ink): one mask
@@ -34,6 +36,7 @@ W, H = 1000, 1250  # mask size; sharp up to ~500 CSS px wide on 2x screens
 CELL = 10  # dot pitch in mask pixels (100 columns)
 SS = 4  # supersampling for smooth dot edges
 GAMMA = {"light": 1.6, "dark": 1.3}  # tone curve per theme
+DOT_MAX = 0.6  # largest radius stored in halftone-dots.png, in cells
 
 
 def keep(sx: float, sy: float) -> bool:
@@ -48,9 +51,13 @@ def keep(sx: float, sy: float) -> bool:
     return head or (neck and not stray)
 
 
-def dots(photo: Image.Image, matte: Image.Image, theme: str) -> Image.Image:
+def dots(
+    photo: Image.Image, matte: Image.Image, theme: str
+) -> tuple[Image.Image, Image.Image]:
+    """The mask, and each dot's radius (one pixel per dot) for the lens."""
     cols, rows = W // CELL, H // CELL
     x0, y0, x1, y1 = CROP
+    radii = Image.new("L", (cols, rows), 0)
     out = Image.new("L", (W * SS, H * SS), 0)
     draw = ImageDraw.Draw(out)
     for r in range(rows):
@@ -67,10 +74,11 @@ def dots(photo: Image.Image, matte: Image.Image, theme: str) -> Image.Image:
             rad = CELL * SS * 0.5 * 1.15 * math.sqrt(tone * min(1, m * 1.2))
             if rad < SS * 0.6:
                 continue
+            radii.putpixel((c, r), round(rad / (CELL * SS) / DOT_MAX * 255))
             cx = (c + 0.5 + (0.5 if r % 2 else 0)) * CELL * SS  # offset rows
             cy = (r + 0.5) * CELL * SS
             draw.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=255)
-    return out.resize((W, H), Image.LANCZOS)
+    return out.resize((W, H), Image.LANCZOS), radii
 
 
 def main() -> None:
@@ -98,11 +106,12 @@ def main() -> None:
     photo = ImageOps.equalize(photo, mask=matte.point(lambda v: 255 if v > 128 else 0))
 
     args.out.mkdir(parents=True, exist_ok=True)
+    radii = {}
     for theme, (paper, ink) in {
         "light": ((246, 241, 233), (28, 25, 22)),
         "dark": ((28, 25, 22), (236, 229, 216)),
     }.items():
-        alpha = dots(photo, matte, theme)
+        alpha, radii[theme] = dots(photo, matte, theme)
         mask = Image.merge("LA", (Image.new("L", (W, H), 0), alpha)).convert("RGBA")
         # Lossy alpha at 60 looks the same as lossless at half the size.
         path = args.out / f"halftone-{theme}.webp"
@@ -113,6 +122,10 @@ def main() -> None:
             prev = Image.new("RGB", (W, H), paper)
             prev.paste(ink, mask=alpha)
             prev.save(args.preview / f"halftone-{theme}.png")
+    path = args.out / "halftone-dots.png"
+    zero = Image.new("L", radii["light"].size, 0)
+    Image.merge("RGB", (radii["light"], radii["dark"], zero)).save(path, optimize=True)
+    print(f"{path}  {path.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

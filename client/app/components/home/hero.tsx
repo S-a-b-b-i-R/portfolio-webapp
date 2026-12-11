@@ -34,7 +34,7 @@ export function Hero({
   // wide name, which takes that space, the portrait stands behind the name
   // like a magazine cover ("Ahmed" runs over it), and the drawing fills the
   // gap under "Sabbir", left of "Ahmed".
-  const { visual, wideName, proofCard } = heroOf(settings);
+  const { visual, lens, wideName, proofCard } = heroOf(settings);
   const card = proofCard && proof;
   const portrait = visual === "portrait" || visual === "both";
   const drawing = visual === "drawing" || visual === "both";
@@ -179,7 +179,7 @@ export function Hero({
                   "md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
             }`}
           >
-            <HeroPortrait className="w-full md:h-full md:w-auto" />
+            <HeroPortrait lens={lens} className="w-full md:h-full md:w-auto" />
           </div>
         )}
 

@@ -199,6 +199,9 @@ export default function SettingsRoute({
   const setHero = (patch: Partial<HeroSettings>) =>
     setDraft((d) => ({ ...d, hero: { ...d.hero, ...patch } }));
 
+  const portrait =
+    draft.hero.visual === "portrait" || draft.hero.visual === "both";
+
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -393,10 +396,9 @@ export default function SettingsRoute({
             {
               key: "lens" as const,
               label: "Mouse lens",
-              // Not built yet: stays off until the lens ships.
-              hint: "The portrait's dots swell around a mouse pointer. Needs the portrait. Not built yet.",
-              disabled: true,
-              checked: false,
+              hint: "The portrait's dots swell around a mouse pointer (not on touch screens or with reduced motion). Needs the portrait.",
+              disabled: !portrait,
+              checked: portrait && draft.hero.lens,
             },
             {
               key: "wideName" as const,
