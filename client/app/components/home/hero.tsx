@@ -40,7 +40,40 @@ export function Hero({
   const drawing = visual === "drawing" || visual === "both";
   const both = portrait && drawing;
   const cover = portrait && wideName;
+  // With the portrait beside the plain name, the sentence and buttons move
+  // up under the name and the proof card pins onto the portrait.
+  const split = portrait && !wideName;
   const root = useRef<HTMLElement>(null);
+
+  const copy = (
+    <div className="max-w-2xl">
+      <p className="font-display text-title">
+        I build software for <RotatingWord />
+      </p>
+      <p className="mt-5 text-lead">{settings.role}</p>
+      {availability.open && availability.text && (
+        <p className="mt-4 text-muted">{availability.text}</p>
+      )}
+    </div>
+  );
+  const actions = (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <ContactButton />
+      {settings.resumeUrl && <ResumeButton href={settings.resumeUrl} />}
+      <ul className="flex gap-6">
+        {settings.profiles.map((p) => (
+          <li key={p.href}>
+            <a
+              href={p.href}
+              className="inline-flex min-h-11 items-center underline hover:text-accent"
+            >
+              {p.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   // The intro: the counter runs 000→100 while the name sets in letter by
   // letter, then hands over to the badge. Only when the head script asked
@@ -142,9 +175,11 @@ export function Hero({
 
       <div
         className={`relative mt-10 sm:mt-14 ${
-          (portrait || drawing) && !wideName
-            ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
-            : ""
+          split
+            ? "pb-20 sm:pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_min(28rem,calc((100svh-21rem)*0.8))] lg:items-start lg:gap-x-12"
+            : drawing && !wideName
+              ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
+              : ""
         }`}
       >
         {/* Wide name (option D): bigger, "Ahmed" pushed to the right edge,
@@ -154,7 +189,9 @@ export function Hero({
         <h1
           className={`intro-name font-display text-hero ${
             wideName ? "md:text-[clamp(4.5rem,24vw,17rem)]" : ""
-          } ${cover ? "md:relative md:z-10 md:name-over" : ""}`}
+          } ${cover ? "md:relative md:z-10 md:name-over" : ""} ${
+            split ? "lg:col-start-1 lg:row-start-1" : ""
+          }`}
         >
           <span className="block">{site.nameLines[0]}</span>
           <span
@@ -167,30 +204,48 @@ export function Hero({
           </span>
         </h1>
 
+        {/* Beside the portrait, the sentence and the buttons come straight
+            under the name, so they're on the first screen. */}
+        {split && (
+          <div className="mt-10 sm:mt-14 lg:col-start-1 lg:row-start-2 lg:mt-8">
+            {copy}
+            <div className="mt-6">{actions}</div>
+          </div>
+        )}
+
         {portrait && (
           <div
-            className={`mt-12 w-[85%] max-w-md ${
+            className={`relative mt-12 ${
               !wideName
-                ? `lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24 ${
-                    both ? "lg:col-start-2 lg:row-span-2 lg:row-start-1" : ""
-                  }`
+                ? "w-[85%] max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-none lg:pt-24"
                 : // Same type size as the name, so 1.64em is both lines.
                   // Left of the badge, which keeps the top-right corner.
-                  "md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
+                  "w-[85%] max-w-md md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
             }`}
           >
             <HeroPortrait lens={lens} className="w-full md:h-full md:w-auto" />
+            {/* The proof card pinned over the portrait's bottom-left corner
+                (below it on smaller screens). */}
+            {split && card && (
+              <ProofCard
+                project={card}
+                compact
+                className="mt-8 lg:absolute lg:bottom-0 lg:-left-8 lg:mt-0 lg:max-w-72"
+              />
+            )}
           </div>
         )}
 
         {drawing && (
           <div
+            // Replays the rotating word (and so the drawing) when it scrolls in.
+            data-word-stage
             className={`mt-12 w-[85%] max-w-md ${
               wideName
                 ? "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
                 : both
-                  ? // Under the name, beside the portrait.
-                    "lg:col-start-1 lg:row-start-2 lg:mt-10"
+                  ? // Under the sentence, below the first screen.
+                    "lg:col-start-1 lg:row-start-3 lg:mt-16"
                   : "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
             }`}
           >
@@ -220,37 +275,15 @@ export function Hero({
         </div>
       </div>
 
-      <div className="mt-10 grid items-end gap-x-12 gap-y-8 pb-20 sm:mt-14 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="max-w-2xl">
-          <p className="font-display text-title">
-            I build software for <RotatingWord />
-          </p>
-          <p className="mt-5 text-lead">{settings.role}</p>
-          {availability.open && availability.text && (
-            <p className="mt-4 text-muted">{availability.text}</p>
-          )}
-        </div>
-
-        <div className="grid gap-y-8 lg:justify-items-end">
-          {card && <ProofCard project={card} />}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <ContactButton />
-            {settings.resumeUrl && <ResumeButton href={settings.resumeUrl} />}
-            <ul className="flex gap-6">
-              {settings.profiles.map((p) => (
-                <li key={p.href}>
-                  <a
-                    href={p.href}
-                    className="inline-flex min-h-11 items-center underline hover:text-accent"
-                  >
-                    {p.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+      {!split && (
+        <div className="mt-10 grid items-end gap-x-12 gap-y-8 pb-20 sm:mt-14 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_auto]">
+          {copy}
+          <div className="grid gap-y-8 lg:justify-items-end">
+            {card && <ProofCard project={card} />}
+            {actions}
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
