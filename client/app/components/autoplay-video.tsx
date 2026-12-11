@@ -79,7 +79,7 @@ export function AutoplayVideo({
       <button
         type="button"
         onClick={toggle}
-        className="absolute right-3 bottom-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-paper/90 px-3 meta text-ink transition-colors hover:bg-paper"
+        className="absolute right-3 bottom-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-paper/90 px-3 meta text-ink transition-colors hover:bg-paper pointer-coarse:min-h-11"
       >
         <svg
           aria-hidden="true"

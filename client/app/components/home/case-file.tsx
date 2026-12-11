@@ -70,7 +70,9 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
           tl.from(row, { opacity: 0, y: 24, duration: 0.12 }, at);
           const el = counters[i];
           const count = el && parseCount(finals[i]!);
-          if (!el || !count) return;
+          // Small counts ("3 weeks") just fade in with their row: counting
+          // 0, 1, 2 would show "1 weeks" on the way.
+          if (!el || !count || count.n < 10) return;
           const c = { n: 0 };
           tl.to(
             c,
@@ -178,7 +180,7 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
                         <p className="text-sm leading-snug">{m.label}</p>
                         <a
                           href={`${url}#source-${i + 1}`}
-                          className="mt-1.5 inline-flex min-h-6 items-center meta text-muted underline hover:text-accent"
+                          className="mt-1.5 inline-flex min-h-6 items-center meta text-muted underline hover:text-accent pointer-coarse:min-h-11"
                         >
                           Source {i + 1}
                         </a>
