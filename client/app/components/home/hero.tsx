@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef } from "react";
 
 import { ContactButton, ResumeButton } from "~/components/cta";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
+import { HeroPortrait } from "~/components/home/hero-portrait";
 import { ProofCard } from "~/components/home/proof-card";
 import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";
@@ -27,17 +28,22 @@ export function Hero({
   proof?: Parameters<typeof ProofCard>[0]["project"];
 }) {
   const { availability } = settings;
-  // Options from the admin's Settings → Home hero. The portrait isn't built
-  // yet. The drawing sits beside the name; with the wide name, which takes
-  // that space, it fills the gap under "Sabbir", left of "Ahmed". On phones
-  // it follows the name either way.
+  // Options from the admin's Settings → Home hero. The portrait or the
+  // drawing sits beside the name; on phones it follows the name. With the wide
+  // name, which takes that space, the portrait stands behind the name like a
+  // magazine cover ("Ahmed" runs over it), and the drawing fills the gap under
+  // "Sabbir", left of "Ahmed".
   const { visual, wideName, proofCard } = heroOf(settings);
   const card = proofCard && proof;
-  const drawing = visual === "drawing" && (
-    <Suspense>
-      <BusinessDrawing className="block w-full" />
-    </Suspense>
-  );
+  const cover = visual === "portrait" && wideName;
+  const art =
+    visual === "drawing" ? (
+      <Suspense>
+        <BusinessDrawing className="block w-full" />
+      </Suspense>
+    ) : visual === "portrait" ? (
+      <HeroPortrait className="w-full md:h-full md:w-auto" />
+    ) : null;
   const root = useRef<HTMLElement>(null);
 
   // The intro: the counter runs 000→100 while the name sets in letter by
@@ -140,7 +146,7 @@ export function Hero({
 
       <div
         className={`relative mt-10 sm:mt-14 ${
-          drawing && !wideName
+          art && !wideName
             ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
             : ""
         }`}
@@ -152,7 +158,7 @@ export function Hero({
         <h1
           className={`intro-name font-display text-hero ${
             wideName ? "md:text-[clamp(4.5rem,24vw,17rem)]" : ""
-          }`}
+          } ${cover ? "md:relative md:z-10 md:name-over" : ""}`}
         >
           <span className="block">{site.nameLines[0]}</span>
           <span
@@ -165,20 +171,25 @@ export function Hero({
           </span>
         </h1>
 
-        {drawing && (
+        {art && (
           <div
             className={`mt-12 w-[85%] max-w-md ${
-              wideName
-                ? "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
-                : "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
+              !wideName
+                ? "lg:mt-0 lg:w-auto lg:max-w-none lg:pt-24"
+                : cover
+                  ? // Same type size as the name, so 1.64em is both lines.
+                    // Left of the badge, which keeps the top-right corner.
+                    "md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"
+                  : "md:absolute md:bottom-0 md:left-0 md:mt-0 md:w-[28%]"
             }`}
           >
-            {drawing}
+            {art}
           </div>
         )}
 
-        {/* Counter and badge share one spot, top right of the name. */}
-        <div className="absolute top-0 right-0 grid w-24 sm:w-32 lg:w-40">
+        {/* Counter and badge share one spot, top right of the name, above
+            the name (which sits above the portrait in the cover layout). */}
+        <div className="absolute top-0 right-0 z-20 grid w-24 sm:w-32 lg:w-40">
           <p
             aria-hidden="true"
             className="intro-counter self-center text-right font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none text-muted [grid-area:1/1]"

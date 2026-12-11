@@ -149,6 +149,13 @@ body {
   font-variant-numeric: lining-nums;
 }
 
+/* Type set over a picture (the wide name over the halftone portrait): a
+   paper-coloured edge, painted under the letters, parts them from the dots. */
+@utility name-over {
+  -webkit-text-stroke: 0.06em var(--color-paper);
+  paint-order: stroke fill;
+}
+
 /* Theme toggle icons: decided by the theme attribute, not by React state, so
    the prerendered page shows the right one before hydration. */
 .theme-icon-moon,
@@ -158,6 +165,26 @@ body {
 :root[data-theme="dark"] .theme-icon-moon,
 :root:not([data-theme="dark"]) .theme-icon-sun {
   display: none;
+}
+
+/* Halftone portrait (hero option B): the dots are a mask over the ink colour,
+   so they follow the theme. Each theme has its own mask (dark dots for shadows
+   on paper, light dots for highlights on ink; one mask would show a negative),
+   and only the one in use is downloaded. */
+:root {
+  --halftone: url("/portrait/halftone-light.webp");
+}
+:root[data-theme="dark"] {
+  --halftone: url("/portrait/halftone-dark.webp");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --halftone: url("/portrait/halftone-dark.webp");
+  }
+}
+.halftone {
+  background-color: var(--color-ink);
+  mask: var(--halftone) center / contain no-repeat;
 }
 
 /* Home intro (lib/intro.ts): while <html data-intro> is set, only the name
