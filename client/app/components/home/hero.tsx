@@ -14,10 +14,11 @@ import { finishIntro, introPending } from "~/lib/intro";
 import { gsap, SplitText, useGSAP } from "~/lib/motion";
 import { heroOf } from "~/lib/settings";
 
-// Name and sentence | portrait. The portrait's column is sized by the screen
-// height so it ends on the first screen; the band below reuses it.
-const SPLIT_COLS =
-  "lg:grid-cols-[minmax(0,1fr)_min(28rem,calc((100svh-21rem)*0.8))]";
+// Name and sentence | portrait. The portrait has a fixed column and starts
+// below the badge (lg:pt-44: the badge's 10rem plus 1rem), so the two never
+// touch, whatever the window height. On short windows the portrait runs past
+// the first screen rather than shrinking. The band below reuses the column.
+const SPLIT_COLS = "lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]";
 
 // Loaded only when the admin picks the drawing (Settings → Home hero).
 const BusinessDrawing = lazy(() =>
@@ -54,15 +55,13 @@ export function Hero({
   const band = split && drawing;
   const root = useRef<HTMLElement>(null);
 
+  // Role and availability are already in the strip above and on the badge,
+  // so the sentence stands alone and the buttons reach the first screen.
   const copy = (
     <div className="max-w-2xl">
       <p className="font-display text-title">
         I build software for <RotatingWord />
       </p>
-      <p className="mt-5 text-lead text-pretty">{settings.role}</p>
-      {availability.open && availability.text && (
-        <p className="mt-4 text-pretty text-muted">{availability.text}</p>
-      )}
     </div>
   );
   const actions = (
@@ -185,7 +184,7 @@ export function Hero({
       <div
         className={`relative mt-10 sm:mt-14 ${
           split
-            ? `lg:grid lg:items-start lg:gap-x-12 ${SPLIT_COLS} ${band ? "" : "pb-20 sm:pb-28"}`
+            ? `lg:grid lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 ${SPLIT_COLS} ${band ? "" : "pb-20 sm:pb-28"}`
             : drawing && !wideName
               ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-12"
               : ""
@@ -227,7 +226,7 @@ export function Hero({
           <div
             className={`relative mt-12 ${
               !wideName
-                ? "w-[85%] max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-none lg:pt-28"
+                ? "w-[85%] max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-none lg:pt-44"
                 : // Same type size as the name, so 1.64em is both lines.
                   // Left of the badge, which keeps the top-right corner.
                   "w-[85%] max-w-md md:absolute md:top-0 md:right-36 md:mt-0 md:h-[1.64em] md:w-auto md:text-[clamp(4.5rem,24vw,17rem)] lg:right-44"

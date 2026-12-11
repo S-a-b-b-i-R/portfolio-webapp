@@ -36,7 +36,7 @@ export function PostEntry({
             {p.title}
           </Link>
         </h3>
-        <p className="mt-3 max-w-2xl text-lg leading-snug">{p.summary}</p>
+        <p className="mt-3 max-w-2xl text-lg leading-normal">{p.summary}</p>
         <p className="mt-4 meta text-muted">
           {[`${p.readingMinutes} min read`, ...p.tags].join(" · ")}
         </p>

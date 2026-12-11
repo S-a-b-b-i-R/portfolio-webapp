@@ -31,7 +31,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-const prose = "max-w-[68ch] text-[1.0625rem] leading-[1.7]";
+const prose = "max-w-[58ch] text-[1.0625rem] leading-[1.7]";
 // Full-size tap targets, except with a mouse or trackpad.
 const tapLink =
   "inline-flex min-h-11 items-center underline hover:text-accent pointer-fine:min-h-0";
@@ -99,7 +99,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <h1 className="font-display text-hero">About</h1>
 
-      <div className="mt-8 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
           <p className="max-w-2xl text-lead">{about.lead}</p>
           {about.bio.map((p, i) => (
@@ -196,7 +196,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
               {i > 0 && <DrawRule />}
               <article className="grid gap-x-8 gap-y-2 py-6 sm:grid-cols-[4rem_minmax(0,1fr)]">
                 <p className="pt-1 meta text-muted">{p.year}</p>
-                <div className="max-w-[68ch]">
+                <div className="max-w-[58ch]">
                   <h3 className="text-lg leading-snug">
                     <a
                       href={`https://doi.org/${p.doi}`}
@@ -205,7 +205,9 @@ export default function About({ loaderData }: Route.ComponentProps) {
                       {p.title}
                     </a>
                   </h3>
-                  <p className="mt-1 text-sm text-muted">{p.venue}</p>
+                  <p className="mt-1 text-base text-muted sm:text-sm">
+                    {p.venue}
+                  </p>
                   <p className="mt-1 meta break-all text-muted normal-case">
                     doi:{p.doi}
                   </p>

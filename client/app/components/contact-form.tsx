@@ -86,7 +86,7 @@ export function ContactForm({ email }: { email: string }) {
     return (
       <div ref={done} tabIndex={-1} role="status" className="outline-none">
         <h2 className="font-display text-title">Message sent</h2>
-        <p className="mt-4 max-w-[68ch] text-[1.0625rem] leading-[1.7]">
+        <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-[1.7]">
           Thanks{state.name ? `, ${state.name}` : ""}. It's in my inbox, and
           I'll reply to the address you gave.
         </p>

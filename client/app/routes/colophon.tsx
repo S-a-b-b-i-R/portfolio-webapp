@@ -21,7 +21,7 @@ export function meta(_: Route.MetaArgs) {
   ];
 }
 
-const prose = "max-w-[68ch] text-[1.0625rem] leading-[1.7]";
+const prose = "max-w-[58ch] text-[1.0625rem] leading-[1.7]";
 
 const stack = [
   {
@@ -56,12 +56,12 @@ export default function Colophon() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <h1 className="font-display text-hero">Colophon</h1>
-      <p className="mt-8 max-w-2xl text-lead">
+      <p className="mt-12 max-w-2xl text-lead">
         How this site is built, and how it measures up.
       </p>
 
       <RuledSection id="built-with" n={1} title="Built with">
-        <dl className="max-w-[68ch]">
+        <dl className="max-w-[58ch]">
           {stack.map((s) => (
             <div
               key={s.term}

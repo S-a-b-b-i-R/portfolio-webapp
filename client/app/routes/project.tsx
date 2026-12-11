@@ -64,7 +64,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
         >
           {project.title}
         </h1>
-        <p className="mt-8 max-w-2xl text-lead">{project.summary}</p>
+        <p className="mt-12 max-w-2xl text-lead">{project.summary}</p>
 
         <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:mt-14 lg:grid-cols-4">
           {facts.map((f) => (
@@ -116,7 +116,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
 
       <aside
         aria-labelledby="cta-heading"
-        className="mt-20 max-w-[68ch] space-y-5 border-t border-rule pt-10"
+        className="mt-20 max-w-[58ch] space-y-5 border-t border-rule pt-10"
       >
         <h2
           id="cta-heading"
@@ -142,12 +142,12 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
         </div>
       </aside>
 
-      <footer className="mt-20 max-w-[68ch]">
+      <footer className="mt-20 max-w-[58ch]">
         <section aria-labelledby="sources-heading">
           <h2 id="sources-heading" className="font-semibold">
             Sources
           </h2>
-          <ol className="mt-3 list-decimal pl-5 text-sm text-muted">
+          <ol className="mt-3 list-decimal pl-5 text-base leading-relaxed text-muted sm:text-sm">
             {project.metrics.map((m, i) => (
               <li key={m.label} id={`source-${i + 1}`} className="mt-1">
                 {m.value} {m.label}: {m.source}{" "}
