@@ -11,9 +11,10 @@ import {
 } from "~/components/admin/editor";
 import { Field, Rows, Section } from "~/components/admin/fields";
 import { site } from "~/content/site";
-import type { SiteSettings } from "~/content/types";
+import type { HeroSettings, HeroVisual, SiteSettings } from "~/content/types";
 import { apiRequest, ApiError } from "~/lib/admin-api";
 import { formatDate, type DeployStatus } from "~/lib/admin-types";
+import { HERO_DEFAULTS, heroOf } from "~/lib/settings";
 
 type AdminSettings = SiteSettings & { updatedAt: string };
 
@@ -78,6 +79,7 @@ type Draft = {
   resumeUrl: string;
   email: string;
   profiles: { label: string; href: string }[];
+  hero: HeroSettings;
 };
 
 function toDraft(s: AdminSettings | null): Draft {
@@ -91,6 +93,7 @@ function toDraft(s: AdminSettings | null): Draft {
     resumeUrl: s?.resumeUrl ?? "",
     email: s?.email ?? "",
     profiles: s?.profiles.map(({ label, href }) => ({ label, href })) ?? [],
+    hero: s ? heroOf(s) : HERO_DEFAULTS,
   };
 }
 
@@ -114,6 +117,8 @@ function toPayload(d: Draft) {
       label: p.label.trim(),
       href: p.href.trim(),
     })),
+    // The lens only exists over the portrait; the server refuses it otherwise.
+    hero: { ...d.hero, lens: d.hero.visual === "portrait" && d.hero.lens },
   };
 }
 
@@ -125,6 +130,32 @@ const withoutBlankRows = (d: Draft): Draft => ({
   ...d,
   profiles: d.profiles.filter((p) => p.label.trim() || p.href.trim()),
 });
+
+const HERO_VISUALS: {
+  value: HeroVisual;
+  label: string;
+  hint: string;
+  ready: boolean;
+}[] = [
+  {
+    value: "none",
+    label: "Empty",
+    hint: "Name and badge only.",
+    ready: true,
+  },
+  {
+    value: "portrait",
+    label: "Portrait",
+    hint: "Halftone portrait in ink dots. Not built yet.",
+    ready: false,
+  },
+  {
+    value: "drawing",
+    label: "Isometric drawing",
+    hint: "Warehouse, counter and approvals desk, lit in step with the rotating word. Not built yet.",
+    ready: false,
+  },
+];
 
 // ---------------------------------------------------------------------------
 
@@ -154,6 +185,9 @@ export default function SettingsRoute({
     <K extends keyof Draft>(key: K) =>
     (value: Draft[K]) =>
       setDraft((d) => ({ ...d, [key]: value }));
+  const setHero = (patch: Partial<HeroSettings>) =>
+    setDraft((d) => ({ ...d, hero: { ...d.hero, ...patch } }));
+  const portrait = draft.hero.visual === "portrait";
 
   return (
     <>
@@ -166,16 +200,27 @@ export default function SettingsRoute({
         )}
       </div>
       <p className="mt-2 max-w-2xl text-muted">
-        Shown on the home and About pages. Saving a change rebuilds the live
-        site.
+        Shown on the home and About pages, and the home hero's layout. Saving a
+        change rebuilds the live site.
       </p>
       <DeployStatusPanel status={deploy} />
 
       <ResultSummary
         result={result}
-        names={{ profiles: "Profile", availability: "Availability" }}
-        // An error on the whole list (e.g. too many) links to its first row.
-        fieldFor={(path) => (path === "profiles" ? "profiles.0.label" : path)}
+        names={{
+          profiles: "Profile",
+          availability: "Availability",
+          hero: "Hero",
+        }}
+        // An error on the whole list (e.g. too many) links to its first row;
+        // one on the hero's right half to its first choice.
+        fieldFor={(path) =>
+          path === "profiles"
+            ? "profiles.0.label"
+            : path === "hero.visual"
+              ? "hero.visual.none"
+              : path
+        }
       />
 
       <form
@@ -288,6 +333,103 @@ export default function SettingsRoute({
               { key: "href", label: "URL (https://)", type: "url" },
             ]}
           />
+        </Section>
+
+        <Section
+          title="Home hero"
+          description="What sits around your name at the top of the home page. Phones get the same pieces stacked."
+        >
+          <fieldset>
+            <legend className="font-medium">Right half</legend>
+            <div className="mt-3 space-y-3">
+              {HERO_VISUALS.map((v) => (
+                <div key={v.value} className="flex gap-3">
+                  <input
+                    id={`f-hero-visual-${v.value}`}
+                    type="radio"
+                    name="hero-visual"
+                    value={v.value}
+                    checked={draft.hero.visual === v.value}
+                    disabled={!v.ready}
+                    onChange={() => setHero({ visual: v.value })}
+                    aria-describedby={`f-hero-visual-${v.value}-hint`}
+                    className="mt-0.5 size-5 shrink-0 accent-accent disabled:opacity-50"
+                  />
+                  <div>
+                    <label
+                      htmlFor={`f-hero-visual-${v.value}`}
+                      className={v.ready ? "" : "text-muted"}
+                    >
+                      {v.label}
+                    </label>
+                    <p
+                      id={`f-hero-visual-${v.value}-hint`}
+                      className="text-sm text-muted"
+                    >
+                      {v.hint}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {errors["hero.visual"] && (
+              <p className="mt-2 text-sm text-accent">
+                {errors["hero.visual"]}
+              </p>
+            )}
+          </fieldset>
+
+          {[
+            {
+              key: "lens" as const,
+              label: "Mouse lens",
+              hint: "The portrait's dots swell around a mouse pointer. Needs the portrait.",
+              disabled: !portrait,
+              checked: portrait && draft.hero.lens,
+            },
+            {
+              key: "wideName" as const,
+              label: "Wide name",
+              hint: "Your name much larger, “Ahmed” pushed to the right edge.",
+              disabled: false,
+              checked: draft.hero.wideName,
+            },
+            {
+              key: "proofCard" as const,
+              label: "Proof card",
+              hint: "The featured project's first sourced figure on a card, linking to its source and the case study. Hidden if it has no figures.",
+              disabled: false,
+              checked: draft.hero.proofCard,
+            },
+          ].map((t) => (
+            <div key={t.key} className="flex gap-3">
+              <input
+                id={`f-hero-${t.key}`}
+                type="checkbox"
+                checked={t.checked}
+                disabled={t.disabled}
+                onChange={(e) => setHero({ [t.key]: e.target.checked })}
+                aria-describedby={`f-hero-${t.key}-hint`}
+                className="mt-0.5 size-5 shrink-0 accent-accent disabled:opacity-50"
+              />
+              <div>
+                <label
+                  htmlFor={`f-hero-${t.key}`}
+                  className={`font-medium ${t.disabled ? "text-muted" : ""}`}
+                >
+                  {t.label}
+                </label>
+                <p id={`f-hero-${t.key}-hint`} className="text-sm text-muted">
+                  {t.hint}
+                </p>
+                {errors[`hero.${t.key}`] && (
+                  <p className="mt-1 text-sm text-accent">
+                    {errors[`hero.${t.key}`]}
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
         </Section>
 
         <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule bg-paper px-4 py-4">

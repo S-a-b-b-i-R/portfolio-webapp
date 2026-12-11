@@ -1,6 +1,7 @@
 import type { Route } from "./+types/home";
 import { Hero } from "~/components/home/hero";
 import { LatestPosts } from "~/components/home/latest-posts";
+import { proofProject } from "~/components/home/proof-card";
 import { SelectedWork } from "~/components/home/selected-work";
 import { site } from "~/content/site";
 import { getSettings, listPosts, listProjects } from "~/lib/api.server";
@@ -42,7 +43,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <Hero settings={settings} />
+      <Hero settings={settings} proof={proofProject(projects)} />
       {projects.length > 0 && <SelectedWork projects={projects} />}
       {posts.length > 0 && <LatestPosts posts={posts} />}
     </>
