@@ -81,7 +81,8 @@ export type SiteSettings = {
 };
 
 /** What fills the right half of the home hero. */
-export type HeroVisual = "none" | "portrait" | "drawing";
+/** "both": the portrait beside the name and the drawing under it. */
+export type HeroVisual = "none" | "portrait" | "drawing" | "both";
 
 export type HeroSettings = {
   visual: HeroVisual;
