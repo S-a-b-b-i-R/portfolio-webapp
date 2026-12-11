@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-10T16:20:45.842Z",
+  "measuredAt": "2026-12-11T07:02:55.842Z",
   "version": "13.7.0",
   "runsPerPage": 3,
   "base": "https://sabbir-ahmed-dev.vercel.app",
@@ -13,18 +13,18 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-home.html"
+      "report": "/lighthouse/2026-12-11/mobile-home.html"
     },
     {
       "path": "/projects",
       "form": "mobile",
       "scores": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-projects.html"
+      "report": "/lighthouse/2026-12-11/mobile-projects.html"
     },
     {
       "path": "/projects/plantflow",
@@ -35,7 +35,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-projects-plantflow.html"
+      "report": "/lighthouse/2026-12-11/mobile-projects-plantflow.html"
     },
     {
       "path": "/blog",
@@ -46,7 +46,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-blog.html"
+      "report": "/lighthouse/2026-12-11/mobile-blog.html"
     },
     {
       "path": "/blog/how-i-work-with-ai",
@@ -57,7 +57,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-blog-how-i-work-with-ai.html"
+      "report": "/lighthouse/2026-12-11/mobile-blog-how-i-work-with-ai.html"
     },
     {
       "path": "/about",
@@ -68,7 +68,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-about.html"
+      "report": "/lighthouse/2026-12-11/mobile-about.html"
     },
     {
       "path": "/contact",
@@ -79,7 +79,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-contact.html"
+      "report": "/lighthouse/2026-12-11/mobile-contact.html"
     },
     {
       "path": "/colophon",
@@ -90,7 +90,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/mobile-colophon.html"
+      "report": "/lighthouse/2026-12-11/mobile-colophon.html"
     },
     {
       "path": "/",
@@ -101,7 +101,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-home.html"
+      "report": "/lighthouse/2026-12-11/desktop-home.html"
     },
     {
       "path": "/projects",
@@ -112,7 +112,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-projects.html"
+      "report": "/lighthouse/2026-12-11/desktop-projects.html"
     },
     {
       "path": "/projects/plantflow",
@@ -123,7 +123,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-projects-plantflow.html"
+      "report": "/lighthouse/2026-12-11/desktop-projects-plantflow.html"
     },
     {
       "path": "/blog",
@@ -134,7 +134,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-blog.html"
+      "report": "/lighthouse/2026-12-11/desktop-blog.html"
     },
     {
       "path": "/blog/how-i-work-with-ai",
@@ -145,7 +145,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-blog-how-i-work-with-ai.html"
+      "report": "/lighthouse/2026-12-11/desktop-blog-how-i-work-with-ai.html"
     },
     {
       "path": "/about",
@@ -156,7 +156,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-about.html"
+      "report": "/lighthouse/2026-12-11/desktop-about.html"
     },
     {
       "path": "/contact",
@@ -167,7 +167,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-contact.html"
+      "report": "/lighthouse/2026-12-11/desktop-contact.html"
     },
     {
       "path": "/colophon",
@@ -178,7 +178,7 @@
         "bestPractices": 100,
         "seo": 100
       },
-      "report": "/lighthouse/2026-12-10/desktop-colophon.html"
+      "report": "/lighthouse/2026-12-11/desktop-colophon.html"
     }
   ]
 }
