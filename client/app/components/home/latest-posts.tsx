@@ -37,7 +37,7 @@ export function LatestPosts({ posts }: { posts: PostCard[] }) {
           </li>
         ))}
       </ol>
-      <DrawRule />
+      {/* No closing rule: the footer's rule follows (review F14). */}
     </section>
   );
 }

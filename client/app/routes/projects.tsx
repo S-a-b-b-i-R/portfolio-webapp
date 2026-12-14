@@ -102,7 +102,7 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
               );
             })}
           </ol>
-          <DrawRule />
+          {/* No closing rule: the footer's rule follows (review F14). */}
         </>
       ) : (
         <p className="mt-12 border-t border-rule pt-12 text-muted">

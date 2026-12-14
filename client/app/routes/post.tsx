@@ -95,7 +95,7 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
           {post.tags.length > 0 && (
             <div>
               <dt className="meta text-muted">Tags</dt>
-              <dd className="mt-1.5 text-sm">{post.tags.join(" · ")}</dd>
+              <dd className="mt-1.5 meta">{post.tags.join(" · ")}</dd>
             </div>
           )}
         </dl>

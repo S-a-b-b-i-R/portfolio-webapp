@@ -34,7 +34,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 const prose = "max-w-[58ch] text-[1.0625rem] leading-[1.7]";
 // Full-size tap targets, except with a mouse or trackpad.
 const tapLink =
-  "inline-flex min-h-11 items-center underline hover:text-accent pointer-fine:min-h-0";
+  "inline-flex min-h-11 items-center underline hover:text-accent pointer-fine:min-h-6";
 
 export default function About({ loaderData }: Route.ComponentProps) {
   const { settings } = loaderData;
