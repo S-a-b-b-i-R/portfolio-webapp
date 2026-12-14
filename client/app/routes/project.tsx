@@ -147,7 +147,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
           <h2 id="sources-heading" className="font-semibold">
             Sources
           </h2>
-          <ol className="mt-3 list-decimal pl-5 text-base leading-relaxed text-muted sm:text-sm">
+          <ol className="mt-3 list-decimal pl-5 text-base leading-relaxed text-muted">
             {project.metrics.map((m, i) => (
               <li key={m.label} id={`source-${i + 1}`} className="mt-1">
                 {m.value} {m.label}: {m.source}{" "}

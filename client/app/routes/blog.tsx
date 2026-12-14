@@ -77,7 +77,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
               </ol>
             </section>
           ))}
-          <DrawRule />
+          {/* No closing rule: the footer's rule follows (review F14). */}
         </div>
       )}
     </section>
