@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal portfolio (MERN) with a single-user admin panel. Product and design direction: @DESIGN-BRIEF.md
 
-Follow DESIGN-BRIEF.md for every product, design, and technical decision. If a request conflicts with it, say so before proceeding.
+Follow DESIGN-BRIEF.md for product and technical decisions. For design it is the starting point, not the final word: the best design wins. When a better design departs from the brief, propose it with the reason (and screenshots where it helps), and update the brief once the owner agrees. If a request conflicts with the brief, say so before proceeding.
+
+Every UI feature or change uses the UI UX Pro Max skill (`ui-ux-pro-max@ui-ux-pro-max-skill`), with Impeccable (`impeccable@impeccable`) for critique, audit and polish. Check layouts at real laptop browser windows (e.g. 1280×590, 1366×638, 1536×734, after display scaling and browser chrome), not only full screen sizes.
 
 ## Layout and commands
 
