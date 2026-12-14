@@ -29,7 +29,7 @@ export function LighthouseProof({ proof }: { proof: Proof }) {
             <dd className="font-display text-display leading-none">
               <a
                 href={c.report}
-                className="underline decoration-rule decoration-1 underline-offset-8 hover:text-accent hover:decoration-current"
+                className="inline-block min-w-11 underline decoration-rule decoration-1 underline-offset-8 hover:text-accent hover:decoration-current"
                 aria-label={`${c.label} ${c.score}, ${c.tie ? `on all ${proof.pages} pages` : `lowest on ${pageName(c.path)}`}: open the Lighthouse report`}
               >
                 {c.score}
@@ -89,7 +89,10 @@ export function LighthouseProof({ proof }: { proof: Proof }) {
               {proof.runs.map((r) => (
                 <tr key={r.report} className="border-b border-rule">
                   <th scope="row" className="py-2 pr-4 font-normal">
-                    <a href={r.report} className="underline hover:text-accent">
+                    <a
+                      href={r.report}
+                      className="inline-flex min-h-6 min-w-11 items-center underline hover:text-accent pointer-coarse:min-h-11"
+                    >
                       {pageName(r.path)}
                     </a>
                   </th>

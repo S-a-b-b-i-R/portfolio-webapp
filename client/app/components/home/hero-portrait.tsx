@@ -16,9 +16,12 @@ const LENS_OK = `${MOTION_OK} and (hover: hover) and (pointer: fine)`;
  */
 export function HeroPortrait({
   lens = false,
+  shownFrom,
   className = "",
 }: {
   lens?: boolean;
+  /** Media query for where the portrait is shown; the lens loads only there. */
+  shownFrom?: string;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -27,7 +30,9 @@ export function HeroPortrait({
 
   useEffect(() => {
     if (!lens) return;
-    const query = window.matchMedia(LENS_OK);
+    const query = window.matchMedia(
+      shownFrom ? `${LENS_OK} and ${shownFrom}` : LENS_OK,
+    );
     let stop: (() => void) | undefined;
     let cancelled = false;
 
@@ -48,7 +53,7 @@ export function HeroPortrait({
       query.removeEventListener("change", update);
       stop?.();
     };
-  }, [lens]);
+  }, [lens, shownFrom]);
 
   return (
     <div
