@@ -16,9 +16,11 @@ export function AvailabilityBadge({
 }) {
   const ring = `${short} · ${site.location.city} or remote · `;
   // Circumference of r=80 in a 200-unit box (units sized so the ring text
-  // computes to 14px; the badge scales it); textLength stretches the
-  // spacing so the ring closes exactly.
+  // computes to 14px on a 10rem badge; the badge scales it); textLength
+  // stretches the spacing so the ring closes exactly. Phones get a smaller
+  // badge, so a shorter ring in bigger letters, still readable at 7rem.
   const circumference = 2 * Math.PI * 80;
+  const text = "fill-current font-mono tracking-[0.08em] uppercase";
 
   return (
     <Link
@@ -39,11 +41,18 @@ export function AvailabilityBadge({
           />
         </defs>
         <text
-          className="fill-current font-mono text-[14px] tracking-[0.08em] uppercase"
+          className={`${text} hidden text-[14px] sm:inline`}
           textLength={circumference}
           lengthAdjust="spacing"
         >
           <textPath href="#badge-ring">{ring}</textPath>
+        </text>
+        <text
+          className={`${text} text-[19px] sm:hidden`}
+          textLength={circumference}
+          lengthAdjust="spacing"
+        >
+          <textPath href="#badge-ring">{`${short} · `}</textPath>
         </text>
       </svg>
       <span className="grid size-[44%] place-items-center rounded-full bg-accent text-paper transition-transform duration-500 ease-out motion-safe:group-hover:scale-110">

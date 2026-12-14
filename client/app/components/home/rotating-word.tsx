@@ -62,7 +62,9 @@ export function RotatingWord() {
               .fromTo(
                 next,
                 { yPercent: 110, autoAlpha: 0 },
-                { yPercent: 0, autoAlpha: 1 },
+                // Not applied until its turn: the last step brings back the
+                // word that's showing now, which mustn't vanish meanwhile.
+                { yPercent: 0, autoAlpha: 1, immediateRender: false },
                 at,
               )
               .call(announce, [order[i]!], at);
@@ -104,7 +106,8 @@ export function RotatingWord() {
       <span
         ref={ref}
         aria-hidden="true"
-        className="inline-grid overflow-hidden pb-[0.12em] align-bottom"
+        // Its own line: an inline box would sit off the baseline.
+        className="grid justify-items-start overflow-hidden pb-[0.12em]"
       >
         {[...WORDS, LAST].map((w) => (
           <span
