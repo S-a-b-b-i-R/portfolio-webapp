@@ -78,4 +78,4 @@ Deploys are started by hand, because a release with a migration needs a database
 
 ## Outcome
 
-PlantFlow is in early sales conversations with ready-mix companies. The source code is private.
+PlantFlow is in early sales conversations with ready-mix companies, offered as one end-to-end system: quotes priced above cost, orders split into pours, shift planning, the batching console, the live operations board for trucks and pumps, approvals, and invoices for what was actually poured. The source code is private; access on request.
