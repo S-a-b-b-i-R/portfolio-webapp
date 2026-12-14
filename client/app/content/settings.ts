@@ -8,11 +8,11 @@ export const initialSettings: SiteSettings = {
   title: "Full-stack engineer",
   role: "Full-stack engineer in Dhaka, building with ASP.NET MVC, .NET Core Web API and the MERN stack.",
   description:
-    "Full-stack engineer in Dhaka (ASP.NET, .NET Core, MERN). Open to full-time roles from January 2027, on-site or remote.",
+    "Full-stack engineer in Dhaka (ASP.NET, .NET Core, MERN). Taking freelance projects now; open to full-time roles from January 2027, on-site or remote.",
   availability: {
     open: true,
-    short: "Open to roles from Jan 2027",
-    text: "Open to full-time roles from 1 January 2027, on-site in Dhaka or remote. Not relocating.",
+    short: "Freelance now · roles Jan 2027",
+    text: "Taking small freelance projects now, and open to full-time roles from 1 January 2027, on-site in Dhaka or remote. Not relocating.",
   },
   resumeUrl: "/resume.pdf",
   email: "hiresabbirahmed@gmail.com",
