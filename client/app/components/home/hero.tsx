@@ -8,6 +8,7 @@ import { ProofCard } from "~/components/home/proof-card";
 import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";
 import { DrawRule } from "~/components/motion/draw-rule";
+import { about } from "~/content/about";
 import { site } from "~/content/site";
 import type { SiteSettings } from "~/content/types";
 import { heroOf } from "~/lib/settings";
@@ -52,7 +53,7 @@ export function Hero({
   // below the first screen, with the proof card.
   const band = split && drawing;
 
-  // Role and availability are already in the strip above and on the badge,
+  // Role is in the strip above and availability on the badge,
   // so the sentence stands alone and the buttons reach the first screen.
   const copy = (
     <div className="max-w-2xl">
@@ -97,33 +98,36 @@ export function Hero({
       </span>
     ));
 
+  // The metadata strip: what the badge doesn't already say. Availability is
+  // the badge's (and /contact's); here, the facts a skimming reader needs,
+  // taken from the About page's own data so the two can't disagree.
+  const roles = about.experience.roles;
+  const since = roles[roles.length - 1]!.start.slice(0, 4);
+  const publishers = [
+    ...new Set(
+      about.publications.map((p) =>
+        p.venue.includes("MDPI") ? "MDPI" : p.venue.split(" ")[0]!,
+      ),
+    ),
+  ];
   const strip = [
     { term: "Role", detail: settings.title },
     {
-      term: "Based in",
-      detail: `${site.location.city}, ${site.location.country}`,
+      term: "Currently",
+      detail: `${about.experience.org}, since ${since}`,
     },
     {
       term: "Local time",
       detail: (
         <>
-          <LocalTime /> <span className="text-muted">GMT+6</span>
+          {site.location.city} <LocalTime />{" "}
+          <span className="text-muted">GMT+6</span>
         </>
       ),
     },
     {
-      term: "Status",
-      detail: availability.open ? (
-        <span className="inline-flex items-baseline gap-2">
-          <span
-            aria-hidden="true"
-            className="relative top-[-0.1em] inline-block size-1.5 shrink-0 rounded-full bg-accent"
-          />
-          {availability.short}
-        </span>
-      ) : (
-        "Not looking right now"
-      ),
+      term: "Published",
+      detail: `${about.publications.length} papers · ${publishers.join(", ")}`,
     },
   ];
 

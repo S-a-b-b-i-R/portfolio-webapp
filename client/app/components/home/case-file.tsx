@@ -30,7 +30,15 @@ function parseCount(value: string) {
   };
 }
 
-export function CaseFile({ project: p }: { project: ProjectView }) {
+export function CaseFile({
+  project: p,
+  from = 0,
+}: {
+  project: ProjectView;
+  /** First figure to show (the hero card may have shown the ones before). */
+  from?: number;
+}) {
+  const figures = p.metrics.slice(from);
   const section = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -159,12 +167,13 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
                 {p.summary}
               </p>
 
-              {p.metrics.length > 0 && (
+              {figures.length > 0 && (
                 <ol
                   aria-label={`${p.title} in numbers`}
-                  className="mt-8 grid gap-x-8 border-t border-rule sm:grid-cols-2"
+                  // An odd last figure spans both columns, so no cell is left empty.
+                  className="mt-8 grid gap-x-8 border-t border-rule sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2"
                 >
-                  {p.metrics.map((m, i) => (
+                  {figures.map((m, i) => (
                     <li
                       key={m.label}
                       data-row
@@ -181,10 +190,10 @@ export function CaseFile({ project: p }: { project: ProjectView }) {
                       <div className="sm:mt-2">
                         <p className="text-sm leading-snug">{m.label}</p>
                         <a
-                          href={`${url}#source-${i + 1}`}
+                          href={`${url}#source-${from + i + 1}`}
                           className="mt-1.5 inline-flex min-h-6 items-center meta text-muted underline hover:text-accent pointer-coarse:min-h-11"
                         >
-                          Source {i + 1}
+                          Source {from + i + 1}
                         </a>
                       </div>
                     </li>

@@ -6,7 +6,7 @@ import { SelectedWork } from "~/components/home/selected-work";
 import { site } from "~/content/site";
 import { getSettings, listPosts, listProjects } from "~/lib/api.server";
 import { projectViews } from "~/lib/project-view.server";
-import { roleInSentence } from "~/lib/settings";
+import { heroOf, roleInSentence } from "~/lib/settings";
 
 // Build time only. Featured projects are fetched in full: the home page shows
 // their figures and a demo clip, not just the card fields. Then the three
@@ -40,11 +40,16 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { settings, projects, posts } = loaderData;
+  const proof = proofProject(projects);
+  // The figure on the hero's proof card isn't repeated in Selected work.
+  const inHero = heroOf(settings).proofCard ? proof?.slug : undefined;
 
   return (
     <>
-      <Hero settings={settings} proof={proofProject(projects)} />
-      {projects.length > 0 && <SelectedWork projects={projects} />}
+      <Hero settings={settings} proof={proof} />
+      {projects.length > 0 && (
+        <SelectedWork projects={projects} inHero={inHero} />
+      )}
       {posts.length > 0 && <LatestPosts posts={posts} />}
     </>
   );

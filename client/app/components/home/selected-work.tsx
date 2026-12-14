@@ -14,15 +14,30 @@ import { gsap, ScrollTrigger, useGSAP } from "~/lib/motion";
 const PINNED = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
 
 /** One featured project: a case-file scene; more: the sideways strip. */
-export function SelectedWork({ projects }: { projects: ProjectView[] }) {
+export function SelectedWork({
+  projects,
+  inHero,
+}: {
+  projects: ProjectView[];
+  /** Slug of the project whose first figure the hero's proof card shows;
+      that figure isn't repeated here. */
+  inHero?: string;
+}) {
+  const from = (p: ProjectView) => (p.slug === inHero ? 1 : 0);
   return projects.length === 1 ? (
-    <CaseFile project={projects[0]!} />
+    <CaseFile project={projects[0]!} from={from(projects[0]!)} />
   ) : (
-    <WorkStrip projects={projects} />
+    <WorkStrip projects={projects} from={from} />
   );
 }
 
-function WorkStrip({ projects }: { projects: ProjectView[] }) {
+function WorkStrip({
+  projects,
+  from,
+}: {
+  projects: ProjectView[];
+  from: (p: ProjectView) => number;
+}) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -110,7 +125,7 @@ function WorkStrip({ projects }: { projects: ProjectView[] }) {
         </div>
 
         {projects.map((p) => (
-          <ProjectPanels key={p.slug} project={p} />
+          <ProjectPanels key={p.slug} project={p} from={from(p)} />
         ))}
 
         <div data-panel className="lg:w-[24rem]">
@@ -148,7 +163,14 @@ function WorkStrip({ projects }: { projects: ProjectView[] }) {
   );
 }
 
-function ProjectPanels({ project: p }: { project: ProjectView }) {
+function ProjectPanels({
+  project: p,
+  from,
+}: {
+  project: ProjectView;
+  /** First figure to show (the hero card may have shown the ones before). */
+  from: number;
+}) {
   const url = `/projects/${p.slug}`;
 
   return (
@@ -193,15 +215,15 @@ function ProjectPanels({ project: p }: { project: ProjectView }) {
         </div>
       </article>
 
-      {p.metrics.length > 0 && (
+      {p.metrics.length > from && (
         <section
           data-panel
           aria-label={`${p.title} in numbers`}
           className="lg:w-[38rem]"
         >
           <Figures
-            figures={p.metrics}
-            sourceHref={(i) => `${url}#source-${i + 1}`}
+            figures={p.metrics.slice(from)}
+            sourceHref={(i) => `${url}#source-${from + i + 1}`}
           />
         </section>
       )}
