@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { Arrow } from "~/components/arrow";
-import { AutoplayVideo } from "~/components/autoplay-video";
+import { DemoVideo } from "~/components/demo-video";
 import { ProjectFolder } from "~/components/project-folder";
 import { SectionNumeral } from "~/components/section-numeral";
 import type { ProjectView } from "~/lib/project-view";
@@ -234,7 +234,7 @@ export function CaseFile({
 
       {p.demo && (
         <figure className="mx-auto max-w-6xl px-4 pb-24 sm:px-8 lg:pt-10">
-          <AutoplayVideo
+          <DemoVideo
             {...p.demo}
             className="h-auto w-full rounded-lg border border-rule bg-rule/40"
           />
