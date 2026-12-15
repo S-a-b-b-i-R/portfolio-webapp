@@ -179,8 +179,8 @@ export function ContactForm({ email }: { email: string }) {
                   <li key={f}>
                     <a
                       href={`#${fieldId(f)}`}
-                      // The router treats a hash change as a navigation and
-                      // scrolls back to the top, so move to the field here.
+                      // Moved here rather than by the hash: the field lands
+                      // mid-window with focus, and the URL stays clean.
                       onClick={(e) => {
                         e.preventDefault();
                         const el = document.getElementById(fieldId(f));

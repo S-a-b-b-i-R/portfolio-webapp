@@ -70,7 +70,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         {children}
-        <ScrollRestoration />
+        {/* A plain "#section" link makes a history entry the router didn't
+            create; all of those share the key "default" with the first page
+            load, so the router "restored" the first load's position (usually
+            the top) instead of following the link. Keying them by path and
+            hash leaves them nothing to restore, so they go to the target. */}
+        <ScrollRestoration
+          getKey={(location) =>
+            location.key === "default"
+              ? location.pathname + location.hash
+              : location.key
+          }
+        />
         <Scripts />
       </body>
     </html>

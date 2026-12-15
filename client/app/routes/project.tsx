@@ -4,9 +4,10 @@ import type { Route } from "./+types/project";
 import { ContactButton } from "~/components/cta";
 import { Figures } from "~/components/figures";
 import { ReadingLine } from "~/components/motion/reading-line";
+import { SectionIndex } from "~/components/section-index";
 import { site } from "~/content/site";
 import { getProject } from "~/lib/api.server";
-import { renderMarkdown } from "~/lib/markdown.server";
+import { renderMarkdown, type Section } from "~/lib/markdown.server";
 import { EMPTY_SLUG } from "~/lib/prerender";
 
 // Runs at build time only: one prerendered page per published project.
@@ -15,10 +16,9 @@ export async function loader({ params }: Route.LoaderArgs) {
   const project = await getProject(params.slug);
   if (!project) throw data(null, { status: 404 });
   const { body, media, ...rest } = project;
-  return {
-    project: rest,
-    html: renderMarkdown(body, media, { numberSections: true }),
-  };
+  const sections: Section[] = [];
+  const html = renderMarkdown(body, media, { numberSections: true, sections });
+  return { project: rest, html, sections };
 }
 
 // Only prerendered slugs have data. Any other slug reaches the SPA fallback,
@@ -47,7 +47,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function ProjectPage({ loaderData }: Route.ComponentProps) {
-  const { project, html } = loaderData;
+  const { project, html, sections } = loaderData;
 
   const facts = [
     { term: "Role", detail: project.role },
@@ -107,12 +107,17 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
         </section>
       )}
 
-      <ReadingLine>
-        <div
-          className="prose-case mt-8"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-      </ReadingLine>
+      {/* From lg the section index takes the right column; wide figures
+          then end where the index begins. */}
+      <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-x-12">
+        <ReadingLine>
+          <div
+            className="prose-case"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        </ReadingLine>
+        <SectionIndex sections={sections} />
+      </div>
 
       <aside
         aria-labelledby="cta-heading"
