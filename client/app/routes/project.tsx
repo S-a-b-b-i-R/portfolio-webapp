@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { data, redirect } from "react-router";
 
 import type { Route } from "./+types/project";
 import { ContactButton } from "~/components/cta";
+import { ProseDemos } from "~/components/demo-video";
 import { Figures } from "~/components/figures";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { SectionIndex } from "~/components/section-index";
@@ -48,6 +50,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ProjectPage({ loaderData }: Route.ComponentProps) {
   const { project, html, sections } = loaderData;
+  // A callback ref, so the demo controls render once the prose exists.
+  const [prose, setProse] = useState<HTMLDivElement | null>(null);
 
   const facts = [
     { term: "Role", detail: project.role },
@@ -112,9 +116,11 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
       <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-x-12">
         <ReadingLine>
           <div
+            ref={setProse}
             className="prose-case"
             dangerouslySetInnerHTML={{ __html: html }}
           />
+          <ProseDemos root={prose} />
         </ReadingLine>
         <SectionIndex sections={sections} />
       </div>

@@ -92,7 +92,9 @@ export function renderMarkdown(
 
         if (href.endsWith(".mp4")) {
           const poster = m?.poster ? ` poster="${escape(m.poster)}"` : "";
-          return `<figure><video controls playsinline preload="none" aria-label="${alt}"${poster}${size}><source src="${escape(href)}" type="video/mp4"></video>${caption}</figure>`;
+          // Native controls until the page's script swaps in the demo
+          // player (components/demo-video.tsx), so it works without JS.
+          return `<figure><div class="demo relative"><video data-demo controls muted loop playsinline preload="none" aria-label="${alt}"${poster}${size}><source src="${escape(href)}" type="video/mp4"></video></div>${caption}</figure>`;
         }
         // Wide diagrams scroll sideways on small screens instead of shrinking
         // their labels to an unreadable size. Each region is named by its own

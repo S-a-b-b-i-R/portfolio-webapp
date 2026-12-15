@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router";
 
-import { AutoplayVideo } from "~/components/autoplay-video";
+import { DemoVideo } from "~/components/demo-video";
 import { Arrow } from "~/components/arrow";
 import { Figures } from "~/components/figures";
 import { CaseFile } from "~/components/home/case-file";
@@ -232,7 +232,7 @@ function ProjectPanels({
           data-panel
           className="lg:w-[min(52rem,calc((100dvh-10rem)*1.68))]"
         >
-          <AutoplayVideo
+          <DemoVideo
             {...p.demo}
             className="h-auto w-full rounded-lg border border-rule bg-rule/40"
           />
