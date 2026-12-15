@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join, normalize } from "node:path";
+
 import { Marked, type Tokens } from "marked";
 
 import type { Media } from "~/content/types";
@@ -22,6 +25,26 @@ const slug = (s: string) =>
     .replace(/&[a-z]+;|&#\d+;/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+// Builds run in client/, so the site's own files are in ./public.
+const PUBLIC = join(process.cwd(), "public");
+
+/** A diagram from the site's own files, as markup to inline; else undefined. */
+function readDiagram(href: string) {
+  if (!href.startsWith("/") || !href.endsWith(".svg")) return undefined;
+  const file = normalize(join(PUBLIC, href));
+  if (!file.startsWith(PUBLIC) || !existsSync(file)) return undefined;
+  // The figure carries the name (the Markdown alt text), so the drawing
+  // itself is hidden from assistive tech, and its title isn't a tooltip.
+  return readFileSync(file, "utf8")
+    .replace(/<\?xml[^>]*>\s*/, "")
+    .replace(/<title>[\s\S]*?<\/title>\s*/, "")
+    .replace(/<svg\b[^>]*>/, (tag) =>
+      tag
+        .replace(/\s(?:role|aria-label)="[^"]*"/g, "")
+        .replace("<svg", '<svg aria-hidden="true" focusable="false"'),
+    );
+}
 
 /** Rendered inline HTML as text (React escapes it again when shown). */
 const plainText = (html: string) =>
@@ -95,6 +118,15 @@ export function renderMarkdown(
           // Native controls until the page's script swaps in the demo
           // player (components/demo-video.tsx), so it works without JS.
           return `<figure><div class="demo relative"><video data-demo controls muted loop playsinline preload="none" aria-label="${alt}"${poster}${size}><source src="${escape(href)}" type="video/mp4"></video></div>${caption}</figure>`;
+        }
+        // The site's own SVG diagrams are inlined, so app.css can paint
+        // them in the theme's colours (review F7). A "<name>-narrow.svg"
+        // beside one is a tall version for narrow figures (review F22); a
+        // container query shows the one that fits.
+        const wide = readDiagram(href);
+        if (wide) {
+          const narrow = readDiagram(href.replace(/\.svg$/, "-narrow.svg"));
+          return `<figure class="diagram"><div role="img" aria-label="${alt || "Diagram"}"><div class="diagram-wide">${wide}</div>${narrow ? `<div class="diagram-narrow">${narrow}</div>` : ""}</div>${caption}</figure>`;
         }
         // Wide diagrams scroll sideways on small screens instead of shrinking
         // their labels to an unreadable size. Each region is named by its own
