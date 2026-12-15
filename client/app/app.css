@@ -161,6 +161,30 @@ body {
   text-transform: uppercase;
 }
 
+/* The two text-link styles (review F18). Navigation, the arrow calls to
+   action and the big colophon scores have their own.
+   link: a quiet link in the text's own colour (sources, profiles, email,
+   "All projects"); it turns accent on hover.
+   link-accent: a link that is the thing to do next ("Send another message",
+   the 404 exits, links in case-study prose); it turns ink on hover. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+@utility link-accent {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    color: var(--color-ink);
+  }
+}
+
 /* Outline numerals ("01") set inside section headings: the solid heading
    against an outlined number. Decorative, so contrast rules for text don't
    apply; the stroke uses muted so it stays quiet in both themes. */
@@ -349,7 +373,7 @@ body {
     margin-top: 0.75rem;
   }
   .prose-case a {
-    @apply text-accent underline underline-offset-4 hover:text-ink;
+    @apply link-accent;
   }
   .prose-case code {
     @apply rounded bg-rule/60 px-1 py-0.5 text-[0.9em];

@@ -143,6 +143,7 @@ export function CaseFile({
             <div className="mx-auto w-full max-w-sm lg:max-w-none">
               <ProjectFolder
                 slug={p.slug}
+                projectId={p.id}
                 title={p.title}
                 sheets={p.sheets}
                 contents={p.contents}
@@ -152,11 +153,10 @@ export function CaseFile({
             </div>
 
             <div>
-              <p className="meta text-muted">
-                {p.id} · {p.period}
-              </p>
+              <p className="meta text-muted">{p.period}</p>
               <h3
                 id={`${p.slug}-title`}
+                style={{ viewTransitionName: `title-${p.slug}` }}
                 className="mt-3 font-display text-title"
               >
                 <Link viewTransition to={url} className="hover:text-accent">
@@ -191,7 +191,7 @@ export function CaseFile({
                         <p className="text-sm leading-snug">{m.label}</p>
                         <a
                           href={`${url}#source-${from + i + 1}`}
-                          className="mt-1.5 inline-flex min-h-6 items-center meta text-muted underline hover:text-accent pointer-coarse:min-h-11"
+                          className="mt-1.5 inline-flex min-h-6 items-center meta link text-muted pointer-coarse:min-h-11"
                         >
                           Source {from + i + 1}
                         </a>
@@ -215,7 +215,7 @@ export function CaseFile({
                 <Link
                   viewTransition
                   to="/projects"
-                  className="inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-ink"
+                  className="inline-flex min-h-11 items-center link text-muted"
                 >
                   All projects
                 </Link>

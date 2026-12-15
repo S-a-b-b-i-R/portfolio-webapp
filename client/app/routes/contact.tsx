@@ -21,8 +21,7 @@ export function meta() {
   ];
 }
 
-const tapLink =
-  "inline-flex min-h-11 items-center underline hover:text-accent pointer-fine:min-h-6";
+const tapLink = "inline-flex min-h-11 items-center link pointer-fine:min-h-6";
 
 export default function Contact({ loaderData }: Route.ComponentProps) {
   const { settings } = loaderData;
@@ -86,7 +85,7 @@ export default function Contact({ loaderData }: Route.ComponentProps) {
             <noscript>
               <p className="border-l-2 border-accent py-1 pl-4">
                 The form needs JavaScript. Email me instead at{" "}
-                <a href={`mailto:${settings.email}`} className="underline">
+                <a href={`mailto:${settings.email}`} className="link">
                   {settings.email}
                 </a>
                 .

@@ -91,7 +91,7 @@ export function LighthouseProof({ proof }: { proof: Proof }) {
                   <th scope="row" className="py-2 pr-4 font-normal">
                     <a
                       href={r.report}
-                      className="inline-flex min-h-6 min-w-11 items-center underline hover:text-accent pointer-coarse:min-h-11"
+                      className="inline-flex min-h-6 min-w-11 items-center link pointer-coarse:min-h-11"
                     >
                       {pageName(r.path)}
                     </a>

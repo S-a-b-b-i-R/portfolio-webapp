@@ -74,7 +74,7 @@ export default function Colophon() {
         </dl>
         <p className={`mt-8 ${prose}`}>
           The code is{" "}
-          <a href={SOURCE} className="underline hover:text-accent">
+          <a href={SOURCE} className="link">
             on GitHub
           </a>
           .

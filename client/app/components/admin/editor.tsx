@@ -137,10 +137,7 @@ export function ResultSummary({
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
               {paths.map((path) => (
                 <li key={path}>
-                  <a
-                    href={`#${fieldId(fieldFor(path))}`}
-                    className="underline underline-offset-2 hover:text-accent"
-                  >
+                  <a href={`#${fieldId(fieldFor(path))}`} className="link">
                     {describePath(path, all)}: {errors[path]}
                   </a>
                 </li>

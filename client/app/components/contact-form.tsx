@@ -133,7 +133,7 @@ export function ContactForm({ email }: { email: string }) {
         <button
           type="button"
           onClick={() => setState({ status: "idle" })}
-          className="mt-6 inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-ink"
+          className="mt-6 inline-flex min-h-11 items-center link-accent"
         >
           Send another message
         </button>
@@ -161,10 +161,7 @@ export function ContactForm({ email }: { email: string }) {
               <p className="font-medium">Not sent. {state.error}</p>
               <p className="mt-1 text-muted">
                 You can also email{" "}
-                <a
-                  href={`mailto:${email}`}
-                  className="underline hover:text-accent"
-                >
+                <a href={`mailto:${email}`} className="link">
                   {email}
                 </a>
                 .
@@ -190,7 +187,7 @@ export function ContactForm({ email }: { email: string }) {
                         el?.scrollIntoView({ block: "center" });
                         el?.focus({ preventScroll: true });
                       }}
-                      className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-ink"
+                      className="inline-flex min-h-11 items-center link-accent"
                     >
                       {LABELS[f]}: {errors[f]}
                     </a>

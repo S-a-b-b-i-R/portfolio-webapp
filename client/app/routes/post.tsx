@@ -150,11 +150,7 @@ export default function PostPage({ loaderData }: Route.ComponentProps) {
           </Link>
           <p className="text-muted">
             Questions or corrections?{" "}
-            <Link
-              viewTransition
-              to="/contact"
-              className="text-ink underline hover:text-accent"
-            >
+            <Link viewTransition to="/contact" className="link text-ink">
               Get in touch
             </Link>
             .

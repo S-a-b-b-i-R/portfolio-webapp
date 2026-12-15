@@ -44,7 +44,7 @@ export function NotFound() {
                 <Link
                   viewTransition
                   to={e.to}
-                  className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center link-accent"
                 >
                   {e.label}
                 </Link>

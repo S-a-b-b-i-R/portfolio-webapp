@@ -121,7 +121,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <h1 className="font-display text-5xl sm:text-7xl">{message}</h1>
         {details && <p className="mt-6 text-muted">{details}</p>}
         <p className="mt-6">
-          <Link to="/" className="text-accent underline underline-offset-4">
+          <Link to="/" className="link-accent">
             Back to the home page
           </Link>
         </p>
