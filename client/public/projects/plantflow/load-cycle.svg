@@ -46,13 +46,4 @@
   <rect x="-24" y="76" width="48" height="22" rx="4" fill="#1b2a31" />
   <text x="0" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#f2f3f0">Now</text>
 </g>
-<text x="846" y="60" text-anchor="end" font-size="15" fill="#556268">Next on the console</text>
-<rect x="860" y="30" width="300" height="48" rx="8" fill="#2f7d5c" />
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31" opacity="0">Make load</text>
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31" opacity="0">Send out</text>
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31" opacity="0">Truck arrived</text>
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31" opacity="0">Pouring started</text>
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31" opacity="0">Pouring ended</text>
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#1b2a31" opacity="0">Truck is back</text>
-<text x="1010" y="61" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff" opacity="1">Done</text>
 </svg>

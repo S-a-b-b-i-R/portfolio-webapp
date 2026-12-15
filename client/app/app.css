@@ -430,6 +430,62 @@ body {
       max-width: none;
     }
   }
+  /* The case study's own SVG diagrams, inlined (lib/markdown.server.ts).
+     Drawn with a fixed palette; each colour is repainted here by its role,
+     so they follow the theme: panel = paper, text = ink and muted, lines =
+     rule, and the one accent for what went wrong (late, refused). What went
+     right (served, on time) is ink. */
+  .diagram {
+    container-type: inline-size;
+  }
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+  }
+  .diagram [fill="#f2f3f0"],
+  .diagram [fill="#ffffff"] {
+    fill: var(--color-paper);
+  }
+  .diagram [fill="#1b2a31"],
+  .diagram [fill="#2f7d5c"] {
+    fill: var(--color-ink);
+  }
+  .diagram [stroke="#1b2a31"],
+  .diagram [stroke="#2f7d5c"] {
+    stroke: var(--color-ink);
+  }
+  .diagram [fill="#556268"] {
+    fill: var(--color-muted);
+  }
+  .diagram [stroke="#556268"] {
+    stroke: var(--color-muted);
+  }
+  .diagram [stroke="#c6cbc5"],
+  .diagram [stroke="#d5d9d4"] {
+    stroke: var(--color-rule);
+  }
+  .diagram [fill="#a8392b"] {
+    fill: var(--color-accent);
+  }
+  .diagram [stroke="#a8392b"] {
+    stroke: var(--color-accent);
+  }
+  /* The wide drawing needs about 50rem before its labels get too small; a
+     narrower figure shows the tall version, at most its drawn size. */
+  .diagram-narrow {
+    display: none;
+    max-width: 30rem;
+  }
+  @container (width < 50rem) {
+    .diagram-wide {
+      display: none;
+    }
+    .diagram-narrow {
+      display: block;
+    }
+  }
   .prose-case figcaption {
     @apply mt-3 text-sm text-muted;
   }
