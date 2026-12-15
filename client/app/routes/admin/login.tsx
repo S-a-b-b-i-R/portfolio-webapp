@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Form, redirect, useNavigation } from "react-router";
 
 import type { Route } from "./+types/login";
+import { HomeMark } from "~/components/home-mark";
 import { site } from "~/content/site";
 import { ApiError, login, safeNext } from "~/lib/admin-api";
 
@@ -45,8 +46,8 @@ export default function Login({ actionData }: Route.ComponentProps) {
       id="main"
       className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-16"
     >
-      <p className="text-sm text-muted">{site.name}</p>
-      <h1 className="mt-2 font-display text-5xl">Sign in</h1>
+      <HomeMark />
+      <h1 className="font-display text-5xl">Sign in</h1>
 
       <Form method="post" className="mt-10 space-y-6">
         <div>

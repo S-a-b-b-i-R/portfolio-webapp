@@ -17,8 +17,30 @@ type Item = {
   /** Mono detail on the right: a date, a host. */
   hint?: string;
   run: () => void | "keep-open";
+  /** Other words that find it ("cv" for the résumé). */
+  keywords?: string;
   /** Hidden unless the query is exactly one of these words. */
   secret?: string[];
+};
+
+/** Lower case without accents, so "resume" finds "résumé". */
+const fold = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+/** Shown when nothing matches, so the search never dead-ends. */
+const FALLBACK = ["page/contact", "copy-email", "page/"];
+
+/** Search words for the pages, by path. */
+const PAGE_KEYWORDS: Record<string, string> = {
+  "/": "start index",
+  "/projects": "work case studies portfolio plantflow",
+  "/blog": "writing posts articles",
+  "/about": "experience education cv bio papers publications",
+  "/contact": "email hire message freelance",
+  "/colophon": "lighthouse performance scores build",
 };
 
 // Fetched once per page load, on first open; a failure is retried on the
@@ -43,10 +65,10 @@ const host = (href: string) => {
   }
 };
 
-/** Every word of the query appears in the item's label. */
+/** Every word of the query appears in the item's label or keywords. */
 const matches = (item: Item, words: string[]) => {
   if (item.secret) return item.secret.includes(words.join(" "));
-  const text = item.label.toLowerCase();
+  const text = fold(`${item.label} ${item.keywords ?? ""}`);
   return words.every((w) => text.includes(w));
 };
 
@@ -108,6 +130,7 @@ export default function PaletteDialog({
       id: `page${p.to}`,
       group: "Pages",
       label: p.label,
+      keywords: PAGE_KEYWORDS[p.to],
       run: go(p.to),
     }));
     if (data) {
@@ -134,6 +157,7 @@ export default function PaletteDialog({
       group: "Actions",
       label:
         theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+      keywords: "dark light mode colour color",
       run: () => setTheme(theme === "dark" ? "light" : "dark"),
     });
     if (data) {
@@ -141,6 +165,7 @@ export default function PaletteDialog({
         id: "copy-email",
         group: "Actions",
         label: "Copy email address",
+        keywords: "mail contact",
         hint: copied ? "Copied" : data.email,
         run: () => {
           void navigator.clipboard.writeText(data.email).then(
@@ -156,6 +181,7 @@ export default function PaletteDialog({
           id: "resume",
           group: "Actions",
           label: "Open résumé",
+          keywords: "cv pdf download",
           hint: "PDF",
           run: visit(data.resumeUrl),
         });
@@ -174,6 +200,7 @@ export default function PaletteDialog({
       id: "rss",
       group: "Actions",
       label: "RSS feed",
+      keywords: "subscribe feed",
       hint: "XML",
       run: visit("/rss.xml"),
     });
@@ -197,8 +224,12 @@ export default function PaletteDialog({
     return list;
   }, [data, theme, copied, navigate]);
 
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = items.filter((i) => matches(i, words));
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const found = items.filter((i) => matches(i, words));
+  const shown =
+    found.length > 0
+      ? found
+      : items.filter((i) => FALLBACK.includes(i.id) && !i.secret);
   const current = shown[Math.min(active, shown.length - 1)];
   const optionId = (i: Item) => `${listId}-${i.id}`;
 
@@ -269,6 +300,13 @@ export default function PaletteDialog({
         />
       </div>
 
+      {/* Always in the page, so screen readers announce the text when it
+          appears. */}
+      <p role="status" className="px-5 pt-4 text-muted empty:hidden">
+        {found.length === 0
+          ? `Nothing matches “${query}”. Try one of these:`
+          : ""}
+      </p>
       <div
         id={listId}
         role="listbox"
@@ -315,9 +353,6 @@ export default function PaletteDialog({
         ))}
       </div>
 
-      {shown.length === 0 && (
-        <p className="px-5 pb-6 text-muted">Nothing matches “{query}”.</p>
-      )}
       {failed && (
         <p className="border-t border-rule px-4 py-2 text-sm text-muted">
           Projects and writing couldn’t be loaded; pages and actions still work.
