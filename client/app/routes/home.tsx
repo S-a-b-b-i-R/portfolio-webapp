@@ -2,6 +2,7 @@ import type { Route } from "./+types/home";
 import { Hero } from "~/components/home/hero";
 import { LatestPosts } from "~/components/home/latest-posts";
 import { proofProject } from "~/components/home/proof-card";
+import { GetInTouch } from "~/components/home/get-in-touch";
 import { SelectedWork } from "~/components/home/selected-work";
 import { site } from "~/content/site";
 import { getSettings, listPosts, listProjects } from "~/lib/api.server";
@@ -51,6 +52,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <SelectedWork projects={projects} inHero={inHero} />
       )}
       {posts.length > 0 && <LatestPosts posts={posts} />}
+      <GetInTouch
+        n={1 + Number(projects.length > 0) + Number(posts.length > 0)}
+        availability={
+          settings.availability.open ? settings.availability.text : undefined
+        }
+      />
     </>
   );
 }

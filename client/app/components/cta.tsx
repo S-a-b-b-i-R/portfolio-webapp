@@ -5,7 +5,7 @@ import { useMagnetic } from "~/lib/magnetic";
 // The site's two call-to-action buttons (home hero, About, case studies).
 // Both lean toward a mouse pointer (lib/magnetic.ts).
 
-export function ContactButton() {
+export function ContactButton({ label = "Get in touch" }: { label?: string }) {
   const ref = useMagnetic<HTMLAnchorElement>();
   return (
     <Link
@@ -14,7 +14,7 @@ export function ContactButton() {
       to="/contact"
       className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-ink"
     >
-      Get in touch
+      {label}
     </Link>
   );
 }
