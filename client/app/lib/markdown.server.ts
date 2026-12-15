@@ -12,11 +12,38 @@ const escape = (s: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
+/** A numbered "## " section of a case study, for its section index. */
+export type Section = { id: string; n: string; title: string };
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/<[^>]+>/g, "")
+    .replace(/&[a-z]+;|&#\d+;/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Rendered inline HTML as text (React escapes it again when shown). */
+const plainText = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+
 export function renderMarkdown(
   body: string,
   media: Media[] = [],
-  /** Case studies: "## " sections start with an outline numeral (01, 02…). */
-  { numberSections = false } = {},
+  /**
+   * Case studies: "## " sections start with an outline numeral (01, 02…)
+   * and get an id; each is added to `sections` when given.
+   */
+  {
+    numberSections = false,
+    sections,
+  }: { numberSections?: boolean; sections?: Section[] } = {},
 ) {
   const bySrc = new Map(media.map((m) => [m.src, m]));
   let figure = 0;
@@ -35,11 +62,13 @@ export function renderMarkdown(
       // "Problem"); h2::before is taken by the reading line's dot.
       heading(token: Tokens.Heading) {
         const inner = this.parser.parseInline(token.tokens);
-        const n =
-          numberSections && token.depth === 2
-            ? `<span aria-hidden="true" class="numeral-outline mr-[0.35em]">${String(++section).padStart(2, "0")}</span>`
-            : "";
-        return `<h${token.depth}>${n}${inner}</h${token.depth}>\n`;
+        if (!(numberSections && token.depth === 2)) {
+          return `<h${token.depth}>${inner}</h${token.depth}>\n`;
+        }
+        const n = String(++section).padStart(2, "0");
+        const id = `section-${slug(token.text) || n}`;
+        sections?.push({ id, n, title: plainText(inner) });
+        return `<h2 id="${id}"><span aria-hidden="true" class="numeral-outline mr-[0.35em]">${n}</span>${inner}</h2>\n`;
       },
       // Code blocks scroll sideways on narrow screens, so they take keyboard
       // focus (a scrollable region must be reachable without a mouse).

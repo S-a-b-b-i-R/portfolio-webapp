@@ -365,6 +365,8 @@ body {
   }
   .prose-case h2 {
     @apply mt-24 font-display text-4xl leading-tight sm:text-5xl;
+    /* Room above a heading reached from the section index. */
+    scroll-margin-top: 2rem;
   }
   .prose-case h3 {
     @apply mt-14 text-lg font-semibold;
