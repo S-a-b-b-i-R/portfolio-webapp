@@ -12,6 +12,7 @@ import displayFont from "@fontsource/instrument-serif/files/instrument-serif-lat
 import bodyFont from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
 
 import type { Route } from "./+types/root";
+import { HomeMark } from "./components/home-mark";
 import { NotFound } from "./components/not-found";
 import { SiteShell } from "./components/site-shell";
 import { site } from "./content/site";
@@ -84,9 +85,14 @@ export function meta({ error }: Route.MetaArgs) {
   ];
 }
 
-// Shown by the SPA fallback (admin, unknown URLs) until the route loads.
+// Shown by the SPA fallback (admin, unknown URLs) until the route loads: the
+// wordmark home, where the admin login also has it, rather than a blank page.
 export function HydrateFallback() {
-  return <div className="min-h-dvh" />;
+  return (
+    <div className="min-h-dvh">
+      <HomeMark />
+    </div>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
