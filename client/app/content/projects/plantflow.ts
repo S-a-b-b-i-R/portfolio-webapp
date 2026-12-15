@@ -66,7 +66,8 @@ export const plantflow: ProjectMeta = {
     },
     {
       value: "61",
-      label: "company-owned data models, isolated by one filter",
+      label:
+        "kinds of company data, each kept private to its company by one shared rule",
       source:
         "Entity types implementing the tenant-owned interface, counted 29 Nov 2026.",
     },

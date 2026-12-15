@@ -287,31 +287,40 @@ export function ContributionGraph({ data }: { data: Contributions }) {
         ))}
       </svg>
 
-      <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <p aria-live="polite" className="min-h-[1.5em] meta text-ink">
-          {readout}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 meta text-muted">
-          <p aria-hidden="true" className="flex items-end gap-1">
-            Less
-            {HEIGHTS.map((_h, level) => (
-              <svg
-                key={level}
-                viewBox={`0 ${B.y - HEIGHTS[4]! - 1} ${A.x + B.x} ${A.y - B.y + HEIGHTS[4]! + 2}`}
-                className="h-5 w-auto"
-              >
-                <use href={`#${ID}${level}`} />
-              </svg>
-            ))}
-            More
+      <figcaption className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p aria-live="polite" className="min-h-[1.5em] meta text-ink">
+            {readout}
           </p>
-          <a
-            href={`https://github.com/${login}`}
-            className="whitespace-nowrap link"
-          >
-            @{login}
-          </a>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 meta text-muted">
+            <p aria-hidden="true" className="flex items-end gap-1">
+              Less
+              {HEIGHTS.map((_h, level) => (
+                <svg
+                  key={level}
+                  viewBox={`0 ${B.y - HEIGHTS[4]! - 1} ${A.x + B.x} ${A.y - B.y + HEIGHTS[4]! + 2}`}
+                  className="h-5 w-auto"
+                >
+                  <use href={`#${ID}${level}`} />
+                </svg>
+              ))}
+              More
+            </p>
+            <a
+              href={`https://github.com/${login}`}
+              className="whitespace-nowrap link"
+            >
+              @{login}
+            </a>
+          </div>
         </div>
+        {/* Says the city can be read day by day, and why most of the year
+            is flat (review F24). */}
+        <p className="mt-4 max-w-[58ch] text-sm text-muted">
+          Point at a day, tap one, or use the arrow keys to read its count. Most
+          of my work is in private repositories at work, which this graph
+          doesn&rsquo;t count.
+        </p>
       </figcaption>
     </figure>
   );

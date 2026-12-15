@@ -62,7 +62,7 @@ An approved price, cost or recipe is never edited. A change is a new row that go
 
 ### One place for money rules
 
-A single service turns loads and returns into the billed quantity, so no two screens can disagree about what a customer owes. Invoices come in commercial and Mushak 6.3 (Bangladesh VAT) layouts.
+A single service turns loads and returns into the billed quantity, so no two screens can disagree about what a customer owes. Invoices come in two layouts: a standard commercial invoice, and Mushak 6.3, the VAT invoice Bangladesh requires.
 
 ### Ask PlantFlow, without sending company data
 
