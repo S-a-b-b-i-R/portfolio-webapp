@@ -1,4 +1,5 @@
 import type { Route } from "./+types/blog";
+import { ListHeader } from "~/components/list-header";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { PostEntry } from "~/components/post-entry";
 import { site } from "~/content/site";
@@ -35,25 +36,18 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
-      <h1 className="font-display text-hero">Blog</h1>
-      <div className="mt-12 grid items-end gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <p className="max-w-2xl text-lead">
-          Notes from building software: what I tried, what worked, and what I
-          would change.
-        </p>
-        {n > 0 && (
-          <p className="meta text-muted">
-            {n} {n === 1 ? "post" : "posts"}
-          </p>
-        )}
-      </div>
+      <ListHeader
+        title="Blog"
+        intro="Notes from building software: what I tried, what worked, and what I would change."
+        count={n > 0 ? `${n} ${n === 1 ? "post" : "posts"}` : undefined}
+      />
 
       {n === 0 ? (
-        <p className="mt-14 border-t border-rule pt-12 text-muted sm:mt-20">
+        <p className="mt-14 border-t border-rule pt-12 text-muted sm:mt-20 lg:mt-12">
           Nothing published yet.
         </p>
       ) : (
-        <div className="mt-14 sm:mt-20">
+        <div className="mt-14 sm:mt-20 lg:mt-12">
           {[...years].map(([year, list]) => (
             <section
               key={year}

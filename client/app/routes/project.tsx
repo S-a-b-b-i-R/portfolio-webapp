@@ -134,7 +134,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
             <a
               key={l.href}
               href={l.href}
-              className="inline-flex min-h-11 items-center text-accent underline underline-offset-4 hover:text-ink"
+              className="inline-flex min-h-11 items-center link-accent"
             >
               {l.label}
             </a>
@@ -153,7 +153,7 @@ export default function ProjectPage({ loaderData }: Route.ComponentProps) {
                 {m.value} {m.label}: {m.source}{" "}
                 <a
                   href={`#figure-${i + 1}`}
-                  className="underline underline-offset-2 hover:text-ink"
+                  className="link"
                   aria-label={`Back to figure ${i + 1}`}
                 >
                   Back

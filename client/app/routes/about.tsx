@@ -33,8 +33,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 const prose = "max-w-[58ch] text-[1.0625rem] leading-[1.7]";
 // Full-size tap targets, except with a mouse or trackpad.
-const tapLink =
-  "inline-flex min-h-11 items-center underline hover:text-accent pointer-fine:min-h-6";
+const tapLink = "inline-flex min-h-11 items-center link pointer-fine:min-h-6";
 
 export default function About({ loaderData }: Route.ComponentProps) {
   const { settings } = loaderData;
@@ -110,11 +109,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
               {i === 0 && (
                 <p className={`mt-6 ${prose}`}>
                   {ownProject.before}
-                  <Link
-                    viewTransition
-                    to={ownProject.href}
-                    className="underline hover:text-accent"
-                  >
+                  <Link viewTransition to={ownProject.href} className="link">
                     {ownProject.label}
                   </Link>
                   {ownProject.after}
@@ -198,10 +193,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
                 <p className="pt-1 meta text-muted">{p.year}</p>
                 <div className="max-w-[58ch]">
                   <h3 className="text-lg leading-snug">
-                    <a
-                      href={`https://doi.org/${p.doi}`}
-                      className="underline decoration-muted underline-offset-4 hover:text-accent hover:decoration-current"
-                    >
+                    <a href={`https://doi.org/${p.doi}`} className="link">
                       {p.title}
                     </a>
                   </h3>

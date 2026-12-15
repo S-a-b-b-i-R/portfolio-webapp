@@ -62,7 +62,7 @@ function toProjectView(p: PublicProject, id: string): ProjectView {
     stack: p.stack,
     sheets,
     contents: [
-      id,
+      // No ID here: the folder front prints it large above this line.
       "Case study",
       count(videos.length, "demo", "demos"),
       count(diagrams, "diagram", "diagrams"),

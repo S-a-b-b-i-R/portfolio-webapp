@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/projects";
 import { Arrow } from "~/components/arrow";
+import { ListHeader } from "~/components/list-header";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ProjectFolder } from "~/components/project-folder";
 import { site } from "~/content/site";
@@ -31,32 +32,33 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
-      <h1 className="font-display text-hero">Projects</h1>
-      <div className="mt-12 grid items-end gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <p className="max-w-2xl text-lead">
-          Case studies of products I&rsquo;ve built: the problem, my role, and
-          what shipped.
-        </p>
-        <p className="meta text-muted">
-          {n} {n === 1 ? "case study" : "case studies"}
-        </p>
-      </div>
+      <ListHeader
+        title="Projects"
+        intro={
+          <>
+            Case studies of products I&rsquo;ve built: the problem, my role, and
+            what shipped.
+          </>
+        }
+        count={`${n} ${n === 1 ? "case study" : "case studies"}`}
+      />
 
       {n > 0 ? (
         <>
-          <ol className="mt-14 sm:mt-20">
-            {projects.map((p) => {
+          <ol className="mt-14 sm:mt-20 lg:mt-12">
+            {projects.map((p, i) => {
               const url = `/projects/${p.slug}`;
               return (
                 <li key={p.slug}>
                   <DrawRule />
                   <article
                     aria-labelledby={`${p.slug}-title`}
-                    className="grid items-center gap-x-16 gap-y-10 py-14 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:py-20"
+                    className={`grid items-center gap-x-16 gap-y-10 py-14 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:py-20 ${i === 0 ? "lg:pt-12" : ""}`}
                   >
                     <div className="mx-auto w-full max-w-sm md:max-w-none">
                       <ProjectFolder
                         slug={p.slug}
+                        projectId={p.id}
                         title={p.title}
                         sheets={p.sheets}
                         contents={p.contents}
@@ -64,11 +66,10 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
                       />
                     </div>
                     <div>
-                      <p className="meta text-muted">
-                        {p.id} · {p.period}
-                      </p>
+                      <p className="meta text-muted">{p.period}</p>
                       <h2
                         id={`${p.slug}-title`}
+                        style={{ viewTransitionName: `title-${p.slug}` }}
                         className="mt-3 font-display text-display"
                       >
                         <Link

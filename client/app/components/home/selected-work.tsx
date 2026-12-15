@@ -134,18 +134,14 @@ function WorkStrip({
             to="/projects"
             className="group inline-flex items-baseline gap-4 font-display text-title"
           >
-            <span className="underline decoration-1 underline-offset-[0.15em] group-hover:text-accent">
+            <span className="underline decoration-1 underline-offset-[0.2em] group-hover:text-accent">
               All projects
             </span>
             <Arrow className="size-[0.6em] transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-2" />
           </Link>
           <p className="mt-6 text-muted">
             Want the details behind any of these?{" "}
-            <Link
-              viewTransition
-              to="/contact"
-              className="text-ink underline hover:text-accent"
-            >
+            <Link viewTransition to="/contact" className="link text-ink">
               Get in touch
             </Link>
             .
@@ -183,6 +179,7 @@ function ProjectPanels({
         <div className="mx-auto w-full max-w-[min(30rem,62dvh)]">
           <ProjectFolder
             slug={p.slug}
+            projectId={p.id}
             title={p.title}
             sheets={p.sheets}
             contents={p.contents}
@@ -190,10 +187,12 @@ function ProjectPanels({
           />
         </div>
         <div>
-          <p className="meta text-muted">
-            {p.id} · {p.period}
-          </p>
-          <h3 id={`${p.slug}-title`} className="mt-3 font-display text-title">
+          <p className="meta text-muted">{p.period}</p>
+          <h3
+            id={`${p.slug}-title`}
+            style={{ viewTransitionName: `title-${p.slug}` }}
+            className="mt-3 font-display text-title"
+          >
             <Link viewTransition to={url} className="hover:text-accent">
               {p.title}
             </Link>

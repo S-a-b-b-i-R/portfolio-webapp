@@ -69,10 +69,7 @@ export function Hero({
       <ul className="flex gap-6">
         {settings.profiles.map((p) => (
           <li key={p.href}>
-            <a
-              href={p.href}
-              className="inline-flex min-h-11 items-center underline hover:text-accent"
-            >
+            <a href={p.href} className="inline-flex min-h-11 items-center link">
               {p.label}
             </a>
           </li>

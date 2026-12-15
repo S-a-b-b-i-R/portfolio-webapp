@@ -10,6 +10,9 @@ export type FolderSheet = {
 
 type Props = {
   slug: string;
+  /** Printed on the folder front, e.g. "P/01". */
+  projectId: string;
+  /** For the link's accessible name only; the heading beside shows it. */
   title: string;
   /** Up to three images that fan out of the folder. */
   sheets: FolderSheet[];
@@ -34,6 +37,7 @@ const FAN = [
 
 export function ProjectFolder({
   slug,
+  projectId,
   title,
   sheets,
   contents,
@@ -106,15 +110,12 @@ export function ProjectFolder({
         {/* Front panel: leans back a little as the folder opens. */}
         <div className="absolute inset-x-0 top-[34%] bottom-0 origin-bottom rounded-[1.25rem] border border-rule bg-paper shadow-[0_-12px_40px_-24px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out-expo group-hover:[transform:rotateX(-14deg)] group-focus-visible:[transform:rotateX(-14deg)] group-data-[state=open]:[transform:rotateX(-14deg)] group-data-[state=peek]:[transform:rotateX(-6deg)] motion-reduce:transition-none">
           <div className="flex h-full flex-col justify-end p-5 sm:p-7">
-            {/* The link's name starts with what's visible (voice control). */}
-            {/* Shares its transition name with the case-study heading, so
-                the title moves into place on navigation. */}
-            <p
-              className="font-display text-title"
-              style={{ viewTransitionName: `title-${slug}` }}
-            >
-              {title}
-              <span className="sr-only">: read the case study</span>
+            {/* The ID, not the title: the title is already beside the
+                folder (review F10). The link's name starts with what's
+                visible (voice control), then names the project. */}
+            <p className="font-display text-title">
+              {projectId}
+              <span className="sr-only"> {title}: read the case study</span>
             </p>
             <p className="mt-2 meta text-muted">{contents}</p>
           </div>

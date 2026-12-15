@@ -307,7 +307,7 @@ export function ContributionGraph({ data }: { data: Contributions }) {
           </p>
           <a
             href={`https://github.com/${login}`}
-            className="whitespace-nowrap underline hover:text-accent"
+            className="whitespace-nowrap link"
           >
             @{login}
           </a>
