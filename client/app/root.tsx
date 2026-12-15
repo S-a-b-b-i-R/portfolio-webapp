@@ -16,9 +16,18 @@ import { HomeMark } from "./components/home-mark";
 import { NotFound } from "./components/not-found";
 import { SiteShell } from "./components/site-shell";
 import { site } from "./content/site";
+import { getSettings } from "./lib/api.server";
 import { INTRO_SCRIPT } from "./lib/intro";
 import { THEME_SCRIPT } from "./lib/theme";
 import "./app.css";
+
+// Build time only. The footer's contact links on every page, the 404 and the
+// SPA fallback included: with ssr: false only the root may load data for
+// pages that aren't prerendered, and its data is written into each of them.
+export async function loader() {
+  const { email, profiles } = await getSettings();
+  return { contact: { email, profiles } };
+}
 
 // Preload the two faces every page uses so text paints in its final font
 // sooner (largest paint on text-led pages waits on them).
