@@ -1,5 +1,6 @@
 import type { Route } from "./+types/contact";
 import { ContactForm } from "~/components/contact-form";
+import { InkField, PAGE_HEAD } from "~/components/ink-field";
 import { LocalTime } from "~/components/local-time";
 import { site } from "~/content/site";
 import { getSettings } from "~/lib/api.server";
@@ -70,7 +71,9 @@ export default function Contact({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
-      <h1 className="font-display text-hero">Contact</h1>
+      <InkField soft className={PAGE_HEAD}>
+        <h1 className="font-display text-hero">Contact</h1>
+      </InkField>
 
       <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="max-w-2xl">

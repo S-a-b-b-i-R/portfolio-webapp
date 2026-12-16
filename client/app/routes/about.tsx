@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/about";
 import { ContactButton, ResumeButton } from "~/components/cta";
 import { ContributionGraph } from "~/components/contribution-graph";
+import { InkField, PAGE_HEAD } from "~/components/ink-field";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ReadingLine } from "~/components/motion/reading-line";
 import { NowTiles } from "~/components/now-tiles";
@@ -65,7 +66,9 @@ export default function About({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
-      <h1 className="font-display text-hero">About</h1>
+      <InkField soft className={PAGE_HEAD}>
+        <h1 className="font-display text-hero">About</h1>
+      </InkField>
 
       <div className="mt-12">
         <div>

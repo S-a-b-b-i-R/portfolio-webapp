@@ -1,4 +1,5 @@
 import type { Route } from "./+types/blog";
+import { InkField, PAGE_HEAD } from "~/components/ink-field";
 import { ListHeader } from "~/components/list-header";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { PostEntry } from "~/components/post-entry";
@@ -36,11 +37,13 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
-      <ListHeader
-        title="Blog"
-        intro="Notes from building software: what I tried, what worked, and what I would change."
-        count={n > 0 ? `${n} ${n === 1 ? "post" : "posts"}` : undefined}
-      />
+      <InkField soft className={PAGE_HEAD}>
+        <ListHeader
+          title="Blog"
+          intro="Notes from building software: what I tried, what worked, and what I would change."
+          count={n > 0 ? `${n} ${n === 1 ? "post" : "posts"}` : undefined}
+        />
+      </InkField>
 
       {n === 0 ? (
         <p className="mt-14 border-t border-rule pt-12 text-muted sm:mt-20 lg:mt-12">
