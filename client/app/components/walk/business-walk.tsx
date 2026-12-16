@@ -194,6 +194,8 @@ const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 /** 0 → 1 as n goes from a to b. */
 const ramp = (n: number, a: number, b: number) => clamp01((n - a) / (b - a));
 const ease = gsap.parseEase("power2.inOut");
+/** Gathers pace, then a long soft landing. */
+const landing = gsap.parseEase("power3.inOut");
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const mixFit = (a: Fit, b: Fit, k: number): Fit => ({
   s: mix(a.s, b.s, k),
@@ -245,119 +247,158 @@ export function BusinessWalk({
 
       mm.add(STAGE, () => {
         el.dataset.walk = "on";
+        const stage = el.querySelector<HTMLElement>("[data-stage]")!;
         const sections = [...el.querySelectorAll<HTMLElement>("[data-stop]")];
-        const n = sections.length - 1; // t runs 0 (hero) … n (close)
+        const n = sections.length - 1;
         // Which station each stop docks: none for the hero and the close.
         const docked = sections.map((s) =>
           s.dataset.station ? Number(s.dataset.station) : -1,
         );
+        const holders = sections.map((s) => s.querySelector("[data-line]")!);
+        const docks = sections.map((s) => s.querySelector("[data-dock]"));
+        const stopX = sections.map((_, i) =>
+          i === 0
+            ? ROUTE_START + 1
+            : i === n
+              ? ROUTE_END - 1
+              : STOPS[docked[i]!]!,
+        );
 
-        // Measured on every refresh: where each stop starts (scroll px), and
-        // where its static drawings sit relative to it (= on the stage, when
-        // that stop's top is at the top of the window).
-        let tops: number[] = [];
-        let lineAt: Fit[] = []; // the line's fit at each stop
-        const dockAt: Fit[] = []; // each station's fit at its dock
-        const rel = (node: Element, stop: HTMLElement): Rect => {
-          // x from the stage's left edge (the walk's), y from the stop's top.
+        // Where a static drawing is on the stage right now. Read live every
+        // frame: the station columns are sticky, so while a section is in
+        // view its dock and its small line hold still and the stage holds
+        // still with them; between sections they scroll, and so does the
+        // stage's picture of them. A few rects, no layout writes.
+        const on = (node: Element): Rect => {
           const r = node.getBoundingClientRect();
-          const s = stop.getBoundingClientRect();
-          const x = r.left - el.getBoundingClientRect().left;
-          return { x, y: r.top - s.top, w: r.width, h: r.height };
+          const st = stage.getBoundingClientRect();
+          return {
+            x: r.left - st.left,
+            y: r.top - st.top,
+            w: r.width,
+            h: r.height,
+          };
         };
+
+        // Scroll → stop and hand-off. The hand-off from stop i to i+1 runs
+        // while section i+1 slides in from the bottom of the window to the
+        // top (the moment section i's sticky column lets go); between
+        // hand-offs nothing changes but the live positions.
+        let tops: number[] = [];
         const measure = () => {
           tops = sections.map(
             (s) => s.getBoundingClientRect().top + window.scrollY,
           );
-          lineAt = sections.map((s) => {
-            const holder = s.querySelector("[data-line]");
-            return holder
-              ? fit(LINE_BOUNDS, rel(holder, s))
-              : { s: 0, x: 0, y: 0 };
-          });
-          sections.forEach((s, i) => {
-            const d = s.querySelector<SVGSVGElement>("[data-dock]");
-            if (d && docked[i]! >= 0) {
-              dockAt[docked[i]!] = fit(STATION_BOUNDS[docked[i]!]!, rel(d, s));
-            }
-          });
         };
-
-        const tAt = (y: number) => {
-          if (y <= tops[0]!) return 0;
-          for (let i = 1; i <= n; i++) {
-            if (y < tops[i]!)
-              return i - 1 + (y - tops[i - 1]!) / (tops[i]! - tops[i - 1]!);
+        const progress = (y: number) => {
+          const vh = window.innerHeight;
+          for (let i = 0; i < n; i++) {
+            const end = tops[i + 1]!;
+            if (y < end) return i + ramp(y, end - vh, end);
           }
           return n;
         };
 
-        const render = (t: number) => {
-          // The line: between two stops it moves from one holder to the
-          // next, early in the stretch, so it has settled before the
-          // station starts its rise.
-          const i = Math.min(n - 1, Math.floor(t));
-          const k = ease(ramp(t - i, 0.05, 0.65));
-          const lf = mixFit(lineAt[i]!, lineAt[i + 1]!, k);
-          lineGroup.current?.setAttribute("transform", matrix(lf));
-          parcelLine.current?.setAttribute("transform", matrix(lf));
+        const place = (g: SVGGElement | null | undefined, f: Fit, dy = 0) =>
+          g?.setAttribute("transform", matrix(f, dy));
+
+        let u = 0; // stop index + hand-off progress, smoothed
+        const render = () => {
+          const i = Math.min(n - 1, Math.floor(u));
+          const h = u - i;
+          // How far out each station is (1 = docked). The outgoing one goes
+          // back in the first part of the hand-off, the incoming one rises
+          // in the second, with a little overlap: one replaces the other.
+          const aways = STATIONS.map((_, j) => {
+            const home = docked.indexOf(j);
+            return home === i
+              ? 1 - ramp(h, 0, 0.55)
+              : home === i + 1
+                ? ramp(h, 0.4, 1)
+                : 0;
+          });
+
+          // Read everything first, then write: no layout thrash.
+          const from = on(holders[i]!);
+          const to = on(holders[i + 1]!);
+          const dockRects = STATIONS.map((_, j) => {
+            const d = docks[docked.indexOf(j)];
+            return aways[j]! > 0 && d ? on(d) : null;
+          });
+
+          // From this stop's holder to the next one's, linearly: while one
+          // column scrolls out and the next scrolls in, the line holds its
+          // corner. The centre is interpolated, not the corner, so it
+          // shrinks about itself.
+          const a = fit(LINE_BOUNDS, from);
+          const b = fit(LINE_BOUNDS, to);
+          const cx = LINE_BOUNDS.x + LINE_BOUNDS.w / 2;
+          const cy = LINE_BOUNDS.y + LINE_BOUNDS.h / 2;
+          const sc = mix(a.s, b.s, h);
+          const lf: Fit = {
+            s: sc,
+            x: mix(a.x + a.s * cx, b.x + b.s * cx, h) - sc * cx,
+            y: mix(a.y + a.s * cy, b.y + b.s * cy, h) - sc * cy,
+          };
+          place(lineGroup.current, lf);
+          place(parcelLine.current, lf);
 
           // The whole line is lit in the hero and at the close.
-          const allLit = Math.max(1 - ramp(t, 0.08, 0.4), ramp(t, n - 0.4, n));
+          const allLit = i === 0 ? 1 - ramp(h, 0, 0.45) : 0;
+          const closeLit = i === n - 1 ? ramp(h, 0.5, 1) : 0;
 
           STATIONS.forEach((_, j) => {
-            const stop = docked.indexOf(j);
-            // How far out it is: 1 while its section is in view, easing out
-            // over the stretch either side (rise ends before the previous
-            // station has quite landed back: one replaces the other).
-            const away =
-              stop < 0 ? 0 : 1 - ramp(Math.abs(t - stop), 0.22, 0.62);
-            // First it lifts straight up off the line, then it travels.
-            const lift = -46 * ramp(away, 0, 0.22) * (1 - ramp(away, 0.55, 1));
-            const travel = ease(ramp(away, 0.18, 1));
-            const f = stop < 0 ? lf : mixFit(lf, dockAt[j]!, travel);
-            groups.current[j]?.setAttribute("transform", matrix(f, lift));
+            const away = aways[j]!;
+            const dock = dockRects[j];
+            // Up off the line first, then across, then a soft landing into
+            // its column.
+            const lift = -40 * ramp(away, 0, 0.2) * (1 - ramp(away, 0.5, 0.9));
+            const travel = landing(ramp(away, 0.15, 1));
+            const f = dock
+              ? mixFit(lf, fit(STATION_BOUNDS[j]!, dock), travel)
+              : lf;
+            place(groups.current[j], f, lift);
             lits.current[j]?.setAttribute(
               "opacity",
-              Math.max(allLit, ramp(away, 0, 0.35)).toFixed(3),
+              Math.max(allLit, closeLit, ramp(away, 0, 0.3)).toFixed(3),
             );
             slots.current[j]?.setAttribute(
               "opacity",
-              ramp(away, 0.1, 0.4).toFixed(3),
+              ramp(away, 0.05, 0.3).toFixed(3),
             );
           });
 
-          // The parcel: at the start in the hero, then at each station's
-          // stop while its section is in view, and off the end at the close.
-          const stopX = sections.map((_, s) =>
-            s === 0
-              ? ROUTE_START + 1
-              : s === n
-                ? ROUTE_END - 1
-                : STOPS[docked[s]!]!,
-          );
-          const px = mix(stopX[i]!, stopX[i + 1]!, ease(ramp(t - i, 0.2, 0.8)));
+          const px = mix(stopX[i]!, stopX[i + 1]!, ease(ramp(h, 0.2, 0.9)));
           parcel.current?.setAttribute("transform", parcelAt(px));
         };
 
-        const state = { t: 0 };
-        const follow = gsap.quickTo(state, "t", {
-          duration: 0.55,
-          ease: "power3.out",
-          onUpdate: () => render(state.t),
+        // Only the hand-off progress is smoothed (a short catch-up, so a
+        // wheel's steps read as one movement); positions are always live,
+        // so a docked station never drifts from its column.
+        const state = { u: 0 };
+        const follow = gsap.quickTo(state, "u", {
+          duration: 0.35,
+          ease: "power2.out",
+          onUpdate: () => {
+            u = state.u;
+            render();
+          },
         });
         measure();
-        state.t = tAt(window.scrollY);
-        render(state.t);
+        state.u = u = progress(window.scrollY);
+        render();
 
         const trigger = ScrollTrigger.create({
           trigger: el,
-          start: "top top",
-          end: "bottom bottom",
-          onUpdate: (self) => follow(tAt(self.scroll())),
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            follow(progress(self.scroll()));
+            render();
+          },
           onRefresh: () => {
             measure();
-            render(state.t);
+            render();
           },
         });
 
@@ -375,6 +416,7 @@ export function BusinessWalk({
       {/* The stage: off until the walk is on (laptops, motion allowed). */}
       <div
         aria-hidden="true"
+        data-stage
         className="pointer-events-none sticky top-0 z-0 -mb-[100svh] hidden h-svh group-data-[walk=on]/walk:block"
       >
         <svg className="size-full overflow-visible">
@@ -449,9 +491,11 @@ export function BusinessWalk({
           key={index}
           data-stop
           data-station={index}
-          className="relative z-10 grid gap-10 py-16 lg:min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:py-0"
+          className="relative z-10 grid gap-10 py-16 lg:min-h-[180svh] lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start lg:py-0"
         >
-          <div className="flex flex-col lg:h-svh lg:py-[8svh]">
+          <div className="lg:pt-[12svh] lg:pb-[24svh]">{body}</div>
+          {/* Pinned while the section scrolls: the station docks here. */}
+          <div className="order-first flex flex-col lg:sticky lg:top-0 lg:order-none lg:h-svh lg:py-[8svh]">
             <StationDrawing
               index={index}
               className="h-[34svh] w-full group-data-[walk=on]/walk:invisible lg:h-auto lg:min-h-0 lg:flex-1"
@@ -462,7 +506,6 @@ export function BusinessWalk({
             {/* Where the line waits, small, while a station is out. */}
             <div data-line className="mt-6 hidden h-[22svh] lg:block" />
           </div>
-          <div className="lg:pt-[12svh] lg:pb-[24svh]">{body}</div>
         </section>
       ))}
 
