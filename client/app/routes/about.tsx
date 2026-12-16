@@ -5,18 +5,30 @@ import { ContactButton, ResumeButton } from "~/components/cta";
 import { ContributionGraph } from "~/components/contribution-graph";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ReadingLine } from "~/components/motion/reading-line";
+import { NowTiles } from "~/components/now-tiles";
 import { RuledSection } from "~/components/ruled-section";
+import { ToolsMatrix } from "~/components/tools-matrix";
 import { about, formatMonth } from "~/content/about";
 import { site } from "~/content/site";
-import { getSettings } from "~/lib/api.server";
+import { getSettings, listPosts, listProjects } from "~/lib/api.server";
 import { getContributions, githubLogin } from "~/lib/github.server";
 import { roleInSentence } from "~/lib/settings";
 
 // Build time only. The graph is null if GitHub can't be reached.
 export async function loader() {
-  const settings = await getSettings();
+  const [settings, projects, posts] = await Promise.all([
+    getSettings(),
+    listProjects(),
+    listPosts(),
+  ]);
   const github = await getContributions(githubLogin(settings.profiles));
-  return { settings, github };
+  return {
+    settings,
+    github,
+    // Featured first; the newest post first.
+    building: projects.find((p) => p.featured) ?? projects[0],
+    latestPost: posts[0],
+  };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -32,8 +44,6 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 const prose = "max-w-[58ch] text-[1.0625rem] leading-[1.7]";
-// Full-size tap targets, except with a mouse or trackpad.
-const tapLink = "inline-flex min-h-11 items-center link pointer-fine:min-h-6";
 
 export default function About({ loaderData }: Route.ComponentProps) {
   const { settings } = loaderData;
@@ -41,52 +51,11 @@ export default function About({ loaderData }: Route.ComponentProps) {
   const { experience, education, ownProject } = about;
   const open = availability.open && !!availability.text;
 
-  const elsewhere = [
-    ...settings.profiles,
-    ...(settings.resumeUrl
-      ? [{ label: "Resume (PDF)", href: settings.resumeUrl }]
-      : []),
-  ];
-
-  const details = [
-    {
-      term: "Based in",
-      detail: `${site.location.city}, ${site.location.country}`,
-    },
-    {
-      term: "Status",
-      detail:
-        availability.open && availability.short
-          ? availability.short
-          : "Not looking right now",
-    },
-    {
-      term: "Email",
-      detail: (
-        <a href={`mailto:${settings.email}`} className={`${tapLink} break-all`}>
-          {settings.email}
-        </a>
-      ),
-    },
-    elsewhere.length > 0 && {
-      term: "Elsewhere",
-      detail: (
-        <ul className="flex flex-wrap gap-x-5">
-          {elsewhere.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} className={tapLink}>
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ),
-    },
-  ].filter((d) => !!d);
-
   // Section numbers follow the sections actually shown (GitHub may be out).
   const sections = [
+    "now",
     "experience",
+    "tools",
     loaderData.github && "github",
     "education",
     "publications",
@@ -98,7 +67,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
       <h1 className="font-display text-hero">About</h1>
 
-      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-12">
         <div>
           <p className="max-w-2xl text-lead">{about.lead}</p>
           {about.bio.map((p, i) => (
@@ -118,15 +87,16 @@ export default function About({ loaderData }: Route.ComponentProps) {
             </div>
           ))}
         </div>
-        <dl className="grid content-start gap-x-6 gap-y-5 self-start border-y border-rule py-5 sm:grid-cols-2 lg:grid-cols-1">
-          {details.map((d) => (
-            <div key={d.term}>
-              <dt className="meta text-muted">{d.term}</dt>
-              <dd className="mt-1.5 text-sm">{d.detail}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
+
+      <RuledSection id="now" n={num("now")} title="Now">
+        <NowTiles
+          settings={settings}
+          building={loaderData.building}
+          latestPost={loaderData.latestPost}
+          githubTotal={loaderData.github?.total}
+        />
+      </RuledSection>
 
       <RuledSection id="experience" n={num("experience")} title="Experience">
         <h3 className="font-display text-title">{experience.org}</h3>
@@ -159,6 +129,10 @@ export default function About({ loaderData }: Route.ComponentProps) {
             ))}
           </ol>
         </ReadingLine>
+      </RuledSection>
+
+      <RuledSection id="tools" n={num("tools")} title="Tools by year">
+        <ToolsMatrix years={about.tools.years} rows={about.tools.rows} />
       </RuledSection>
 
       {loaderData.github && (

@@ -63,6 +63,35 @@ export const about = {
     honours:
       "President Scholar (2018, 2019), Jiangsu Government Scholarship (2019), Top International Student (2018, 2019), Jiangnan University Scholar (2017–2021).",
   },
+  /**
+   * Tools by year: the years each was used in real work (owner's account,
+   * 2026-12-16). Years only; no levels, no ratings.
+   */
+  tools: {
+    years: [2021, 2022, 2023, 2024, 2025, 2026],
+    rows: [
+      {
+        name: "ASP.NET MVC, C#",
+        years: [2021, 2022, 2023, 2024, 2025, 2026],
+      },
+      {
+        name: "SQL Server",
+        years: [2021, 2022, 2023, 2024, 2025, 2026],
+      },
+      {
+        name: "ASP.NET Core, EF Core",
+        years: [2024, 2025, 2026],
+      },
+      {
+        name: "React, TypeScript",
+        years: [2022, 2023, 2024, 2025, 2026],
+      },
+      {
+        name: "Node.js, Express, MongoDB",
+        years: [2022, 2023, 2024, 2025, 2026],
+      },
+    ],
+  },
   publications: [
     {
       title:
