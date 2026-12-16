@@ -222,22 +222,18 @@ export function BusinessStory({
           .to(runner, { ...stop(3), duration: 0.6 })
           .to(runner, { opacity: 0, duration: 0.2 })
           .to(lit(3), { opacity: 1, duration: 0.35, ease: "power1.out" }, "<")
+          // The order is out: the truck drives off and stays gone until the
+          // reader scrolls back above the act (onLeaveBack resets the run).
           .to(q("[data-truck]"), {
             x: tx,
             y: ty,
             opacity: 0,
-            duration: 0.8,
+            duration: 1,
             ease: "power2.in",
-          })
-          .set(q("[data-truck]"), { x: 0, y: 0 })
-          .to(q("[data-truck]"), {
-            opacity: 1,
-            duration: 0.5,
-            ease: "power1.out",
           });
-        // Quick enough to finish while the act is read at a normal scroll
-        // pace (about three seconds), and it starts as the heading arrives.
-        run.timeScale(1.7);
+        // Quick enough to finish while the act's heading is still being read
+        // (about two seconds), and it starts as the heading arrives.
+        run.timeScale(2.4);
         ScrollTrigger.create({
           trigger: act("automation"),
           start: "top 75%",
