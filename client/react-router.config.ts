@@ -26,6 +26,7 @@ export default {
       "/about",
       "/contact",
       "/colophon",
+      "/walk",
       "/sitemap.xml",
       "/rss.xml",
       "/palette.json",

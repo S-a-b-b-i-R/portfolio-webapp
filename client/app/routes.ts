@@ -16,6 +16,8 @@ export default [
     route("about", "routes/about.tsx"),
     route("contact", "routes/contact.tsx"),
     route("colophon", "routes/colophon.tsx"),
+    // Prototype of design direction A (branch proto/business-walk only).
+    route("walk", "routes/walk.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
   // Static XML files, prerendered (lib/feeds.server.ts).
