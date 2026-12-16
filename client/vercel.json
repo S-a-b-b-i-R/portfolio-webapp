@@ -11,7 +11,7 @@
       "destination": "https://portfolio-api-8hxc.onrender.com/api/:path*"
     },
     {
-      "source": "/:path*",
+      "source": "/((?!assets/).*)",
       "destination": "/__spa-fallback.html"
     }
   ],
