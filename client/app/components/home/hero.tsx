@@ -7,7 +7,7 @@ import { HeroPortrait } from "~/components/home/hero-portrait";
 import { ProofCard } from "~/components/home/proof-card";
 import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";
-import { DrawRule } from "~/components/motion/draw-rule";
+import { DrawWave } from "~/components/motion/draw-wave";
 import { about } from "~/content/about";
 import { site } from "~/content/site";
 import type { SiteSettings } from "~/content/types";
@@ -265,7 +265,7 @@ export function Hero({
           phones they stack. */}
       {band && (
         <div className="pb-20 sm:pb-28">
-          <DrawRule className="mt-16 sm:mt-20" />
+          <DrawWave className="mt-16 sm:mt-20" />
           <div
             className={`mt-10 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-center md:gap-x-10 lg:gap-x-12 ${SPLIT_COLS}`}
           >
