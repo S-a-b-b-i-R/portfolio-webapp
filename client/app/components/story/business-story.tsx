@@ -235,9 +235,12 @@ export function BusinessStory({
             duration: 0.5,
             ease: "power1.out",
           });
+        // Quick enough to finish while the act is read at a normal scroll
+        // pace (about three seconds), and it starts as the heading arrives.
+        run.timeScale(1.7);
         ScrollTrigger.create({
           trigger: act("automation"),
-          start: "top 55%",
+          start: "top 75%",
           onEnter: () => run.restart(),
           onLeaveBack: () => run.pause(0),
         });
@@ -271,14 +274,21 @@ export function BusinessStory({
   const still = "w-full group-data-[story=on]/story:invisible";
 
   return (
-    <div ref={root} className="group/story relative">
-      {/* The live drawing, pinned beside the acts (laptops, motion). */}
+    <div ref={root} className="group/story @container relative">
+      {/* The live drawing, pinned beside the acts (laptops, motion). It
+          runs past the content column to the window's edge (the root is a
+          size container, so 50cqw is half the column), because the line is
+          a long diagonal and in the column alone it left the screen empty;
+          the rail keeps to the column. */}
       <div
         data-live
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] group-data-[story=on]/story:block"
+        className="pointer-events-none absolute inset-y-0 right-[calc(50cqw-50vw+1.5rem)] left-[38%] hidden group-data-[story=on]/story:block"
       >
         <div className="sticky top-0 flex h-svh flex-col justify-center gap-8 py-[6svh]">
-          <nav aria-label="The story" className="pointer-events-auto self-end">
+          <nav
+            aria-label="The story"
+            className="pointer-events-auto mr-[calc(50vw-50cqw-1.5rem)] self-end"
+          >
             <ol className="flex gap-6 text-sm">
               {acts.map((a, i) => (
                 <li key={a.id}>
@@ -298,12 +308,12 @@ export function BusinessStory({
           </nav>
           <StoryDrawing
             state={STATES.hero}
-            className="h-[76svh] w-full overflow-visible"
+            className="max-h-[80svh] w-full overflow-visible"
           />
         </div>
       </div>
 
-      <section className="grid min-h-[calc(100svh-5rem)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_56%]">
+      <section className="grid min-h-[calc(100svh-5rem)] items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>{hero}</div>
         <StoryDrawing state={STATES.hero} className={still} />
       </section>
@@ -313,7 +323,7 @@ export function BusinessStory({
           key={a.id}
           id={a.id}
           aria-labelledby={`${a.id}-heading`}
-          className="grid scroll-mt-0 items-center gap-8 py-16 lg:min-h-[120svh] lg:grid-cols-[minmax(0,1fr)_56%] lg:gap-10"
+          className="grid scroll-mt-0 items-center gap-8 py-16 lg:min-h-svh lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10"
         >
           <div className="max-w-xl">{a.body}</div>
           <StoryDrawing
