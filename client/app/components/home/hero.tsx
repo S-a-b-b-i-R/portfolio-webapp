@@ -4,7 +4,7 @@ import { ContactButton, ResumeButton } from "~/components/cta";
 import { AvailabilityBadge } from "~/components/home/availability-badge";
 import { DrawingLegend } from "~/components/home/drawing-legend";
 import { HeroPortrait } from "~/components/home/hero-portrait";
-import { InkField } from "~/components/home/ink-field";
+import { InkField } from "~/components/ink-field";
 import { ProofCard } from "~/components/home/proof-card";
 import { RotatingWord } from "~/components/home/rotating-word";
 import { LocalTime } from "~/components/local-time";

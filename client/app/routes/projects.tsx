@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/projects";
 import { Arrow } from "~/components/arrow";
+import { InkField, PAGE_HEAD } from "~/components/ink-field";
 import { ListHeader } from "~/components/list-header";
 import { DrawRule } from "~/components/motion/draw-rule";
 import { ProjectFolder } from "~/components/project-folder";
@@ -32,16 +33,18 @@ export default function Projects({ loaderData }: Route.ComponentProps) {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8 sm:pt-16">
-      <ListHeader
-        title="Projects"
-        intro={
-          <>
-            Case studies of products I&rsquo;ve built: the problem, my role, and
-            what shipped.
-          </>
-        }
-        count={`${n} ${n === 1 ? "case study" : "case studies"}`}
-      />
+      <InkField soft className={PAGE_HEAD}>
+        <ListHeader
+          title="Projects"
+          intro={
+            <>
+              Case studies of products I&rsquo;ve built: the problem, my role,
+              and what shipped.
+            </>
+          }
+          count={`${n} ${n === 1 ? "case study" : "case studies"}`}
+        />
+      </InkField>
 
       {n > 0 ? (
         <>

@@ -3,18 +3,33 @@ import { createPortal } from "react-dom";
 
 import { MOTION_OK } from "~/lib/motion";
 
+/**
+ * For a page's title block: reaches up through the page's top padding to the
+ * navigation and a little below the block, so the soft edges fall in space.
+ */
+export const PAGE_HEAD = "-mt-10 pt-10 sm:-mt-16 sm:pt-16 -mb-10 pb-10";
+
 /** The field needs a mouse or pen, and motion allowed. */
 const FIELD_OK = `${MOTION_OK} and (hover: hover) and (pointer: fine)`;
 
 /**
- * Ink filings behind the hero (lib/ink-field.ts): a faint dot grid from the
- * rule under the navigation to the next section, which turns into hairlines
- * around the pointer. The canvas is put at page level, behind
+ * Ink filings (lib/ink-field.ts): a faint dot grid behind its children, which
+ * turns into hairlines around the pointer. In the hero it runs from the rule
+ * under the navigation (`data-ink-start`) to the next section; elsewhere it
+ * is `soft`, fading in and out at its top and bottom. The canvas is put at page level, behind
  * everything, and takes no pointer events. Loaded only for a mouse or pen
  * with motion allowed; touch screens, reduced motion and no-JS visitors get
  * the plain paper.
  */
-export function InkField({ children }: { children: React.ReactNode }) {
+export function InkField({
+  children,
+  soft = false,
+  className,
+}: {
+  children: React.ReactNode;
+  soft?: boolean;
+  className?: string;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [on, setOn] = useState(false);
@@ -42,7 +57,7 @@ export function InkField({ children }: { children: React.ReactNode }) {
   }, [on]);
 
   return (
-    <div ref={host}>
+    <div ref={host} data-ink-soft={soft || undefined} className={className}>
       {children}
       {on &&
         createPortal(

@@ -39,6 +39,7 @@ const FOLLOW = 0.16; // share of the way to the pointer per 60 Hz frame
 const FADE = 0.08; // share of the way to full or no strength per 60 Hz frame
 const CELL = 4; // portrait outline resolution, CSS px
 const HUG = 10; // clearance around the portrait's outline, CSS px
+const SOFT = 72; // with `data-ink-soft`, the fade-in at the top and bottom, CSS px
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
 /** The portrait's outline: a coarse grid over its box, 1 = figure. */
@@ -176,9 +177,10 @@ export function startInkField(host: HTMLElement, canvas: HTMLCanvasElement) {
   const readText = () => {
     const big: DOMRect[] = [];
     const small: DOMRect[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(
-      "[data-ink-quiet]",
-    )) {
+    // A soft field keeps all its own text quiet; the hero marks its parts.
+    const parts = [...host.querySelectorAll<HTMLElement>("[data-ink-quiet]")];
+    if (host.hasAttribute("data-ink-soft")) parts.push(host);
+    for (const el of parts) {
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         if (!n.textContent?.trim() || !n.parentElement) continue;
@@ -269,11 +271,20 @@ export function startInkField(host: HTMLElement, canvas: HTMLCanvasElement) {
     const out: number[] = [];
     // Centre the grid, so the margins match on both sides.
     const ox = (w % GAP) / 2 + GAP / 2;
+    // A soft field (away from the hero, with no rule to stop at) fades in
+    // and out at its top and bottom instead of ending on a hard line.
+    const soft = host.hasAttribute("data-ink-soft");
     for (let y = top + GAP / 2; y < h; y += GAP) {
+      const edge = soft ? Math.min(1, (y - top) / SOFT, (h - y) / SOFT) : 1;
       for (let x = ox; x < w; x += GAP) {
         if (within(off, x, y) || within(clear, x, y) || inShape(x, y)) continue;
         const hushed = within(quiet, x, y) || within(hush, x, y);
-        out.push(x, y, hushed ? QUIET : 1, hushed ? 0 : 1);
+        out.push(
+          x,
+          y,
+          (hushed ? QUIET : 1) * edge,
+          hushed || edge < 0.9 ? 0 : 1,
+        );
       }
     }
     dots = Float32Array.from(out);
